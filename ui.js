@@ -23,7 +23,7 @@ const T = {
     L: "◀ Gauche", R: "Droite ▶", U: "▲ Haut", D: "▼ Bas", subU: "sans scoring", subD: "scoring seul, sur tout le jeu", halfL: "Moitié gauche", halfR: "Moitié droite", adj: "changement de direction", opp: "direction opposée", free: "gratuit", impose: "vous imposez ce côté", change: "changer de côté",
     yourTurn: "<b>À vous !</b> Choisissez une carte Vie, puis le côté où la poser.", pickSide: "<b>Où la poser ?</b> Les icônes du côté choisi rejoignent votre tableau.",
     thinking: n => `${esc(n)} réfléchit…`, gate: k => `Porte en cours : on compte vos`, cost: "Coût", order: "Ordre du tour",
-    you: "Vous", scarabs: "Scarabées", scRes: n => `${n} en réserve`, scResTip: "Jetons Scarabée en réserve : pour payer cartes, changements de direction et Gardiens ; 2 PV chacun en fin de partie.", scSymTip: "Symboles Scarabée visibles sur vos cartes", guardians: "Gardiens", tokens: "Jetons Râ", hearts: "Cœurs", diff: d => `Écart ${d}`,
+    you: "Vous", scarabs: "Scarabées", scRes: n => `${n} en réserve`, pvTip: "Points de victoire si la partie s\u2019arrêtait maintenant", pvIfPlaced: "Si vous la posez maintenant :", pvIfNote: "(effet sur votre score actuel ; hors coût en scarabées et jetons Râ)", pvHidden: "Posée en haut : son scoring est caché (0 PV).", pvNow: n => `Son scoring rapporte actuellement ${n} PV.`, gMiss: (n, k, have, need) => `Il vous manque ${n} symbole${n > 1 ? "s" : ""} ${k} (vous en avez ${have} sur ${need}). Chaque Scarabée dépensé remplace un symbole manquant.`, gOk: (k, need) => `Condition remplie : vous avez les ${need} symboles ${k}.`, gHidden: "Gardien face cachée : il sera révélé au début de sa manche.", gTaken: n => `Revendiqué par ${n}.`, gLater: "Revendicable une fois sa porte franchie.", canClaimTip: "Vous pouvez revendiquer ce Gardien à la fin de votre tour", scResTip: "Jetons Scarabée en réserve : pour payer cartes, changements de direction et Gardiens ; 2 PV chacun en fin de partie.", scSymTip: "Symboles Scarabée visibles sur vos cartes", guardians: "Gardiens", tokens: "Jetons Râ", hearts: "Cœurs", diff: d => `Écart ${d}`,
     balanced: "Équilibré", danger: "Ammout guette !", noCard: "—", deck: n => `Pioche : ${n}`,
     raTitle: "Râ vous accorde un jeton bonus", raSub: "Choisissez parmi les jetons restants.", raHalf: "Où poser ce jeton ?", raHalfSub: "Posé à gauche ou à droite de votre Personnage, il ne compte que pour cette moitié de votre jeu.",
     claimTitle: "Revendiquer un Gardien ?", claimSub: "Les Gardiens des portes déjà franchies peuvent être revendiqués. Chaque Scarabée dépensé remplace une icône manquante. Un Gardien rapporte 7 PV.",
@@ -52,7 +52,7 @@ const T = {
     L: "◀ Left", R: "Right ▶", U: "▲ Top", D: "▼ Bottom", subU: "no scoring", subD: "scoring only, on your whole display", halfL: "Left half", halfR: "Right half", adj: "change of direction", opp: "opposite direction", free: "free", impose: "you impose this side", change: "change side",
     yourTurn: "<b>Your turn!</b> Pick a Life card, then the side to place it on.", pickSide: "<b>Where to place it?</b> The icons on that side join your tableau.",
     thinking: n => `${esc(n)} is thinking…`, cost: "Cost", order: "Turn order",
-    you: "You", scarabs: "Scarabs", scRes: n => `${n} in reserve`, scResTip: "Scarab tokens in reserve: to pay for cards, direction changes and Guardians; 2 VP each at game end.", scSymTip: "Scarab symbols visible on your cards", guardians: "Guardians", tokens: "Ra tokens", hearts: "Hearts", diff: d => `Gap ${d}`,
+    you: "You", scarabs: "Scarabs", scRes: n => `${n} in reserve`, pvTip: "Victory points if the game ended now", pvIfPlaced: "If you place it now:", pvIfNote: "(effect on your current score; scarab costs and Ra tokens not included)", pvHidden: "Placed on top: its scoring is hidden (0 VP).", pvNow: n => `Its scoring currently gives ${n} VP.`, gMiss: (n, k, have, need) => `You are missing ${n} ${k} symbol${n > 1 ? "s" : ""} (you have ${have} of ${need}). Each scarab spent replaces a missing symbol.`, gOk: (k, need) => `Requirement met: you have the ${need} ${k} symbols.`, gHidden: "Face-down Guardian: revealed at the start of its round.", gTaken: n => `Claimed by ${n}.`, gLater: "Can be claimed once its gate is passed.", canClaimTip: "You can claim this Guardian at the end of your turn", scResTip: "Scarab tokens in reserve: to pay for cards, direction changes and Guardians; 2 VP each at game end.", scSymTip: "Scarab symbols visible on your cards", guardians: "Guardians", tokens: "Ra tokens", hearts: "Hearts", diff: d => `Gap ${d}`,
     balanced: "Balanced", danger: "Ammit is watching!", noCard: "—", deck: n => `Deck: ${n}`,
     raTitle: "Ra grants you a bonus token", raSub: "Choose among the remaining tokens.", raHalf: "Where do you place this token?", raHalfSub: "Placed left or right of your Character, it only counts for that half of your display.",
     claimTitle: "Claim a Guardian?", claimSub: "Guardians of gates you have already passed can be claimed. Each scarab spent replaces one missing icon. A Guardian is worth 7 VP.",
@@ -81,7 +81,7 @@ const T = {
     L: "◀ Sinistra", R: "Destra ▶", U: "▲ Sopra", D: "▼ Sotto", subU: "senza punteggio", subD: "solo punteggio, su tutto il gioco", halfL: "Metà sinistra", halfR: "Metà destra", adj: "cambio di direzione", opp: "direzione opposta", free: "gratis", impose: "imponi questa direzione", change: "cambiare lato",
     yourTurn: "<b>Tocca a te!</b> Scegli una carta Vita, poi dove posarla.", pickSide: "<b>Dove posarla?</b> Le icone del lato scelto entrano nel tuo tableau.",
     thinking: n => `${esc(n)} sta riflettendo…`, cost: "Costo", order: "Ordine di turno",
-    you: "Tu", scarabs: "Scarabei", scRes: n => `${n} in riserva`, scResTip: "Gettoni Scarabeo in riserva: per pagare carte, cambi di direzione e Guardiani; 2 PV ciascuno a fine partita.", scSymTip: "Simboli Scarabeo visibili sulle tue carte", guardians: "Guardiani", tokens: "Gettoni Ra", hearts: "Cuori", diff: d => `Scarto ${d}`,
+    you: "Tu", scarabs: "Scarabei", scRes: n => `${n} in riserva`, pvTip: "Punti vittoria se la partita finisse ora", pvIfPlaced: "Se la posi ora:", pvIfNote: "(effetto sul tuo punteggio attuale; esclusi costi in scarabei e gettoni Ra)", pvHidden: "Posata sopra: il suo punteggio è nascosto (0 PV).", pvNow: n => `Il suo punteggio vale ora ${n} PV.`, gMiss: (n, k, have, need) => `Ti manca${n > 1 ? "no" : ""} ${n} simbol${n > 1 ? "i" : "o"} ${k} (ne hai ${have} su ${need}). Ogni Scarabeo speso sostituisce un simbolo mancante.`, gOk: (k, need) => `Requisito soddisfatto: hai i ${need} simboli ${k}.`, gHidden: "Guardiano coperto: verrà rivelato all\u2019inizio del suo round.", gTaken: n => `Reclamato da ${n}.`, gLater: "Reclamabile una volta attraversata la sua porta.", canClaimTip: "Puoi reclamare questo Guardiano alla fine del tuo turno", scResTip: "Gettoni Scarabeo in riserva: per pagare carte, cambi di direzione e Guardiani; 2 PV ciascuno a fine partita.", scSymTip: "Simboli Scarabeo visibili sulle tue carte", guardians: "Guardiani", tokens: "Gettoni Ra", hearts: "Cuori", diff: d => `Scarto ${d}`,
     balanced: "In equilibrio", danger: "Ammit è in agguato!", noCard: "—", deck: n => `Mazzo: ${n}`,
     raTitle: "Ra ti concede un gettone bonus", raSub: "Scegli tra i gettoni rimasti.", raHalf: "Dove posi questo gettone?", raHalfSub: "Posato a sinistra o a destra del tuo Personaggio, conta solo per quella metà del tuo gioco.",
     claimTitle: "Reclamare un Guardiano?", claimSub: "Puoi reclamare i Guardiani delle porte già attraversate. Ogni Scarabeo speso sostituisce un'icona mancante. Un Guardiano vale 7 PV.",
@@ -128,9 +128,27 @@ function cardHTML(id, o = {}) {
   const art = HAS_ART(id) ? `<img class="art" src="assets/a${id}.jpg?v=43" alt="" loading="lazy">` : `<img class="art ph" src="assets/medal.png" alt="">`;
   const dim = ({ L: "dimR", R: "dimL", U: "dimE", D: "dimT" })[o.side] || "";
   const scs = o.sc ? `<div class="scs">${Array(o.sc).fill('<img src="assets/scarab.png" alt="">').join("")}</div>` : "";
-  return `<div class="lc ${dim}" title="${esc(ttl || t("cardN", id))}">${art}<div class="ttl">${esc(ttl)}</div>
+  return `<div class="lc ${dim}" title="${esc((ttl || t("cardN", id)) + (o.tip ? "\n" + o.tip : ""))}">${art}<div class="ttl">${esc(ttl)}</div>
     <div class="ban l">${c.L.map(k => ic(k)).join("")}</div><div class="ban r">${c.R.map(k => ic(k)).join("")}</div>
     <div class="eff">${effHTML(c.C)}</div><div class="num">${id}</div>${scs}</div>`;
+}
+// PV d'une carte : ce que la carte rapporterait posée de chaque côté (score avant / après), et ce que rapporte son scoring une fois posée
+function gainIfPlaced(p, id, side) {
+  const before = D.score(G).rows[p.i].total;
+  p.t[side].push(id); const after = D.score(G).rows[p.i].total; p.t[side].pop();
+  const vis = D.visIcons(id, side), extra = vis.filter(k => k === "SC" || k === "D1").length * 2; // scarabées gagnés = 2 PV chacun
+  return after - before + extra;
+}
+function offerTip(id) {
+  if (!G || G.over) return "";
+  const me = G.players[0];
+  return t("pvIfPlaced") + "\n" + D.SIDES.map(s => `${t(s)} : ${gainIfPlaced(me, id, s) >= 0 ? "+" : ""}${gainIfPlaced(me, id, s)} PV`).join("\n") + "\n" + t("pvIfNote");
+}
+function placedTip(p, id, side) {
+  if (!G) return "";
+  const C = D.card(id).C; if (!C) return "";
+  if (side === "U") return t("pvHidden");
+  return t("pvNow", D.cardPV(id, side, p, D.counts(p).diff === 0));
 }
 function charHTML(p) {
   const ch = D.charOf(p);
@@ -139,7 +157,7 @@ function charHTML(p) {
 }
 
 function tableauHTML(p) {
-  const g = s => p.t[s].map(id => cardHTML(id, { side: s })).join("");
+  const g = s => p.t[s].map(id => cardHTML(id, { side: s, tip: placedTip(p, id, s) })).join("");
   return `<div class="cross"><div class="side l">${g("L")}</div><div class="mid"><div class="side u">${g("U")}</div>${charHTML(p)}<div class="side d">${g("D")}</div></div><div class="side r">${g("R")}</div></div>`;
 }
 function halvesHTML(p) {
@@ -171,7 +189,7 @@ function applyLang() {
   document.querySelectorAll("[data-t]").forEach(el => el.textContent = t(el.dataset.t));
   document.querySelectorAll(".lang").forEach(box => box.innerHTML = ["fr", "en", "it"].map(l => `<button type="button" data-l="${l}" aria-pressed="${l === lang}" title="${({ fr: "Français", en: "English", it: "Italiano" })[l]}">${FLAGS[l]}<span>${l.toUpperCase()}</span></button>`).join(""));
   $("#nhint").textContent = t("nhint", nPlayers);
-  $("#pdfBtn").href = "https://stfrantic82.github.io/Duat/rules/" + { fr: "regles-duat-fr.pdf", en: "duat-rules-en.pdf", it: "regole-duat-it.pdf" }[lang] + "?v=49";
+  $("#pdfBtn").href = "https://stfrantic82.github.io/Duat/rules/" + { fr: "regles-duat-fr.pdf", en: "duat-rules-en.pdf", it: "regole-duat-it.pdf" }[lang] + "?v=50";
   renderSetSeg(); renderLvlSeg();
   if (G && !$("#game").hidden) render();
 }
@@ -185,7 +203,7 @@ $("#lvlseg").addEventListener("click", e => { const b = e.target.closest("button
 $("#setseg") && $("#setseg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; charSet = b.dataset.set; window.__charSet = charSet; store.set("set", charSet); renderSetSeg(); });
 $("#startBtn").onclick = () => startGame();
 $("#homeBtn").onclick = () => { gameId++; closeModal(); $("#game").hidden = true; $("#home").hidden = false; window.scrollTo(0, 0); };
-$("#rulesBtn").onclick = $("#rulesBtn2").onclick = showRules;
+$("#rulesBtn2").onclick = showRules;
 $("#catBtn").onclick = () => showCatalog("life");
 
 $("#statsBtn").onclick = () => window.DuatStats ? DuatStats.open() : showStats();
@@ -263,10 +281,20 @@ function soulPos(r, lvl) {
 }
 function renderBoard() {
   let h = "";
+  const canClaim = new Set(G.over ? [] : D.claimable(G, G.players[0]).map(x => x.gid)); // Gardiens que vous pouvez revendiquer
+  const myC = D.counts(G.players[0]);
   G.gates.forEach((gid, i) => {
-    const cur = G.round === i + 1, rev = D.isRev(G, i), own = G.claimed[gid];
-    const taken = own !== undefined;
-    h += `<div class="gslot ${cur ? "cur" : ""} ${taken ? "taken" : ""}" style="left:${PX(85 + 320 * i)};top:${PY(45)};width:${PX(165)};height:${PY(415)}">
+    const cur = G.round === i + 1, rev = D.isRev(G, i), own = G.claimed[gid], can = !G.over && canClaim.has(gid);
+    const taken = own !== undefined, g = D.GUARDIANS[gid - 1];
+    let tip;
+    if (!rev) tip = t("gHidden");
+    else if (!g.obj) tip = t("gNeutral");
+    else if (taken) tip = t("gTaken", G.players[own].name);
+    else {
+      const have = myC[g.key], miss = Math.max(0, g.need - have), k = T[lang].g[g.key];
+      tip = (miss ? t("gMiss", miss, k, have, g.need) : t("gOk", k, g.need)) + (can ? " " + t("canClaimTip") + "." : i + 1 >= G.round ? " " + t("gLater") : "");
+    }
+    h += `<div class="gslot ${cur ? "cur" : ""} ${taken ? "taken" : ""} ${can ? "can" : ""}" title="${esc(tip)}" style="left:${PX(85 + 320 * i)};top:${PY(45)};width:${PX(165)};height:${PY(415)}">
       <img src="assets/${rev ? "g" + gid + "a" : "gback"}.jpg?v=47" alt="">${rev ? `<button type="button" data-g="${gid}" aria-label="Gardien"></button>` : ""}${taken ? ba(G.players[own], "gown") : ""}</div>`;
   });
   // âmes : dernière position de chaque joueur
@@ -283,10 +311,12 @@ $("#boardLayer").addEventListener("click", e => { const b = e.target.closest("[d
 function chipsHTML(p, big) {
   const c = D.counts(p);
   const hearts = c.diff >= D.DEVOUR ? "warn" : c.diff === 0 ? "ok" : "";
-  const parts = ["R1", "R2", "R3"].map(k => `<span class="chip">${ic(k)}${c[k]}</span>`);
+  const sr = G ? D.score(G).rows[p.i] : null;
+  const parts = sr ? [`<span class="chip pv" title="${esc(t("pvTip"))}">${sr.total}${ic("PV")}</span>`] : [];
+  parts.push(...["R1", "R2", "R3"].map(k => `<span class="chip">${ic(k)}${c[k]}</span>`));
   parts.push(`<span class="chip ${hearts}">${ic("CN")}${c.CN} ${ic("CB")}${c.CB} · ${c.diff === 0 ? t("balanced") : t("diff", c.diff)}${c.diff >= D.DEVOUR ? " · " + t("danger") : ""}</span>`);
   parts.push(`<span class="chip">${ic("D1")}${c.D1} ${ic("D2")}${c.D2} ${ic("D3")}${c.D3}</span>`);
-  parts.push(`<span class="chip" title="${esc(t("scSymTip"))}">${ic("SC")}×${c.SC}</span>`);
+  parts.push(`<span class="chip" title="${esc(t("scSymTip"))}">${ic("SC")}${c.SC}</span>`);
   if (c.BAL) parts.push(`<span class="chip">${ic("BAL")}${c.BAL}</span>`);
   parts.push(`<span class="chip" style="background:var(--turq);color:#fff" title="${esc(t("scResTip"))}">${ic("SC")}${big ? t("scRes", p.sc) : p.sc}</span>`);
   return `<div class="chips">${parts.join("")}</div>`;
@@ -312,7 +342,7 @@ function render() {
     const can = opts.some(x => x.slot === slot);
     return `<div class="slot ${o ? "" : "empty"} ${ui.sel === slot ? "sel" : ""} ${myTurn && o && !can ? "no" : ""}">
       <span class="cost">${G.costs[slot] ? Array(G.costs[slot]).fill(ic("SC")).join("") : t("free")}</span>
-      ${o ? `<button type="button" class="pick" data-slot="${slot}" ${myTurn && can ? "" : "disabled"} aria-label="${esc(t("cardN", o.card))}">${cardHTML(o.card, { sc: o.sc })}</button>` : `<div class="lc"></div>`}</div>`;
+      ${o ? `<button type="button" class="pick" data-slot="${slot}" ${myTurn && can ? "" : "disabled"} aria-label="${esc(t("cardN", o.card))}">${cardHTML(o.card, { sc: o.sc, tip: offerTip(o.card) })}</button>` : `<div class="lc"></div>`}</div>`;
   }).join("") + `<div class="deck"><img src="assets/lback.jpg" alt="">${t("deck", G.deck.length)}</div>`;
   // actions
   let act = "";
@@ -335,7 +365,7 @@ function render() {
     ${me.tokens.length ? `<div class="toks">${me.tokens.map(o => `<span class="tok"><img src="assets/${raImg(o.k)}.png?v=47" alt="${esc(T[lang].g[o.k])}" title="${esc(T[lang].g[o.k])}">${D.HALF_TOKENS.includes(o.k) ? (o.h === "L" ? "◀" : "▶") : ""}</span>`).join("")}</div>` : ""}</div>`;
   // adversaires
   $("#opps").innerHTML = G.players.slice(1).map(p => `<div class="opp"><h3>${ba(p)}${esc(p.name)} <small style="font-family:inherit;font-size:13px;color:var(--mute)">${charLabel(D.charOf(p))} · ${p.guardians.length} ${t("guardians").toLowerCase()}</small></h3>
-    ${chipsHTML(p)}<div class="mini">${D.SIDES.map(s => p.t[s].length ? `<span class="mtag">${t(s)}</span>${p.t[s].map(id => cardHTML(id, { side: s })).join("")}` : "").join("")}</div></div>`).join("");
+    ${chipsHTML(p)}<div class="mini">${D.SIDES.map(s => p.t[s].length ? `<span class="mtag">${t(s)}</span>${p.t[s].map(id => cardHTML(id, { side: s, tip: placedTip(p, id, s) })).join("")}` : "").join("")}</div></div>`).join("");
   // journal
   const L = T[lang].log;
   if (window.DuatTuto) setTimeout(() => DuatTuto.onRender(), 0);
