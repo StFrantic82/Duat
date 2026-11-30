@@ -8,7 +8,7 @@ Dernière mise à jour : 30/11/2026.
 - **App sur GitHub Pages :** https://stfrantic82.github.io/Duat/ (dépôt `StFrantic82/Duat`, branche `main`, racine)
 - **Artifact claude.ai :** https://claude.ai/artifact/43yjU9BUXGpgjMhJm5STJe
   - slug `18b5ddb1-2365-470c-a016-5f1447603d8f`
-  - dernière version publiée : `1796055271-aff7` (à vérifier avec `get_artifact` avant de republier)
+  - dernière version publiée : `1796056214-1604` (à vérifier avec `get_artifact` avant de republier)
 
 ## Règle permanente de l'auteur
 
