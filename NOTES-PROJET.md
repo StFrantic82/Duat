@@ -19,7 +19,7 @@ Méthode suivie :
 2. Publier les fichiers modifiés sur l'artifact (`publish_files`, `mode: patch`, `base_version` = version en ligne).
 3. Copier les mêmes fichiers dans le clone du dépôt, faire un commit (auteur `StFrantic82 <StFrantic82@users.noreply.github.com>`) et un push sur `main`.
 4. Vérifier que les fichiers sont identiques des deux côtés.
-5. Augmenter le paramètre anti-cache `?v=N` dans `index.html` (et sur les images remplacées sans changer de nom) à chaque version (actuellement **v=48**).
+5. Augmenter le paramètre anti-cache `?v=N` dans `index.html` (et sur les images remplacées sans changer de nom) à chaque version (actuellement **v=49**).
 
 ## Structure de l'app (site statique)
 
@@ -56,7 +56,7 @@ Un jeu de **Johannes Goupy & Matthieu Verdier**, édité par **Cranio Creations*
   - quand une carte est prise, les cartes à sa droite glissent aussitôt vers la gauche ;
   - on ne remplit la rivière qu'en fin de manche ; seule la carte restante **la plus à gauche** reçoit 1 scarabée.
 - **Personnages :** seulement les 5 personnages classiques (les « recommandés » 11–16 restent dans le code mais ne sont plus proposés). Ordre de la 1re manche : numéro de personnage croissant.
-- **Direction :** la direction imposée est gratuite, une direction adjacente coûte 1 scarabée, la direction opposée 2 (confirmé par l'auteur le 30/11).
+- **Direction :** la direction imposée est gratuite, **toute autre direction coûte 1 scarabée** (choix de l'auteur le 30/11 : plus simple que 1 adjacente / 2 opposée).
 - **Scarabées :** 1 au départ, 2 PV chacun en fin de partie, pas de prise gratuite obligatoire.
 - **Gardiens (10) :**
   - 1–5 = Gardiens à récompense (R1 7, R2 6, R3 5, CN 6, CB 6 → 7 PV) ; 6–10 = Gardiens neutres (mêmes icônes R1, R2, R3, CN, CB, sans objectif, ils ne servent qu'au pilier / ordre du tour) ;
