@@ -418,3 +418,11 @@ th.sortable[data-sdir="desc"]::after{content:"▼";opacity:.9}
 
 /* Titre des cartes : tient entre les deux cartouches, sur 2 lignes au plus */
 .lc .ttl{left:21%;right:21%;top:2.5%;height:15%;display:flex;align-items:center;justify-content:center;white-space:normal;text-overflow:clip;overflow:hidden;font-size:calc(var(--cw)*.058);line-height:1.08;overflow-wrap:anywhere;hyphens:auto;text-wrap:balance}
+
+/* Cartes : police « égyptienne » (Papyrus si installée) et fond texturé façon papyrus */
+.lc .ttl{font-family:Papyrus,"Papyrus LET","Marcellus SC",serif;font-weight:700;letter-spacing:.01em}
+.lc{background-color:#ecdcb4;
+ background-image:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .04' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .32 0 0 0 0 .14 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.04 .9' numOctaves='2' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .32 0 0 0 0 .14 0 0 0 .28 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23m)'/%3E%3C/svg%3E"),
+  radial-gradient(ellipse at 50% 45%,#f6ead0 0%,#ead6a8 70%,#d9bf86 100%)}
