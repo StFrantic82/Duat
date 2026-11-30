@@ -398,3 +398,13 @@ th.sortable[data-sdir="desc"]::after{content:"▼";opacity:.9}
 
 .home .sec .seclink{display:flex;align-items:center;justify-content:center;text-decoration:none;text-align:center;padding:4px 8px}
 @media(min-width:981px){.stela>.sec .seclink{flex:1 1 28%;white-space:nowrap;min-height:38px;font-size:15px}}
+
+/* ---- Direction imposée à gauche de l'offre (écrans larges) ---- */
+@media(min-width:761px){
+  .offer-sec{display:grid;grid-template-columns:clamp(170px,16vw,220px) minmax(0,1fr);column-gap:16px;align-items:start}
+  .offer-sec>.compass{grid-column:1;grid-row:1/span 3;align-self:stretch;flex-direction:column;justify-content:center;align-items:center;text-align:center;margin:0;padding:14px 12px;gap:10px}
+  .offer-sec>.compass .ctxt{align-items:center}
+  .offer-sec>.compass .ctxt b{font-size:24px}
+  .offer-sec>.sec-head,.offer-sec>.offer,.offer-sec>.action{grid-column:2}
+  .offer-sec>.compass:empty~*{grid-column:1/-1}
+}

@@ -19,7 +19,7 @@ Méthode suivie :
 2. Publier les fichiers modifiés sur l'artifact (`publish_files`, `mode: patch`, `base_version` = version en ligne).
 3. Copier les mêmes fichiers dans le clone du dépôt, faire un commit (auteur `StFrantic82 <StFrantic82@users.noreply.github.com>`) et un push sur `main`.
 4. Vérifier que les fichiers sont identiques des deux côtés.
-5. Augmenter le paramètre anti-cache `?v=N` dans `index.html` (et sur les images remplacées sans changer de nom) à chaque version (actuellement **v=47**).
+5. Augmenter le paramètre anti-cache `?v=N` dans `index.html` (et sur les images remplacées sans changer de nom) à chaque version (actuellement **v=48** pour style.css, v=47 pour le reste).
 
 ## Structure de l'app (site statique)
 
@@ -30,7 +30,7 @@ Méthode suivie :
 | `ui.js` | interface de jeu, traductions FR/EN/IT (`T.fr/en/it`), règles, catalogue « Le matériel », écran de fin, zoom au survol (`window.DuatUI`) |
 | `stats.js` | statistiques, simulations entre IA, onglet d'entraînement de l'IA, tri des tableaux par clic sur l'en-tête |
 | `tuto.js` | tutoriel guidé en 3 langues (partie à 2 joueurs, graine fixe 20261125, IA en Facile) |
-| `style.css` | styles |
+| `style.css` | styles (sur écran large, la boussole de direction est à gauche de l'offre de cartes) |
 | `rules/` | règles en PDF : `regles-duat-fr.pdf`, `duat-rules-en.pdf`, `regole-duat-it.pdf` (générées depuis le texte des règles de l'app avec Playwright `page.pdf`, + liste du matériel) |
 | `assets/` | images : `gods/D1–D3.jpg` (+ `b` = dos) tuiles Dieu, `gback.jpg` dos commun des Gardiens neutres, `g6a–g10a` Gardiens neutres, jetons Râ `t*.png` (+ `tBAL.png`, `tback.png`), `a1–a60.jpg` (illustrations recadrées), `cards/c1–c60.jpg` (vrais visuels complets, utilisés dans les stats), `c1–c5.jpg` (personnages classiques), `n1–n6.jpg` (personnages recommandés), `g1a/b–g8a/b` (Gardiens), `board23/45.jpg`, icônes `i*.png`, jetons `t*.png`, marqueurs Ba `ba_*.png`, `cranio.png` (logo de l'éditeur) |
 
