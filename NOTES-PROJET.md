@@ -1,7 +1,7 @@
 # Duat — notes de reprise du projet
 
 Ce document résume tout ce qu'il faut savoir pour reprendre le développement de l'app Duat dans une nouvelle conversation.
-Dernière mise à jour : 28/11/2026.
+Dernière mise à jour : 30/11/2026.
 
 ## Liens
 
@@ -19,22 +19,23 @@ Méthode suivie :
 2. Publier les fichiers modifiés sur l'artifact (`publish_files`, `mode: patch`, `base_version` = version en ligne).
 3. Copier les mêmes fichiers dans le clone du dépôt, faire un commit (auteur `StFrantic82 <StFrantic82@users.noreply.github.com>`) et un push sur `main`.
 4. Vérifier que les fichiers sont identiques des deux côtés.
-5. Augmenter le paramètre anti-cache `?v=N` dans `index.html` à chaque version (actuellement **v=46**).
+5. Augmenter le paramètre anti-cache `?v=N` dans `index.html` (et sur les images remplacées sans changer de nom) à chaque version (actuellement **v=47**).
 
 ## Structure de l'app (site statique)
 
 | Fichier | Rôle |
 |---|---|
-| `index.html` | page d'accueil égyptienne : stèle, Gardiens sur les côtés, choix du nombre de joueurs, des personnages et du niveau des IA, crédits |
+| `index.html` | page d'accueil égyptienne compacte (stèle sur 2 colonnes sur ordinateur, tout visible sans défiler) : Gardiens sur les côtés, nombre de joueurs, niveau des IA, boutons Règles / Règles (PDF) / Matériel / Stats / Entraîner, crédits. Plus de choix de groupe de personnages |
 | `engine.js` | moteur de règles et IA (`window.DUAT`) |
 | `ui.js` | interface de jeu, traductions FR/EN/IT (`T.fr/en/it`), règles, catalogue « Le matériel », écran de fin, zoom au survol (`window.DuatUI`) |
 | `stats.js` | statistiques, simulations entre IA, onglet d'entraînement de l'IA, tri des tableaux par clic sur l'en-tête |
 | `tuto.js` | tutoriel guidé en 3 langues (partie à 2 joueurs, graine fixe 20261125, IA en Facile) |
 | `style.css` | styles |
-| `assets/` | images : `a1–a60.jpg` (illustrations recadrées), `cards/c1–c60.jpg` (vrais visuels complets, utilisés dans les stats), `c1–c5.jpg` (personnages classiques), `n1–n6.jpg` (personnages recommandés), `g1a/b–g8a/b` (Gardiens), `board23/45.jpg`, icônes `i*.png`, jetons `t*.png`, marqueurs Ba `ba_*.png`, `cranio.png` (logo de l'éditeur) |
+| `rules/` | règles en PDF : `regles-duat-fr.pdf`, `duat-rules-en.pdf`, `regole-duat-it.pdf` (générées depuis le texte des règles de l'app avec Playwright `page.pdf`, + liste du matériel) |
+| `assets/` | images : `gods/D1–D3.jpg` (+ `b` = dos) tuiles Dieu, `gback.jpg` dos commun des Gardiens neutres, `g6a–g10a` Gardiens neutres, jetons Râ `t*.png` (+ `tBAL.png`, `tback.png`), `a1–a60.jpg` (illustrations recadrées), `cards/c1–c60.jpg` (vrais visuels complets, utilisés dans les stats), `c1–c5.jpg` (personnages classiques), `n1–n6.jpg` (personnages recommandés), `g1a/b–g8a/b` (Gardiens), `board23/45.jpg`, icônes `i*.png`, jetons `t*.png`, marqueurs Ba `ba_*.png`, `cranio.png` (logo de l'éditeur) |
 
 Stockage local du navigateur :
-- `duat_stats_v2` : statistiques, 5 000 parties au maximum ;
+- `duat_stats_v3` : statistiques, 5 000 parties au maximum (v2 = anciennes règles) ;
 - `duat_ai_w_v2` (+ `_new`) : réglages appris de l'IA, par groupe de personnages ;
 - préférences : langue, groupe de personnages, niveau des IA.
 
@@ -49,69 +50,54 @@ Un jeu de **Johannes Goupy & Matthieu Verdier**, édité par **Cranio Creations*
   - ▶ droite : côté droit + scoring ;
   - ▲ haut : les deux cartouches, pas de scoring ;
   - ▼ bas : scoring seul, compté sur **tout le jeu**.
-- **Coût de la direction :** la direction imposée est gratuite, une direction adjacente coûte 1 scarabée, la direction opposée 2.
 - **Scoring par moitié :** une carte posée à gauche compte la moitié gauche (cartouche gauche du personnage, cartes posées à gauche, cartouches gauches des cartes posées en haut). La droite est symétrique.
 - **Rivière :**
   - coûts 0,0,1,2 à 2–3 joueurs ; 0,0,1,1,2 à 4 joueurs ; 0,0,1,1,2,2 à 5 joueurs (le 6e emplacement ne sert qu'à 5 joueurs) ;
   - quand une carte est prise, les cartes à sa droite glissent aussitôt vers la gauche ;
-  - on ne remplit la rivière qu'en fin de manche, et la carte restante reçoit 1 scarabée.
-- **Scarabées :** 1 au départ (personnages classiques), 2 PV chacun en fin de partie, pas de prise gratuite obligatoire.
-- **Gardiens :**
-  - 2 révélés au départ, puis 1 par manche ;
-  - seuls ceux des portes franchies sont revendicables ;
-  - 7 PV chacun (on garde 7 : tests faits à 4, 5 et 6 PV, voir l'historique plus bas).
+  - on ne remplit la rivière qu'en fin de manche ; seule la carte restante **la plus à gauche** reçoit 1 scarabée.
+- **Personnages :** seulement les 5 personnages classiques (les « recommandés » 11–16 restent dans le code mais ne sont plus proposés). Ordre de la 1re manche : numéro de personnage croissant.
+- **Direction :** la direction imposée est gratuite, **toute autre direction coûte 1 scarabée** (règles du 30/11).
+- **Scarabées :** 1 au départ, 2 PV chacun en fin de partie, pas de prise gratuite obligatoire.
+- **Gardiens (10) :**
+  - 1–5 = Gardiens à récompense (R1 7, R2 6, R3 5, CN 6, CB 6 → 7 PV) ; 6–10 = Gardiens neutres (mêmes icônes R1, R2, R3, CN, CB, sans objectif, ils ne servent qu'au pilier / ordre du tour) ;
+  - 7 tirés au hasard parmi 10 ; les Gardiens à récompense sont visibles dès le départ, les neutres sont sur le dos commun et révélés au début de leur manche (`isRev`) ;
+  - seuls les Gardiens à récompense des portes franchies sont revendicables ; 7 PV chacun.
 - **Cœurs et Ammit :**
   - un joueur dont l'écart de cœurs atteint 3 ou plus est dévoré et éliminé ;
   - dans les stats, il est compté comme dévoré mais exclu des moyennes de PV.
 - **Égalité :** le plus de cœurs (noirs + blancs) l'emporte, sinon victoire partagée.
 - **Balance :**
   - les cartes Balance rapportent toujours leurs PV ;
-  - chaque ⚖ visible (cartes 4–6, ⚖ des cartes 7–19 et 58–60, jeton Râ Balance) donne +5 PV seulement si l'écart final est 0 ;
+  - si l'écart final est 0, les ⚖ visibles (cartes 4–6, ⚖ des cartes 7–19, jeton Râ Balance) rapportent **1/4/9/16/25/36 PV pour 1/2/3/4/5/6+** (`BAL_PV`) ;
   - un ⚖ caché par une carte posée en haut ne compte pas.
 - **Dieux :**
   - Anubis : +1 scarabée par icône ;
-  - Horus : pour chaque paire, piocher une carte et la jouer dans la direction imposée ;
+  - Horus : **plus d'effet immédiat** ; en fin de partie, 1/2/3/4/5+ symboles Horus visibles = 2/5/9/14/20 PV (`HORUS_PV`, colonne dans l'écran de fin et dans les stats) ;
   - Râ : choisir un jeton parmi 7 (R1, R2, R3, CN, CB, BAL, SC2).
 - **Jetons Râ :**
   - ressource, cœur **et Balance** se posent à gauche ou à droite du personnage et ne comptent que pour cette moitié ;
   - seul SC2 (« 1 scarabée + 2 PV ») n'a pas de côté ;
-  - le +5 PV de la Balance à écart 0 compte quel que soit le côté.
-- **Cartes 54–60 (nouvelles) :**
-  - « X PV / set 🌾🏺📜 » compte les sets complets Agriculture + Artisanat + Connaissance ;
-  - « X PV / ⚖ » compte les ⚖ visibles du même côté (cartes et jeton Balance), ou de tout le jeu si la carte est posée en bas.
+  - le jeton Balance compte dans le nombre de ⚖ quel que soit son côté.
+  - Nouveaux visuels des 7 jetons (30/11) : le jeton scarabée n'affiche plus « 2 PV » — **règle SC2 (1 scarabée + 2 PV) gardée en attendant confirmation**.
 
 ## Données (dans `engine.js`)
 
-- `RAW_CARDS` : 60 cartes au format `"id|gauche|scoring|droite"`. Les données suivent l'Excel de l'auteur.
+- `RAW_CARDS` : **53 cartes** (54–60 retirées le 30/11) au format `"id|gauche|scoring|droite"`. Les données suivent l'Excel de l'auteur et les visuels envoyés.
+- Cartes 7–15 (30/11) : 2 à 10 PV (⚖) au lieu de 5 à 13 ; carte 10 droite = R1 CB (au lieu de R3 CB). Visuels complets à jour dans `assets/cards/c7–c15.jpg`.
 - Codes des icônes :
   - R1 Agriculture, R2 Artisanat, R3 Connaissance ;
   - CN ❤ noir (toujours à gauche), CB ❤ blanc (toujours à droite) ;
   - D1 Anubis, D2 Horus, D3 Râ ;
   - SC scarabée ;
   - SET et BAL sont des cibles de scoring.
-- Cartes ajoutées le 25/11 :
-
-| # | Gauche | Scoring | Droite |
-|---|---|---|---|
-| 54 | SC D2 | 9 PV / Anubis | R1 |
-| 55 | CN | 9 PV / Horus | SC D3 |
-| 56 | R2 SC | 9 PV / Râ | D1 |
-| 57 | R2 | 7 PV / set R1+R2+R3 | R3 |
-| 58 | R1 R2 | 3 PV / ⚖ (⚖) | CB |
-| 59 | CN | 4 PV / ⚖ (⚖) | R3 |
-| 60 | — | 5 PV / ⚖ (⚖) | — |
-
-- Totaux du paquet : 7 icônes de chaque dieu (maximum fixé par l'auteur), 24 ❤ noirs pour 24 ❤ blancs.
+- Totaux du paquet (53 cartes) : 6 icônes de chaque dieu, 23 ❤ noirs pour 24 ❤ blancs, R1 31, R2 25, R3 18, SC 32.
 - **Personnages classiques** (5) :
   1. `L:CN CN / R:R1`
   2. `L:R2 / R:CB CB`
   3. `L:CN / R:R3`
   4. `L:R1 / R:CB`
   5. `L:R3 / R:R2`
-- **Personnages recommandés** (6, identifiants 11–16, images `n1–n6`) :
-  - 1 à 3 ❤ noirs ou blancs chacun ;
-  - distribués au hasard, avec des scarabées de départ selon la place : 1, 2, 2, 2, 3 ;
-  - au choix sur la page d'accueil.
+- **Personnages recommandés** (6, identifiants 11–16, images `n1–n6`) : plus proposés depuis le 30/11 (code conservé).
 
 ## IA
 
@@ -131,6 +117,8 @@ Un jeu de **Johannes Goupy & Matthieu Verdier**, édité par **Cranio Creations*
 
 ## Analyses d'équilibrage (simulations)
 
+> Analyses faites **avant** les règles du 30/11 (Horus, Balance au carré, 10 Gardiens, cartes 7–15, 54–60 retirées) : à refaire. Les stats sont stockées dans `duat_stats_v3` depuis le 30/11 (les anciennes restent dans `duat_stats_v2`).
+
 - Les Gardiens font environ 13 % du score. Les gagnants en prennent environ 2,3 contre 1,3 pour les perdants, même quand ils valent 4 PV : on les garde à **7 PV**.
 - Scorer sur les cœurs rapporte plus, mais l'auteur le veut ainsi (risque / récompense avec Ammit). L'IA est très prudente : environ 0,5 % de joueurs dévorés.
 - Les cartes 1–3 (sans scoring, riches en icônes) gagnent beaucoup, surtout posées en haut. La carte 3 est peut-être trop forte.
@@ -144,6 +132,8 @@ Un jeu de **Johannes Goupy & Matthieu Verdier**, édité par **Cranio Creations*
 
 - Écart image / Excel : carte 49, 16 PV par paire ou par triple de Connaissance ? L'app suit l'Excel.
 - Verso des tuiles Dieu, second pouvoir, et « Creuser la rivière » : pas encore implémentés.
+- Plateau : face A (3–5 joueurs) / face B (1–2 joueurs) annoncées, pas encore de visuels ; l'app utilise encore `board23` / `board45` (2–5 joueurs) et une valeur de dévoration fixe (3). L'image du plateau affiche encore « 0 = 5 PV ⚖ ».
+- Scènes de vie quotidienne des 53 cartes à revoir (demande du 30/11).
 - Idées de scoring proposées mais non retenues pour l'instant :
   - 4 PV par paire ❤ noir + ❤ blanc ;
   - X PV par Gardien ;

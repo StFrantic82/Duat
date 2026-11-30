@@ -3,9 +3,9 @@
   const RAW_CARDS = [
     "1|CN CN D1 R3|/|D3 SC R3", "2|D3 R2 R2|/|CB CB D2 R2", "3|CN D2 SC R1|/|CB D1 R1 R1",
     "4|CN CN R1 R1|Balance|SC SC", "5|SC SC|Balance|CB CB R2 R2", "6|R3 R3 SC|Balance|D1 R1 R2",
-    "7|R3|5PV (Balance)|R1R1R1", "8|R2R2R2|6PV (Balance)|R3", "9|R1 R1|7PV (Balance)|CB SC",
-    "10|D2|8PV (Balance)|R3 CB", "11|CN R2|9PV (Balance)|D3", "12|R3|10PV (Balance)|SC",
-    "13|/|11PV (Balance)|R2", "14|R1|12PV (Balance)|/", "15|/|13PV (Balance)|/",
+    "7|R3|2PV (Balance)|R1R1R1", "8|R2R2R2|3PV (Balance)|R3", "9|R1 R1|4PV (Balance)|CB SC",
+    "10|D2|5PV (Balance)|R1 CB", "11|CN R2|6PV (Balance)|D3", "12|R3|7PV (Balance)|SC",
+    "13|/|8PV (Balance)|R2", "14|R1|9PV (Balance)|/", "15|/|10PV (Balance)|/",
     "16|SC SC|4PV/ R1R1 (Balance)|R1 CB", "17|R2 CN|5PV/ R2R2 (Balance)|SC SC",
     "18|SC SC|6PV/ R3R3 (Balance)|R3 CB", "19|CN SC|7PV / DD (Balance)|CB SC",
     "20|R1 D1|1 / R|/", "21|/|1 / R|R3 SC", "22|CN|2 / R|CB",
@@ -17,9 +17,7 @@
     "41|D3 R1|2PV / D|D1 R2", "42|D1|3PV / D|D2", "43|CN|4PV / D|CB",
     "44|CN CN|7PV/R1R1|SC", "45|R1|12PV/R1R1R1|SC SC", "46|R3|8PV/R2R2|CB CB", "47|R2 R1|14PV/R2R2R2|R3",
     "48|CN CN|10PV/R3R3|R1", "49|R3|16PV/R3R3R3|CB CB", "50|R1R1R1|9PV/CNCN|/", "51|CN SC|15PV/CNCNCN|/",
-    "52|/|9PV/CBCB|R2R2", "53|/|15PV/CBCBCB|R1R1",
-    "54|SC D2|9PV/D1|R1", "55|CN|9PV/D2|SC D3", "56|R2 SC|9PV/D3|D1", "57|R2|7PV/SET|R3",
-    "58|R1 R2|3PV/BAL (Balance)|CB", "59|CN|4PV/BAL (Balance)|R3", "60|/|5PV/BAL (Balance)|/"
+    "52|/|9PV/CBCB|R2R2", "53|/|15PV/CBCBCB|R1R1"
   ];
   const tok = s => (s.match(/R[123]|CN|CB|D[123]|SC/g) || []);
   function parseCenter(s) {
@@ -54,11 +52,16 @@
   ];
   const START_SC = [1, 2, 2, 2, 3];
   const ALL_CHARS = () => CHARS.concat(CHARS_NEW);
+  // 10 Gardiens. 1–5 : objectifs (exigence → 7 PV), visibles dès le départ.
+  // 6–10 : même icône de pilier, sans objectif ; posés sur le dos commun et révélés au début de leur manche.
   const GUARDIANS = [
-    { id: 1, key: "R1", need: 7 }, { id: 2, key: "R2", need: 6 }, { id: 3, key: "R3", need: 5 },
-    { id: 4, key: "CN", need: 6 }, { id: 5, key: "CB", need: 6 }, { id: 6, key: "D", need: 5 },
-    { id: 7, key: "SIDE", need: 5 }, { id: 8, key: "SC", need: 5 }
+    { id: 1, key: "R1", need: 7, obj: true }, { id: 2, key: "R2", need: 6, obj: true }, { id: 3, key: "R3", need: 5, obj: true },
+    { id: 4, key: "CN", need: 6, obj: true }, { id: 5, key: "CB", need: 6, obj: true },
+    { id: 6, key: "R1", obj: false }, { id: 7, key: "R2", obj: false }, { id: 8, key: "R3", obj: false },
+    { id: 9, key: "CN", obj: false }, { id: 10, key: "CB", obj: false }
   ];
+  // la porte gi (manche gi + 1) est visible si son Gardien est un objectif, ou dès que sa manche commence
+  const isRev = (G, gi) => GUARDIANS[G.gates[gi] - 1].obj || G.round >= gi + 1;
   const GPV = 7;
   const RA_TOKENS = ["R1", "R2", "R3", "CN", "CB", "BAL", "SC2"];
   const DEVOUR = 3;
@@ -77,7 +80,7 @@
       n, r, set, round: 1, turn: 0, side: null, over: false, log: [],
       deck: shuffle(CARDS.map(c => c.id), r),
       gates: shuffle(GUARDIANS.map(g => g.id), r).slice(0, 7),
-      revealed: 2, claimed: {}, raPool: RA_TOKENS.slice(),
+      claimed: {}, raPool: RA_TOKENS.slice(),
       costs: costsFor(n), offer: [],
       pillars: Array.from({ length: 9 }, () => ({})),
       players: opts.players.map((p, i) => ({ i, name: p.name, bot: !!p.bot, char: chars[i], t: { L: [], R: [], U: [], D: [] }, sc: 1, tokens: [], guardians: [], color: p.color, st: { takes: [], cardCost: 0, dirCost: 0, guardCost: 0, gRiver: 0, gCard: 0, gAnubis: 0, gSc2: 0, horus: 0, first: 0, free: 0, claims: [] } }))
@@ -126,14 +129,15 @@
   }
   const metric = (p, key) => counts(p)[key];
   const curPlayer = G => G.players[G.order[G.turn]];
-  // direction imposée : 0 · adjacente : 1 · opposée : 2
-  const sideCost = (G, side) => (G.turn === 0 && G.side === null) || G.side === side ? 0 : OPP[side] === G.side ? 2 : 1;
+  // direction imposée : 0 · toute autre direction : 1
+  const sideCost = (G, side) => (G.turn === 0 && G.side === null) || G.side === side ? 0 : 1;
 
   function claimable(G, p) {
     const c = counts(p), out = [];
     G.gates.forEach((gid, gi) => {
-      if (gi + 1 >= G.round || gi >= G.revealed || G.claimed[gid] !== undefined) return;
-      const g = GUARDIANS[gid - 1], cost = Math.max(0, g.need - c[g.key]);
+      const g = GUARDIANS[gid - 1];
+      if (!g.obj || gi + 1 >= G.round || G.claimed[gid] !== undefined) return;
+      const cost = Math.max(0, g.need - c[g.key]);
       if (cost <= p.sc) out.push({ gid, cost });
     });
     return out;
@@ -155,14 +159,7 @@
         G.log.push({ k: "ra", p: p.i, t: tk.k, h: tk.h });
       }
     }
-    const after = counts(p);
-    const pairs = Math.floor(after.D2 / 2) - Math.floor(before.D2 / 2);
-    for (let k = 0; k < pairs && G.deck.length && depth < 4; k++) {
-      const nid = G.deck.shift();
-      G.log.push({ k: "horus", p: p.i, id: nid }); p.st.horus++;
-      p.st.takes.push({ id: nid, side: G.side, round: G.round, slot: -1, cost: 0, horus: true });
-      await placeCard(G, p, nid, G.side, hooks, depth + 1);
-    }
+    // Horus n'a plus d'effet immédiat : PV de fin de partie selon le nombre de symboles Horus visibles (voir horusPV)
   }
 
   // Coups légaux. Si le joueur ne peut rien payer : il prend une carte gratuitement, côté imposé.
@@ -203,15 +200,19 @@
   function endRound(G) {
     G.hist = G.hist || []; G.hist.push(score(G).rows.map(r => r.devoured ? r.total : r.total));
     if (G.round >= ROUNDS) { G.over = true; G.result = score(G); return; }
-    G.offer.forEach(o => { if (o) o.sc++; });
+    { const o = G.offer.find(Boolean); if (o) o.sc++; } // 1 scarabée sur la carte restante la plus à gauche
     refill(G);
-    G.revealed = Math.min(7, G.revealed + 1);
     const pil = G.pillars[G.round], order = [];
     for (let l = 7; l >= 0; l--) if (pil[l]) order.push(...pil[l].slice().reverse());
     G.order = order; G.round++; G.turn = 0; G.side = null;
     G.log.push({ k: "round", round: G.round });
   }
 
+  // Horus : 1/2/3/4/5+ symboles visibles = 2/5/9/14/20 PV en fin de partie
+  const HORUS_PV = [0, 2, 5, 9, 14, 20];
+  // Balance (écart de cœurs nul) : 1/2/3/4/5/6+ symboles ⚖ = 1/4/9/16/25/36 PV
+  const BAL_PV = [0, 1, 4, 9, 16, 25, 36];
+  const horusPV = n => HORUS_PV[Math.min(n, 5)];
   function cardPV(id, side, p, balanced) {
     const C = card(id).C; if (!C || side === "U" || C.t === "bal") return 0;
     if (C.t === "pv") return C.v;
@@ -222,9 +223,9 @@
     const rows = G.players.map(p => {
       const c = counts(p), balanced = c.diff === 0, devoured = c.diff >= DEVOUR;
       const cards = cardsPV(p, balanced);
-      const bal = balanced ? c.BAL * 5 : 0, guard = p.guardians.length * GPV, scar = p.sc * 2;
-      const ra = p.tokens.filter(t => t.k === "SC2").length * 2;
-      return { p: p.i, cards, bal, guard, scar, ra, total: cards + bal + guard + scar + ra, devoured, diff: c.diff, hearts: c.CN + c.CB };
+      const bal = balanced ? BAL_PV[Math.min(c.BAL, 6)] : 0, guard = p.guardians.length * GPV, scar = p.sc * 2;
+      const ra = p.tokens.filter(t => t.k === "SC2").length * 2, horus = horusPV(c.D2);
+      return { p: p.i, cards, bal, guard, scar, ra, horus, nD2: c.D2, total: cards + bal + guard + scar + ra + horus, devoured, diff: c.diff, hearts: c.CN + c.CB };
     });
     // départage : le plus de cœurs (noirs + blancs) ; sinon victoire partagée
     const ranked = rows.slice().sort((a, b) => (a.devoured - b.devoured) || (b.total - a.total) || (b.hearts - a.hearts));
@@ -253,10 +254,9 @@
       if (/R[123]/.test(k)) {
         v += w.res;
         if (gateKey === k) v += w.gate;
-        G.gates.forEach(gid => { const g = GUARDIANS[gid - 1]; if (g.key === k && G.claimed[gid] === undefined && g.need - c[k] <= 3 + left / 3) v += w.guardNear; });
+        G.gates.forEach(gid => { const g = GUARDIANS[gid - 1]; if (g.obj && g.key === k && G.claimed[gid] === undefined && g.need - c[k] <= 3 + left / 3) v += w.guardNear; });
       }
-      if (k === "SC") v += w.sc; if (k === "D1") v += w.anubis; if (k === "D2") v += w.horus + (c.D2 % 2 ? w.horusPair : 0); if (k === "D3") v += G.raPool.length ? w.ra : 0.4;
-      if (/D/.test(k)) G.gates.forEach(gid => { if (gid === 6 && G.claimed[6] === undefined) v += w.godGuard; });
+      if (k === "SC") v += w.sc; if (k === "D1") v += w.anubis; if (k === "D2") v += w.horus * (horusPV(c.D2 + 1) - horusPV(c.D2)) / 4; if (k === "D3") v += G.raPool.length ? w.ra : 0.4;
     }
     // Ammout : ne jamais finir avec un écart de 3+ (règle de sécurité, non entraînée)
     const danger = d => { const ex = d - (DEVOUR - 1); if (ex <= 0) return d === DEVOUR - 1 && left <= 1 ? 4 : 0; const cap = left * 1.1; return ex > cap ? 1000 : 14 + 22 * ex / Math.max(1, cap); };
@@ -277,7 +277,6 @@
         const exp = now + left * w.future * (C.icon === "R" ? 2 : C.icon === "SET" ? 0.4 : C.icon === "BAL" ? 0.5 : 1); v += (Math.floor(exp / C.n) * C.v * 0.7 + Math.floor(now / C.n) * C.v * 0.3) * w.perPV; }
       if (C.bal) v += w.balIcon * pb; // icône Balance en plus du scoring
     }
-    if (p.t[side].length >= 4) if (G.claimed[7] === undefined && G.gates.includes(7)) v += w.sideGuard;
     return v;
   }
   function botChoose(G, p) {
@@ -295,7 +294,7 @@
     if (c.CB > c.CN && pool.includes("CN")) return "CN";
     if (c.diff === 0 && pool.includes("BAL")) return "BAL";
     let best = null;
-    pool.forEach(t => { if (/R/.test(t)) { G.gates.forEach(gid => { const g = GUARDIANS[gid - 1]; if (g.key === t && G.claimed[gid] === undefined) { const d = g.need - c[t]; if (!best || d < best.d) best = { t, d }; } }); } });
+    pool.forEach(t => { if (/R/.test(t)) { G.gates.forEach(gid => { const g = GUARDIANS[gid - 1]; if (g.obj && g.key === t && G.claimed[gid] === undefined) { const d = g.need - c[t]; if (!best || d < best.d) best = { t, d }; } }); } });
     if (best) return best.t;
     return pool.includes("SC2") ? "SC2" : pool.find(t => !/C[NB]/.test(t)) || pool[0];
   }
@@ -383,7 +382,7 @@
         const r = R.rows[p.i], c = counts(p), balanced = c.diff === 0;
         return {
           i: p.i, human: !p.bot, seat: seat0[p.i], char: p.char, win: R.winners.includes(p.i), shared: R.winners.length > 1, rank: rankOf[p.i],
-          total: r.total, cards: r.cards, bal: r.bal, guard: r.guard, scar: r.scar, ra: r.ra, dev: r.devoured, diff: r.diff, CN: c.CN, CB: c.CB, BAL: c.BAL,
+          total: r.total, cards: r.cards, bal: r.bal, guard: r.guard, scar: r.scar, ra: r.ra, horusPV: r.horus, nD2: r.nD2, dev: r.devoured, diff: r.diff, CN: c.CN, CB: c.CB, BAL: c.BAL,
           scLeft: p.sc, dirs: { L: p.t.L.length, R: p.t.R.length, U: p.t.U.length, D: p.t.D.length },
           takes: p.st.takes.map(x => Object.assign({}, x, { pv: cardPV(x.id, x.side, p, balanced) })),
           claims: p.st.claims, tokens: p.tokens.map(t => t.k + (HALF_TOKENS.includes(t.k) ? t.h : "")),
@@ -402,6 +401,6 @@
     while (!G.over && k++ < 200) await playTurn(G, await chooseMove(G, curPlayer(G)), H);
     return G;
   }
-  const API = { LEVELS, chooseMove, hooksFor, mcClaim, finishTurn, mcChoose, cloneG, DEFAULT_W, DEFAULT_W_NEW, defaultWeights, CHARS_NEW, START_SC, ALL_CHARS, setWeights, getWeights, summary, simGame, HALF_TOKENS, SIDES, OPP, halfCounts, cardsPV, cardPV, visIcons, scoringCards, CARDS, CHARS, GUARDIANS, RA_TOKENS, GPV, DEVOUR, ROUNDS, newGame, counts, metric, card, charOf, claimable, sideCost, options, curPlayer, playTurn, score, botChoose, botRa, botClaim, botHooks, evalPlace };
+  const API = { BAL_PV, isRev, HORUS_PV, horusPV, LEVELS, chooseMove, hooksFor, mcClaim, finishTurn, mcChoose, cloneG, DEFAULT_W, DEFAULT_W_NEW, defaultWeights, CHARS_NEW, START_SC, ALL_CHARS, setWeights, getWeights, summary, simGame, HALF_TOKENS, SIDES, OPP, halfCounts, cardsPV, cardPV, visIcons, scoringCards, CARDS, CHARS, GUARDIANS, RA_TOKENS, GPV, DEVOUR, ROUNDS, newGame, counts, metric, card, charOf, claimable, sideCost, options, curPlayer, playTurn, score, botChoose, botRa, botClaim, botHooks, evalPlace };
   if (typeof module !== "undefined") module.exports = API; else root.DUAT = API;
 })(this);

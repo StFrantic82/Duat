@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus+SC&family=Alegreya+Sans:wght@400;500;700;800&family=Noto+Sans+Egyptian+Hieroglyphs&display=swap">
-<link rel="stylesheet" href="style.css?v=46">
+<link rel="stylesheet" href="style.css?v=47">
 </head>
 <body>
 <section id="home" class="home">
@@ -30,12 +30,12 @@
     <label class="row"><span data-t="yourName"></span><input id="pname" maxlength="16" autocomplete="off"></label>
     <div class="row"><span data-t="players"></span><div class="seg" id="nseg"></div></div>
     <p class="hint" id="nhint"></p>
-    <div class="row"><span data-t="charSet"></span><div class="seg two" id="setseg"></div></div>
     <div class="row"><span data-t="aiLvl"></span><div class="seg two" id="lvlseg"></div></div>
     <button class="big" id="startBtn" data-t="start"></button>
     <button class="tutoBtn" id="tutoBtn" data-t="tuto"></button>
     <div class="sec">
       <button id="rulesBtn" data-t="rules"></button>
+      <a id="pdfBtn" class="seclink" data-t="rulesPdf" target="_blank" rel="noopener"></a>
       <button id="catBtn" data-t="cards"></button>
       <button id="statsBtn" data-t="stats"></button>
       <button id="trainBtn" data-t="train"></button>
@@ -79,9 +79,9 @@
 
 <div class="modal" id="modal" hidden><div class="sheet" id="sheet"></div></div>
 
-<script src="engine.js?v=46"></script>
-<script src="ui.js?v=46"></script>
-<script src="stats.js?v=46"></script>
-<script src="tuto.js?v=46"></script>
+<script src="engine.js?v=47"></script>
+<script src="ui.js?v=47"></script>
+<script src="stats.js?v=47"></script>
+<script src="tuto.js?v=47"></script>
 </body>
 </html>
