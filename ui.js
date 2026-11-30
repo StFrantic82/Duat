@@ -5,8 +5,8 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;"
 const store = { get(k, d) { try { const v = localStorage.getItem("duat-" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem("duat-" + k, JSON.stringify(v)); } catch (e) { } } };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-const TITLES = { 1: "Going to the temple", 2: "Going to the temple", 3: "Going to the temple", 5: "Funeral Vigil", 6: "Linen Wrappings", 7: "The Falcon Amulet", 8: "Prayer to Horus", 9: "The Protective Eye", 10: "Prayer at Dawn", 11: "Incense for Ra", 12: "Offering to the Sun", 13: "Morning Hymn", 16: "Offering Grain to the Temple", 17: "Carving a Divine Statue", 18: "The Festive Banquet", 19: "Copying a Sacred Hymn", 20: "Stolen Offerings", 21: "The Temple Fields", 22: "Clothing the Divine Statue", 23: "The Village Festival", 24: "The Festival Calendar", 25: "Bread for the Departed", 26: "Bribing an Official", 27: "Falsified Accounts", 28: "The Shifted Boundary Stone", 29: "False Weights", 30: "Clothing the Needy", 31: "Sharing the Grain", 32: "Tending the Sick", 33: "Welcoming a Traveler", 34: "Brewing Beer", 35: "Harvesting Grain", 36: "Measuring the Fields", 37: "Building a House", 38: "Making Papyrus", 39: "A Letter Home", 40: "Weaving Linen", 41: "Clearing the Canal", 42: "Recording the Harvest", 43: "Baking Bread", 44: "Carving a Stela", 45: "The Writing Lesson", 46: "Filling the Granary", 47: "Making a Necklace", 48: "The Grain Reserves", 49: "Sowing the Fields", 50: "Inheritance", 51: "Wedding Preparations", 52: "The Steward's Duties", 53: "Irrigating the Fields", 54: "A Dispute", 55: "Taking on an Apprentice", 56: "Making Storage Jars", 57: "Making Storage Jars", 58: "Making Storage Jars", 59: "Making Storage Jars", 60: "Making Storage Jars" };
-const HAS_ART = id => id <= 60;
+const TITLES = { 1: "A Scribe's Life", 2: "A Craftsman's Life", 3: "A Farmer's Life", 4: "Weighing the Harvest", 5: "Funeral Vigil", 6: "Linen Wrappings", 7: "Offerings of First Fruits", 8: "Prayer to Horus", 9: "The Protective Eye", 10: "Prayer at Dawn", 11: "Incense for Ra", 12: "Offering to the Sun", 13: "Morning Hymn", 14: "The Grain Tithe", 15: "The Feather of Ma'at", 16: "Offering Grain to the Temple", 17: "Carving a Divine Statue", 18: "The House of Life", 19: "Festival of the Gods", 20: "Stolen Offerings", 21: "The Village Market", 22: "The Merchant's Bargain", 23: "The Harvest Festival", 24: "Sharing the First Harvest", 25: "Bread for the Departed", 26: "Bribing the Grain Official", 27: "Gilding a Falcon", 28: "The Rigged Workshop Ledger", 29: "Honest Weights", 30: "Weaving for the Temple", 31: "Teaching the Calendar", 32: "The Physician's Secret", 33: "Tending the Sick", 34: "The Writing Lesson", 35: "The Lying Scribe", 36: "Moving the Boundary Stone", 37: "The Quarrel", 38: "Freeing a Debtor", 39: "Clothing the Needy", 40: "Welcoming a Traveler", 41: "The Sun Barque Procession", 42: "The Temple Courtyard", 43: "Confession at the Shrine", 44: "The Overseer's Whip", 45: "The Great Harvest", 46: "Building a House", 47: "The Royal Workshops", 48: "Falsified Accounts", 49: "The House of Books", 50: "The Disputed Inheritance", 51: "The Tomb Robbers", 52: "Wedding Preparations", 53: "Feeding the Village in Famine" };
+const HAS_ART = id => id <= 53;
 const COLORS = ["#2f62c4", "#c0392b", "#14a08f", "#e3a21a", "#8e44ad"];
 const BA = { "#2f62c4": "blue", "#c0392b": "red", "#14a08f": "teal", "#e3a21a": "gold", "#8e44ad": "purple" };
 const ba = (p, cls = "dot") => `<img class="${cls}" src="assets/ba_${BA[p.color] || "red"}.png" alt="" title="${esc(p.name)}">`;
@@ -125,7 +125,7 @@ function effHTML(C) {
 }
 function cardHTML(id, o = {}) {
   const c = D.card(id), ttl = TITLES[id] || "";
-  const art = HAS_ART(id) ? `<img class="art" src="assets/a${id}.jpg?v=43" alt="" loading="lazy">` : `<img class="art ph" src="assets/medal.png" alt="">`;
+  const art = HAS_ART(id) ? `<img class="art" src="assets/a${id}.jpg?v=51" alt="" loading="lazy">` : `<img class="art ph" src="assets/medal.png" alt="">`;
   const dim = ({ L: "dimR", R: "dimL", U: "dimE", D: "dimT" })[o.side] || "";
   const scs = o.sc ? `<div class="scs">${Array(o.sc).fill('<img src="assets/scarab.png" alt="">').join("")}</div>` : "";
   return `<div class="lc ${dim}" title="${esc((ttl || t("cardN", id)) + (o.tip ? "\n" + o.tip : ""))}">${art}<div class="ttl">${esc(ttl)}</div>
@@ -189,7 +189,7 @@ function applyLang() {
   document.querySelectorAll("[data-t]").forEach(el => el.textContent = t(el.dataset.t));
   document.querySelectorAll(".lang").forEach(box => box.innerHTML = ["fr", "en", "it"].map(l => `<button type="button" data-l="${l}" aria-pressed="${l === lang}" title="${({ fr: "Français", en: "English", it: "Italiano" })[l]}">${FLAGS[l]}<span>${l.toUpperCase()}</span></button>`).join(""));
   $("#nhint").textContent = t("nhint", nPlayers);
-  $("#pdfBtn").href = "https://stfrantic82.github.io/Duat/rules/" + { fr: "regles-duat-fr.pdf", en: "duat-rules-en.pdf", it: "regole-duat-it.pdf" }[lang] + "?v=50";
+  $("#pdfBtn").href = "https://stfrantic82.github.io/Duat/rules/" + { fr: "regles-duat-fr.pdf", en: "duat-rules-en.pdf", it: "regole-duat-it.pdf" }[lang] + "?v=51";
   renderSetSeg(); renderLvlSeg();
   if (G && !$("#game").hidden) render();
 }

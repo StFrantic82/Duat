@@ -50,10 +50,10 @@ body{{font:10.4pt/1.5 "Lora","Gelasio",serif;color:#2c1b10;-webkit-print-color-a
 .rule{{width:90mm;height:4.6mm;margin:5mm auto;background:{rule};background-size:auto 4.6mm;border-radius:1mm}}
 .cover .tag{{font-style:italic;font-size:12.5pt;max-width:140mm;color:#3b2614}}
 .cover .meta{{font-size:10.5pt;color:#6b5236;margin-top:2mm;letter-spacing:.04em}}
-.cover .boardimg{{width:178mm;margin-top:8mm;border:2.2mm solid #2c1b10;border-radius:3mm;box-shadow:0 3mm 8mm #0005}}
-.cover .gs{{display:flex;gap:4mm;justify-content:center;margin-top:8mm}}
-.cover .gs img{{height:52mm;border-radius:1.5mm;border:.8mm solid #b8862f;box-shadow:0 1.5mm 4mm #0004}}
-.cover .cred{{margin-top:8mm;font-size:11pt;display:flex;align-items:center;gap:3mm}}
+.cover .boardimg{{width:160mm;margin-top:6mm;border:2.2mm solid #2c1b10;border-radius:3mm;box-shadow:0 3mm 8mm #0005}}
+.cover .gs{{display:flex;gap:4mm;justify-content:center;margin-top:6mm}}
+.cover .gs img{{height:44mm;border-radius:1.5mm;border:.8mm solid #b8862f;box-shadow:0 1.5mm 4mm #0004}}
+.cover .scn{{display:flex;gap:3mm;justify-content:center;margin-top:5mm}}.cover .scn img{{width:30mm;height:30mm;border-radius:2mm;border:.8mm solid #b8862f;box-shadow:0 1mm 3mm #0004}}.fill{{display:flex;gap:3mm;justify-content:center;margin-top:3mm}}.fill img{{border-radius:2mm;border:.7mm solid #b8862f;box-shadow:0 1mm 3mm #0003}}.cover .cred{{margin-top:5mm;font-size:11pt;display:flex;align-items:center;gap:3mm}}
 .cover .cred img{{height:14mm}}
 .content{{position:absolute;left:17mm;right:17mm;top:20mm;bottom:24mm;overflow:hidden}}.sec{{margin-bottom:1mm}}.pno{{position:absolute;bottom:17mm;left:0;right:0;text-align:center;font-family:"Cardo",serif;font-size:9pt;letter-spacing:.2em;color:#7a5f3c}}#pool{{position:absolute;left:-9999px;width:176mm}}
 .flow{{page-break-before:always}}
@@ -98,7 +98,7 @@ with sync_playwright() as p:
 <h1>DUAT</h1><div class="sub">{T["sub"]}</div><div class="rule"></div>
 <p class="tag">{tag}</p><p class="meta">{meta}</p>
 <img class="boardimg" src="assets/board45.jpg">
-<div class="gs">{"".join(f'<img src="assets/g{i}a.jpg">' for i in range(1,6))}</div>
+<div class="gs">{"".join(f'<img src="assets/g{i}a.jpg">' for i in range(1,6))}</div><div class="scn">{"".join(f'<img src="assets/a{i}.jpg?v=51">' for i in (1,23,41,45,49))}</div>
 <div class="cred">{T["by"]} <b>Johannes Goupy &amp; Matthieu Verdier</b> · {T["pub"]} <img src="assets/cranio.png"></div>
 <div class="band b"></div></section>
 <div id="pool"><div class="sec"><h2>{T["mat"]}</h2><div class="rule" style="width:60mm"></div>{mat_html(T["items"])}</div><div class="rules" id="rsrc">{rules}</div></div>
@@ -113,6 +113,10 @@ with sync_playwright() as p:
     p.innerHTML='<div class="band"></div><div class="content"></div><div class="pno">— '+n+' —</div><div class="band b"></div>'; document.body.appendChild(p); content=p.querySelector('.content'); }};
   page();
   secs.forEach(sec=>{{ content.appendChild(sec); if(content.scrollHeight>content.clientHeight+1 && content.children.length>1){{ content.removeChild(sec); page(); content.appendChild(sec); }} }});
+  const pics=[5,9,12,17,20,27,31,34,38,40,42,46,47,52,53]; let k=0;
+  document.querySelectorAll('.page .content').forEach(c=>{{ const free=c.clientHeight-c.scrollHeight, mm=free/3.78-6;
+    if(mm<22) return; const h=Math.min(mm,46), nb=Math.max(1,Math.min(5,Math.floor(176/(h+3)))); const d=document.createElement('div'); d.className='fill';
+    for(let i=0;i<nb;i++) d.innerHTML+='<img src="assets/a'+pics[(k++)%pics.length]+'.jpg?v=51" style="width:'+h+'mm;height:'+h+'mm">'; c.appendChild(d); }});
   pool.remove(); document.title='ok:'+n;
 }})();
 </script></body></html>'''

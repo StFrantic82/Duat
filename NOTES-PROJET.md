@@ -19,7 +19,7 @@ Méthode suivie :
 2. Publier les fichiers modifiés sur l'artifact (`publish_files`, `mode: patch`, `base_version` = version en ligne).
 3. Copier les mêmes fichiers dans le clone du dépôt, faire un commit (auteur `StFrantic82 <StFrantic82@users.noreply.github.com>`) et un push sur `main`.
 4. Vérifier que les fichiers sont identiques des deux côtés.
-5. Augmenter le paramètre anti-cache `?v=N` dans `index.html` (et sur les images remplacées sans changer de nom) à chaque version (actuellement **v=50**).
+5. Augmenter le paramètre anti-cache `?v=N` dans `index.html` (et sur les images remplacées sans changer de nom) à chaque version (actuellement **v=51**).
 
 ## Structure de l'app (site statique)
 
@@ -133,7 +133,7 @@ Un jeu de **Johannes Goupy & Matthieu Verdier**, édité par **Cranio Creations*
 - Écart image / Excel : carte 49, 16 PV par paire ou par triple de Connaissance ? L'app suit l'Excel.
 - Verso des tuiles Dieu, second pouvoir, et « Creuser la rivière » : pas encore implémentés.
 - Plateau : face A (3–5 joueurs) / face B (1–2 joueurs) annoncées, pas encore de visuels ; l'app utilise encore `board23` / `board45` (2–5 joueurs) et une valeur de dévoration fixe (3). L'image du plateau affiche encore « 0 = 5 PV ⚖ ».
-- Scènes de vie quotidienne des 53 cartes à revoir (demande du 30/11).
+- Illustrations des 53 cartes remplacées le 30/11 (scènes et titres de la feuille Google « Duat — scènes de vie des 53 cartes Vie », dossier Drive de l'auteur) : `assets/a1–a53.jpg` (360×360, `?v=51`), titres dans `TITLES` (ui.js). Les visuels complets `assets/cards/` (stats) ne sont pas encore refaits.
 - Idées de scoring proposées mais non retenues pour l'instant :
   - 4 PV par paire ❤ noir + ❤ blanc ;
   - X PV par Gardien ;
