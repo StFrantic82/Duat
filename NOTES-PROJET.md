@@ -19,7 +19,7 @@ Méthode suivie :
 2. Publier les fichiers modifiés sur l'artifact (`publish_files`, `mode: patch`, `base_version` = version en ligne).
 3. Copier les mêmes fichiers dans le clone du dépôt, faire un commit (auteur `StFrantic82 <StFrantic82@users.noreply.github.com>`) et un push sur `main`.
 4. Vérifier que les fichiers sont identiques des deux côtés.
-5. Augmenter le paramètre anti-cache `?v=N` dans `index.html` (et sur les images remplacées sans changer de nom) à chaque version (actuellement **v=51**, style.css v=53 : titres des cartes en Papyrus si installée, fond de carte texturé papyrus).
+5. Augmenter le paramètre anti-cache `?v=N` dans `index.html` (et sur les images remplacées sans changer de nom) à chaque version (actuellement **v=51**, style.css v=54 : titres des cartes en Papyrus si installée, fond de carte texturé papyrus).
 
 ## Structure de l'app (site statique)
 
