@@ -11,7 +11,7 @@ const TX = {
       ["Le pilier : l'ordre du tour", "Après avoir joué, votre marqueur Ba monte sur le pilier au niveau de ce que vous possédez dans la catégorie du Gardien. À la manche suivante, le plus haut joue en premier, ce qui lui permet de choisir la direction imposée.", "#board"],
       ["Votre Personnage", "Voici votre Personnage et ses deux cartouches. Votre jeu a deux moitiés : à gauche et à droite. Les cartes posées autour du Personnage ajoutent leurs icônes à l'une ou l'autre moitié.", "#me"],
       ["La rivière de cartes Vie", "Chaque tour, vous prenez une carte Vie. Les premières sont gratuites, les suivantes coûtent 1 ou 2 Scarabées. Dès qu'une carte est prise, celles de droite glissent et deviennent moins chères. Les Scarabées posés sur une carte reviennent à celui qui la prend.", "#offer"],
-      ["La direction imposée", "Le premier joueur de la manche choisit où poser sa carte : gauche, droite, haut ou bas. Tout le monde doit suivre, sauf en payant 1 Scarabée pour changer de direction.", "#compass"],
+      ["La direction imposée", "Le premier joueur de la manche choisit où poser sa carte : gauche, droite, haut ou bas. Tout le monde doit suivre, sauf en payant 1 Scarabée (direction adjacente) ou 2 (direction opposée).", "#compass"],
       ["Les trois Dieux", "Anubis vous donne un Scarabée, Horus rapporte des PV en fin de partie selon le nombre de ses symboles (2/5/9/14/20), et Râ vous offre un jeton bonus.", "#gods"],
       ["À vous de jouer !", "Je vous accompagne pendant la partie. Chaque fois qu'une nouvelle situation se présente, une bulle comme celle-ci vous l'explique."]
     ],
@@ -33,7 +33,7 @@ const TX = {
       ["The pillar: turn order", "After playing, your Ba marker climbs the pillar to the level of what you have in the Guardian's category. Next round, the highest plays first and gets to choose the imposed direction.", "#board"],
       ["Your Character", "This is your Character with its two cartouches. Your display has two halves: left and right. Cards placed around the Character add their icons to one half or the other.", "#me"],
       ["The river of Life cards", "Each turn you take a Life card. The first ones are free, the next cost 1 or 2 scarabs. As soon as a card is taken, the cards to its right slide over and get cheaper. Scarabs placed on a card go to whoever takes it.", "#offer"],
-      ["The imposed direction", "The first player of the round chooses where to place their card: left, right, top or bottom. Everyone must follow, unless they pay 1 scarab to switch direction.", "#compass"],
+      ["The imposed direction", "The first player of the round chooses where to place their card: left, right, top or bottom. Everyone must follow, unless they pay 1 scarab (adjacent direction) or 2 (opposite direction).", "#compass"],
       ["The three Gods", "Anubis gives you a scarab, Horus scores VP at game end based on how many of its symbols you have (2/5/9/14/20), and Ra grants you a bonus token.", "#gods"],
       ["Your turn!", "I'll guide you during the game. Whenever something new happens, a bubble like this one will explain it."]
     ],
@@ -55,7 +55,7 @@ const TX = {
       ["Il pilastro: l'ordine di turno", "Dopo aver giocato, il tuo segnalino Ba sale sul pilastro al livello di ciò che possiedi nella categoria del Guardiano. Al round seguente, chi è più in alto gioca per primo e sceglie la direzione imposta.", "#board"],
       ["Il tuo Personaggio", "Ecco il tuo Personaggio con i suoi due cartigli. Il tuo gioco ha due metà: sinistra e destra. Le carte posate intorno al Personaggio aggiungono le loro icone all'una o all'altra metà.", "#me"],
       ["Il fiume delle carte Vita", "A ogni turno prendi una carta Vita. Le prime sono gratis, le seguenti costano 1 o 2 Scarabei. Appena una carta viene presa, quelle a destra scivolano e costano meno. Gli Scarabei posati su una carta vanno a chi la prende.", "#offer"],
-      ["La direzione imposta", "Il primo giocatore del round sceglie dove posare la sua carta: sinistra, destra, sopra o sotto. Tutti devono seguirlo, a meno di pagare 1 Scarabeo per cambiare direzione.", "#compass"],
+      ["La direzione imposta", "Il primo giocatore del round sceglie dove posare la sua carta: sinistra, destra, sopra o sotto. Tutti devono seguirlo, a meno di pagare 1 Scarabeo (direzione adiacente) o 2 (direzione opposta).", "#compass"],
       ["I tre Dei", "Anubi ti dà uno Scarabeo, Horus dà PV a fine partita in base al numero dei suoi simboli (2/5/9/14/20), e Ra ti offre un gettone bonus.", "#gods"],
       ["Tocca a te!", "Ti accompagno durante la partita. Ogni volta che si presenta una situazione nuova, una bolla come questa te la spiega."]
     ],

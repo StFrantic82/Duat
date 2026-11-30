@@ -129,8 +129,8 @@
   }
   const metric = (p, key) => counts(p)[key];
   const curPlayer = G => G.players[G.order[G.turn]];
-  // direction imposée : 0 · toute autre direction : 1
-  const sideCost = (G, side) => (G.turn === 0 && G.side === null) || G.side === side ? 0 : 1;
+  // direction imposée : 0 · adjacente : 1 · opposée : 2
+  const sideCost = (G, side) => (G.turn === 0 && G.side === null) || G.side === side ? 0 : OPP[side] === G.side ? 2 : 1;
 
   function claimable(G, p) {
     const c = counts(p), out = [];
