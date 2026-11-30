@@ -415,3 +415,6 @@ th.sortable[data-sdir="desc"]::after{content:"▼";opacity:.9}
 .gslot.can::after{content:"✋";position:absolute;left:50%;bottom:4%;transform:translateX(-50%);font-size:clamp(14px,2vw,22px);background:#19b3a8;border-radius:50%;padding:2px 5px;box-shadow:0 2px 6px #0006;pointer-events:none}
 @keyframes gcan{50%{box-shadow:0 0 0 3px #19b3a8,0 0 32px 12px #3fe0d0}}
 @media(prefers-reduced-motion:reduce){.gslot.can{animation:none}}
+
+/* Titre des cartes : tient entre les deux cartouches, sur 2 lignes au plus */
+.lc .ttl{left:21%;right:21%;top:2.5%;height:15%;display:flex;align-items:center;justify-content:center;white-space:normal;text-overflow:clip;overflow:hidden;font-size:calc(var(--cw)*.058);line-height:1.08;overflow-wrap:anywhere;hyphens:auto;text-wrap:balance}
