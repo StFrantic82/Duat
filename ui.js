@@ -172,7 +172,7 @@ function placedTip(p, id, side) {
 function charHTML(p) {
   const ch = D.charOf(p), bonus = charBonus(ch);
   const now = p.i !== undefined && ch.C && ch.C.t === "per" ? ` · ${D.charPV(p)} ${lang === "en" ? "VP" : "PV"}` : "";
-  return `<div class="charT" title="${esc(charLabel(ch) + (bonus ? "\n" + bonus : ""))}"><div class="face"><img class="fig" src="assets/${ch.img}.jpg?v=73" alt="${esc(charLabel(ch))}"></div><small>${esc(charLabel(ch))}${now}</small></div>`;
+  return `<div class="charT" title="${esc(charLabel(ch) + (bonus ? "\n" + bonus : ""))}"><div class="face"><img class="fig" src="assets/${ch.img}.jpg?v=74" alt="${esc(charLabel(ch))}"></div><small>${esc(charLabel(ch))}${now}</small></div>`;
 }
 
 function tableauHTML(p) {
