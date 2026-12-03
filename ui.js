@@ -320,7 +320,7 @@ function renderBoard() {
       }
     }
     h += `<div class="gslot ${cur ? "cur" : ""} ${full ? "taken" : ""} ${can ? "can" : ""}" title="${esc(tip)}" style="left:${PX(85 + 320 * i)};top:${PY(45)};width:${PX(165)};height:${PY(415)}">
-      <img src="assets/${rev ? "g" + gid + "a" : "gb" + Math.ceil(gid / 3)}.jpg?v=56" alt="">${rev ? `<button type="button" data-g="${gid}" aria-label="Gardien"></button>` : ""}${cl.map((pi, k) => ba(G.players[pi], "gown k" + k)).join("")}</div>`;
+      <img src="assets/${rev ? "g" + gid + "a" : "gb" + Math.ceil(gid / 3)}.jpg?v=57" alt="">${rev ? `<button type="button" data-g="${gid}" aria-label="Gardien"></button>` : ""}${cl.map((pi, k) => ba(G.players[pi], "gown k" + k)).join("")}</div>`;
   });
   // âmes : dernière position de chaque joueur
   const pos = {};
@@ -427,7 +427,7 @@ function showEnd() {
 function showGuardian(gid) {
   const g = D.GUARDIANS[gid - 1], cl = G ? D.claimersOf(G, gid) : [];
   openSheet(`<div class="sheet-head"><h2>${esc(g.name)}</h2><button data-close>${t("close")}</button></div>
-    <div class="gpair" style="justify-content:center"><img src="assets/g${gid}a.jpg?v=56" alt=""><img src="assets/gb${Math.ceil(gid / 3)}.jpg?v=56" alt=""></div>
+    <div class="gpair" style="justify-content:center"><img src="assets/g${gid}a.jpg?v=56" alt=""><img src="assets/gb${Math.ceil(gid / 3)}.jpg?v=57" alt=""></div>
     <p><b>${t("gReq")}</b> : ${g.req.map(([k, n]) => `${n} ${ic(k)}`).join(" + ")}</p><p>${t("gPvs", g.pv[0], g.pv[1])}</p>
     <p class="note">${t("gBack")} : ${ic(g.key)} ${esc(T[lang].g[g.key])}${cl.length ? " · " + cl.map(pi => esc(G.players[pi].name)).join(", ") : ""}</p>`);
 }
@@ -461,7 +461,7 @@ function showCatalog(tab) {
   let body = "";
   if (tab === "life") body = `<div class="grid">${D.CARDS.map(c => cardHTML(c.id)).join("")}</div>`;
   if (tab === "dev") body = `<p>${ic("AK")} ${esc(t("ankhInfo"))}</p><div class="grid">${D.DEVOTION.map(c => cardHTML(c.id)).join("")}<div class="lc devback"><img src="assets/devback.jpg?v=56" alt=""></div></div>`;
-  if (tab === "guard") body = `<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">${D.GUARDIANS.map(g => `<div style="display:grid;gap:6px;justify-items:center"><div class="gpair"><img src="assets/g${g.id}a.jpg?v=56" alt=""><img src="assets/gb${Math.ceil(g.id / 3)}.jpg?v=56" alt=""></div><b>${esc(g.name)}</b><span>${g.req.map(([k, n]) => `${n} ${ic(k)}`).join(" + ")}</span><span>${t("gPvs", g.pv[0], g.pv[1])}</span></div>`).join("")}</div>`;
+  if (tab === "guard") body = `<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">${D.GUARDIANS.map(g => `<div style="display:grid;gap:6px;justify-items:center"><div class="gpair"><img src="assets/g${g.id}a.jpg?v=56" alt=""><img src="assets/gb${Math.ceil(g.id / 3)}.jpg?v=57" alt=""></div><b>${esc(g.name)}</b><span>${g.req.map(([k, n]) => `${n} ${ic(k)}`).join(" + ")}</span><span>${t("gPvs", g.pv[0], g.pv[1])}</span></div>`).join("")}</div>`;
   if (tab === "char") body = `<div class="grid">${D.CHARS.map(c => charHTML({ char: c.id })).join("")}</div>`;
   openSheet(`<div class="sheet-head"><h2>${t("cards")}</h2><button data-close>${t("close")}</button></div><div class="tabs">${tabs.map(([k, l]) => `<button type="button" data-tab="${k}" aria-pressed="${k === tab}">${t(l)}</button>`).join("")}</div>${body}`);
   $("#sheet").querySelectorAll("[data-tab]").forEach(b => b.onclick = () => showCatalog(b.dataset.tab));
