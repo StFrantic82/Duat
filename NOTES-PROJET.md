@@ -101,7 +101,7 @@ Source : texte de règles + visuels envoyés par l'auteur le 03/12 (relevé comp
 
 ## Points en attente / idées
 
-- Écart image / Excel : carte 49, 16 PV par paire ou par triple de Connaissance ? L'app suit l'Excel.
+- Carte 49 : **16 PV par triple** de Connaissance (confirmé par l'auteur le 03/12) ; le visuel `assets/cards/c49.jpg` montre encore une paire, à remplacer quand l'auteur fournit le visuel corrigé.
 - Verso des tuiles Dieu, second pouvoir, et « Creuser la rivière » : pas encore implémentés.
 - Plateau : face A (3–5 joueurs) / face B (1–2 joueurs) annoncées, pas encore de visuels ; l'app utilise encore `board23` / `board45` (2–5 joueurs) et une valeur de dévoration fixe (3). L'image du plateau affiche encore « 0 = 5 PV ⚖ ».
 - Illustrations des 53 cartes remplacées le 30/11 (scènes et titres de la feuille Google « Duat — scènes de vie des 53 cartes Vie », dossier Drive de l'auteur) : `assets/a1–a53.jpg` (360×360, `?v=51`), titres dans `TITLES` (ui.js). Les visuels complets `assets/cards/` (stats) ne sont pas encore refaits.

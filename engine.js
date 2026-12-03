@@ -17,7 +17,7 @@
     "38|/|3PV / CB|R3 CB SC", "39|/|4PV / CB|R2 CB", "40|/|5PV / CB|CB",
     "41|R1 AK|2PV / AK|R2 SC", "42|SC|3PV / AK|AK", "43|CN|4PV / AK|CB",
     "44|CN CN|7PV/R1R1|AK", "45|R1|12PV/R1R1R1|SC SC", "46|R3|8PV/R2R2|CB CB", "47|R1 R2|14PV/R2R2R2|R3",
-    "48|CN CN|10PV/R3R3|R1", "49|R3|16PV/R3R3|CB CB", "50|R1 R1 R1|9PV/CNCN|/", "51|CN AK|15PV/CNCNCN|/",
+    "48|CN CN|10PV/R3R3|R1", "49|R3|16PV/R3R3R3|CB CB", "50|R1 R1 R1|9PV/CNCN|/", "51|CN AK|15PV/CNCNCN|/",
     "52|/|9PV/CBCB|R2 R2", "53|/|15PV/CBCBCB|R1 R1"
   ];
   // 24 cartes Dévotion (101–124) : une seule icône, pas de scoring. Ordre des visuels envoyés par l'auteur.
