@@ -349,7 +349,7 @@ function chipsHTML(p, big) {
 function render() {
   if (!G) return;
   const me = G.players[0], cur = D.curPlayer(G), myTurn = !G.over && !cur.bot && ui.resolve;
-  const bimg = G.n <= 3 ? "assets/board23.jpg" : "assets/board45.jpg"; if (!$("#board>img").src.endsWith(bimg)) $("#board>img").src = bimg;
+  const bimg = (G.n <= 3 ? "assets/board23.jpg" : "assets/board45.jpg") + "?v=58"; if (!$("#board>img").src.endsWith(bimg)) $("#board>img").src = bimg;
   $("#roundTxt").textContent = t("round", Math.min(G.round, 8));
   $("#sideTxt").textContent = G.side ? t("sideImp", G.side) : t("sideFree");
   renderBoard();
