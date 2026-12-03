@@ -41,20 +41,27 @@
     return { id: +id, L: tok(L), C: parseCenter(C), R: tok(R) };
   });
   const DEVOTION = RAW_DEV.map((d, i) => { const [h, k] = d.split(" "); return { id: 101 + i, dev: true, L: h === "L" ? [k] : [], C: null, R: h === "R" ? [k] : [] }; });
+  // 12 Personnages de départ (03/12/2026), sans numéro : distribués au hasard.
+  // L/R : symboles des cartouches gauche/droit (un Scarabée « SC » à côté du cartouche = 1 jeton Scarabée de plus au départ).
+  // C : scoring du Personnage, toujours actif, compté sur tout le jeu (comme une carte posée en bas) ; { t: "bal" } = une Balance ⚖.
   const CHARS = [
-    { id: 1, L: ["CN", "CN"], R: ["R1"] }, { id: 2, L: ["R2"], R: ["CB", "CB"] },
-    { id: 3, L: ["CN"], R: ["R3"] }, { id: 4, L: ["R1"], R: ["CB"] }, { id: 5, L: ["R3"], R: ["R2"] }
+    { id: 1, img: "p01", name: "Khéty", L: ["R3", "CN"], R: [], C: { t: "per", v: 3, icon: "R3", n: 2 } },
+    { id: 2, img: "p02", name: "Méryt", L: [], R: ["R1", "CB"], C: { t: "per", v: 4, icon: "R1", n: 2 } },
+    { id: 3, img: "p03", name: "Sennedjem", L: ["R2"], R: ["CB"], C: { t: "per", v: 3, icon: "R2", n: 2 } },
+    { id: 4, img: "p04", name: "Nébet", L: ["CN"], R: ["R1", "CB"], C: { t: "bal" } },
+    { id: 5, img: "p05", name: "Isetnofret", L: ["R2", "SC"], R: ["R1", "CB"], C: null },
+    { id: 6, img: "p06", name: "Nakht", L: ["R1", "CN"], R: ["R2", "SC"], C: null },
+    { id: 7, img: "p07", name: "Henouttaouy", L: ["R1"], R: ["R2"], C: { t: "per", v: 3, icon: "SET", n: 1 } },
+    { id: 8, img: "p08", name: "Rekhmirê", L: ["CN"], R: ["R2"], C: { t: "per", v: 4, icon: "GUARD", n: 1 } },
+    { id: 9, img: "p09", name: "Amenemhat", L: ["R1", "CN"], R: ["R3"], C: null },
+    { id: 10, img: "p10", name: "Néferet", L: ["R3"], R: ["R1", "CB"], C: null },
+    { id: 11, img: "p11", name: "Ouserhat", L: [], R: [], C: { t: "per", v: 7, icon: "AK", n: 1 } },
+    { id: 12, img: "p12", name: "Tiy", L: ["CN", "SC", "SC"], R: ["R1", "SC"], C: null }
   ];
-  // Personnages recommandés (6, sans numéro) : cœurs noirs à gauche, blancs à droite. Ordre de départ aléatoire + compensation.
-  const CHARS_NEW = [
-    { id: 11, art: "n1", hearts: "CN", nh: 1, L: ["R1", "R2", "CN"], R: ["R1", "R3"] },
-    { id: 12, art: "n2", hearts: "CN", nh: 2, L: ["R1", "CN", "CN"], R: ["R1", "R2"] },
-    { id: 13, art: "n3", hearts: "CN", nh: 3, L: ["CN", "CN", "CN"], R: ["R2"] },
-    { id: 14, art: "n4", hearts: "CB", nh: 1, L: ["R1", "R1"], R: ["R2", "R2", "CB"] },
-    { id: 15, art: "n5", hearts: "CB", nh: 2, L: ["R1", "R2"], R: ["R1", "CB", "CB"] },
-    { id: 16, art: "n6", hearts: "CB", nh: 3, L: ["R2"], R: ["CB", "CB", "CB"] }
-  ];
-  const START_SC = [1, 2, 2, 2, 3];
+  const CHARS_NEW = []; // ancien set « recommandés » retiré
+  // Ordre du 1re manche tiré au hasard ; scarabées de départ selon la place : 1, 2, puis 3 pour tous les suivants
+  const START_SC = [1, 2, 3, 3, 3];
+  const charSC = ch => [...ch.L, ...ch.R].filter(k => k === "SC").length;
   const ALL_CHARS = () => CHARS.concat(CHARS_NEW);
   // 9 Gardiens : deux exigences (toutes deux à remplir, 1 scarabée dépensé = 1 symbole manquant), PV pour le 1er / le 2e joueur.
   // key = ressource du dos (1–3 Agriculture, 4–6 Artisanat, 7–9 Connaissance), comptée pour l'ordre du tour.
@@ -84,7 +91,7 @@
   function newGame(opts) {
     const n = opts.players.length, r = rng(opts.seed || Date.now());
     const set = opts.set === "new" ? "new" : "classic";
-    const chars = shuffle((set === "new" ? CHARS_NEW : CHARS).map(c => c.id), r).slice(0, n);
+    const chars = shuffle(CHARS.map(c => c.id), r).slice(0, n);
     const G = {
       n, r, set, round: 1, turn: 0, side: null, over: false, log: [],
       deck: shuffle(CARDS.map(c => c.id), r),
@@ -94,8 +101,8 @@
       pillars: Array.from({ length: 9 }, () => ({})),
       players: opts.players.map((p, i) => ({ i, name: p.name, bot: !!p.bot, char: chars[i], t: { L: [], R: [], U: [], D: [] }, sc: 1, tokens: [], guardians: [], color: p.color, st: { takes: [], cardCost: 0, dirCost: 0, guardCost: 0, gRiver: 0, gCard: 0, gAnubis: 0, gSc2: 0, horus: 0, dev: 0, devDrawn: 0, first: 0, free: 0, claims: [] } }))
     };
-    if (set === "new") { G.order = shuffle(G.players.map(p => p.i), r); G.order.forEach((pi, k) => { G.players[pi].sc = START_SC[k]; }); }
-    else G.order = G.players.map(p => p.i).sort((a, b) => G.players[a].char - G.players[b].char);
+    G.order = shuffle(G.players.map(p => p.i), r);
+    G.order.forEach((pi, k) => { const P = G.players[pi]; P.sc = START_SC[k] + charSC(charOf(P)); P.st.seat = k + 1; });
     G.pillars[0][0] = G.order.slice().reverse();
     refill(G);
     return G;
@@ -128,12 +135,12 @@
   function counts(p) {
     const c = { R1: 0, R2: 0, R3: 0, CN: 0, CB: 0, SC: 0, AK: 0, BAL: 0 };
     const add = arr => arr.forEach(k => c[k]++);
-    const ch = charOf(p); add(ch.L); add(ch.R);
+    const ch = charOf(p); add(ch.L); add(ch.R); if (ch.C && ch.C.t === "bal") c.BAL++;
     SIDES.forEach(s => p.t[s].forEach(id => add(visIcons(id, s))));
     scoringCards(p).forEach(id => { const C = card(id).C; if (C && (C.t === "bal" || C.bal)) c.BAL++; }); // icône Balance visible (pas en haut)
     p.tokens.forEach(t => { if (c[t.k] !== undefined) c[t.k]++; });
     c.R = c.R1 + c.R2 + c.R3; c.SET = Math.min(c.R1, c.R2, c.R3); c.SIDE = Math.max(...SIDES.map(s => p.t[s].length));
-    c.diff = Math.abs(c.CN - c.CB);
+    c.diff = Math.abs(c.CN - c.CB); c.GUARD = p.guardians.length;
     return c;
   }
   const metric = (p, key) => counts(p)[key];
@@ -235,13 +242,15 @@
     if (C.t === "pv") return C.v;
     return perPV(C, p, side);
   }
+  // Scoring du Personnage : toujours actif, compté sur tout le jeu
+  const charPV = p => { const C = charOf(p).C; return !C || C.t === "bal" ? 0 : C.t === "pv" ? C.v : perPV(C, p, "D"); };
   const cardsPV = (p, balanced) => ["L", "R", "D"].reduce((s, side) => s + p.t[side].reduce((a, id) => a + cardPV(id, side, p, balanced), 0), 0);
   function score(G) {
     const rows = G.players.map(p => {
       const c = counts(p), balanced = c.diff === 0, devoured = c.diff >= DEVOUR;
-      const cards = cardsPV(p, balanced);
+      const cards = cardsPV(p, balanced); const chp = charPV(p);
       const bal = balPV(c.diff, c.BAL), guard = p.guardians.reduce((a, g) => a + g.pv, 0), scar = p.sc * SC_PV;
-      return { p: p.i, cards, bal, guard, scar, ra: 0, horus: 0, nD2: 0, nAK: c.AK, total: cards + bal + guard + scar, devoured, diff: c.diff, hearts: c.CN + c.CB };
+      return { p: p.i, cards, bal, guard, scar, ra: 0, horus: 0, nD2: 0, nAK: c.AK, chr: chp, total: cards + chp + bal + guard + scar, devoured, diff: c.diff, hearts: c.CN + c.CB };
     });
     // départage : le plus de cœurs (noirs + blancs) ; sinon victoire partagée
     const ranked = rows.slice().sort((a, b) => (a.devoured - b.devoured) || (b.total - a.total) || (b.hearts - a.hearts));
@@ -282,7 +291,7 @@
     if (n.diff < c.diff) v += (c.diff >= DEVOUR - 1 ? 4 : w.heartFix) * (c.diff - n.diff);
     if (n.diff > c.diff && n.diff < DEVOUR) v -= w.heartBad * (n.diff - c.diff) * (left < 3 ? 2.5 : 1);
     // synergies avec les scorings déjà posés
-    const pot = () => ["L", "R", "D"].reduce((s, sd) => s + p.t[sd].reduce((a, cid) => { const K = card(cid).C; return a + (K && K.t === "per" ? perPV(K, p, sd) : 0); }, 0), 0);
+    const pot = () => ["L", "R", "D"].reduce((s, sd) => s + p.t[sd].reduce((a, cid) => { const K = card(cid).C; return a + (K && K.t === "per" ? perPV(K, p, sd) : 0); }, 0), 0) + charPV(p);
     const before = pot(); p.t[side].push(id); v += (pot() - before) * w.synergy; p.t[side].pop();
     const pb = n.diff === 0 ? 0.75 : n.diff === 1 ? 0.55 : n.diff === 2 ? 0.25 : 0;
     const C = cd.C;
@@ -328,7 +337,7 @@
   }
   // Le jeton Râ est posé du côté où il rapporte le plus aux scorings déjà en place
   function bestHalf(p, k) {
-    const pot = () => ["L", "R", "D"].reduce((s, sd) => s + p.t[sd].reduce((a, cid) => { const K = card(cid).C; return a + (K && K.t === "per" ? perPV(K, p, sd) : 0); }, 0), 0);
+    const pot = () => ["L", "R", "D"].reduce((s, sd) => s + p.t[sd].reduce((a, cid) => { const K = card(cid).C; return a + (K && K.t === "per" ? perPV(K, p, sd) : 0); }, 0), 0) + charPV(p);
     let best = "L", bv = -1;
     (Math.random() < 0.5 ? ["L", "R"] : ["R", "L"]).forEach(h => { p.tokens.push({ k, h }); const v = pot(); p.tokens.pop(); if (v > bv) { bv = v; best = h; } });
     return best;
@@ -406,7 +415,7 @@
         const r = R.rows[p.i], c = counts(p), balanced = c.diff === 0;
         return {
           i: p.i, human: !p.bot, seat: seat0[p.i], char: p.char, win: R.winners.includes(p.i), shared: R.winners.length > 1, rank: rankOf[p.i],
-          total: r.total, cards: r.cards, bal: r.bal, guard: r.guard, scar: r.scar, ra: 0, horusPV: 0, nD2: 0, nAK: c.AK, nDev: p.st.dev, dev: r.devoured, diff: r.diff, CN: c.CN, CB: c.CB, BAL: c.BAL,
+          total: r.total, cards: r.cards, chr: r.chr, bal: r.bal, guard: r.guard, scar: r.scar, ra: 0, horusPV: 0, nD2: 0, nAK: c.AK, nDev: p.st.dev, dev: r.devoured, diff: r.diff, CN: c.CN, CB: c.CB, BAL: c.BAL,
           scLeft: p.sc, dirs: { L: p.t.L.length, R: p.t.R.length, U: p.t.U.length, D: p.t.D.length },
           takes: p.st.takes.map(x => Object.assign({}, x, { pv: cardPV(x.id, x.side, p, balanced) })),
           claims: p.st.claims, tokens: p.tokens.map(t => t.k + (HALF_TOKENS.includes(t.k) ? t.h : "")),
@@ -425,6 +434,6 @@
     while (!G.over && k++ < 200) await playTurn(G, await chooseMove(G, curPlayer(G)), H);
     return G;
   }
-  const API = { BAL_PV, BAL_TABLE, balPV, SC_PV, DEVOTION, MAX_CLAIMS, MARKERS, guardCost, claimersOf, botDev, isRev, HORUS_PV, horusPV, LEVELS, chooseMove, hooksFor, mcClaim, finishTurn, mcChoose, cloneG, DEFAULT_W, DEFAULT_W_NEW, defaultWeights, CHARS_NEW, START_SC, ALL_CHARS, setWeights, getWeights, summary, simGame, HALF_TOKENS, SIDES, OPP, halfCounts, cardsPV, cardPV, visIcons, scoringCards, CARDS, CHARS, GUARDIANS, RA_TOKENS, DEVOUR, ROUNDS, newGame, counts, metric, card, charOf, claimable, sideCost, options, curPlayer, playTurn, score, botChoose, botRa, botClaim, botHooks, evalPlace };
+  const API = { BAL_PV, BAL_TABLE, balPV, SC_PV, DEVOTION, MAX_CLAIMS, MARKERS, guardCost, claimersOf, botDev, isRev, HORUS_PV, horusPV, LEVELS, chooseMove, hooksFor, mcClaim, finishTurn, mcChoose, cloneG, DEFAULT_W, DEFAULT_W_NEW, defaultWeights, CHARS_NEW, START_SC, ALL_CHARS, charPV, charSC, setWeights, getWeights, summary, simGame, HALF_TOKENS, SIDES, OPP, halfCounts, cardsPV, cardPV, visIcons, scoringCards, CARDS, CHARS, GUARDIANS, RA_TOKENS, DEVOUR, ROUNDS, newGame, counts, metric, card, charOf, claimable, sideCost, options, curPlayer, playTurn, score, botChoose, botRa, botClaim, botHooks, evalPlace };
   if (typeof module !== "undefined") module.exports = API; else root.DUAT = API;
 })(this);

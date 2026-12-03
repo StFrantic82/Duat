@@ -8,7 +8,7 @@ rule=re.search(r'\.eg-rule\{.*?background:(url\(.*?repeat-x center/48px 14px);',
 TX={'fr':dict(sub='Règles du jeu',mat='Matériel',by='Un jeu de',pub='Édité par',items=[
  ('assets/board45.jpg','board','1 plateau Duat recto verso (face A : 4–5 joueurs, face B : 2–3 joueurs)'),
  ('assets/g1a.jpg|assets/g4a.jpg|assets/gb1.jpg','g','9 tuiles Gardien (deux exigences, PV pour le 1er et le 2e joueur)'),
- ('assets/c1.jpg|assets/c2.jpg','c','5 cartes Personnage de départ'),
+ ('assets/p01.jpg|assets/p11.jpg','c','12 cartes Personnage de départ'),
  ('assets/cards/c10.jpg','card','53 cartes Vie'),
  ('assets/adev.jpg|assets/devback.jpg','card','24 cartes Dévotion'),
  ('assets/scarab.png','tok','25 jetons Scarabée'),
@@ -17,7 +17,7 @@ TX={'fr':dict(sub='Règles du jeu',mat='Matériel',by='Un jeu de',pub='Édité p
  'en':dict(sub='Rules',mat='Components',by='A game by',pub='Published by',items=[
  ('assets/board45.jpg','board','1 double-sided Duat board (side A: 4–5 players, side B: 2–3 players)'),
  ('assets/g1a.jpg|assets/g4a.jpg|assets/gb1.jpg','g','9 Guardian tiles (two requirements, VP for the 1st and 2nd player)'),
- ('assets/c1.jpg|assets/c2.jpg','c','5 starting Character cards'),
+ ('assets/p01.jpg|assets/p11.jpg','c','12 starting Character cards'),
  ('assets/cards/c10.jpg','card','53 Life cards'),
  ('assets/adev.jpg|assets/devback.jpg','card','24 Devotion cards'),
  ('assets/scarab.png','tok','25 Scarab tokens'),
@@ -26,7 +26,7 @@ TX={'fr':dict(sub='Règles du jeu',mat='Matériel',by='Un jeu de',pub='Édité p
  'it':dict(sub='Regole del gioco',mat='Materiali',by='Un gioco di',pub='Pubblicato da',items=[
  ('assets/board45.jpg','board','1 tabellone Duat double-face (lato A: 4–5 giocatori, lato B: 2–3 giocatori)'),
  ('assets/g1a.jpg|assets/g4a.jpg|assets/gb1.jpg','g','9 tessere Guardiano (due requisiti, PV per il 1° e il 2° giocatore)'),
- ('assets/c1.jpg|assets/c2.jpg','c','5 carte Personaggio di partenza'),
+ ('assets/p01.jpg|assets/p11.jpg','c','12 carte Personaggio di partenza'),
  ('assets/cards/c10.jpg','card','53 carte Vita'),
  ('assets/adev.jpg|assets/devback.jpg','card','24 carte Devozione'),
  ('assets/scarab.png','tok','25 gettoni Scarabeo'),
@@ -55,11 +55,11 @@ body{{font:10.4pt/1.5 "Lora","Gelasio",serif;color:#2c1b10;-webkit-print-color-a
 .content{{position:absolute;left:17mm;right:17mm;top:20mm;bottom:24mm;overflow:hidden}}.sec{{margin-bottom:1mm}}.pno{{position:absolute;bottom:17mm;left:0;right:0;text-align:center;font-family:"Cardo",serif;font-size:9pt;letter-spacing:.2em;color:#7a5f3c}}#pool{{position:absolute;left:-9999px;width:176mm}}
 .flow{{page-break-before:always}}
 h2{{font-family:"Cardo",serif;font-size:21pt;letter-spacing:.12em;text-transform:uppercase;color:#7a4d0c;margin:4mm 0 2mm;text-align:center}}
-.mat{{display:grid;grid-template-columns:1fr 1fr;gap:3.5mm 5mm;margin-top:3mm}}
-.mi{{display:flex;align-items:center;gap:3.5mm;background:#fbf3df;border:.4mm solid #b8862f;border-radius:3mm;padding:2.6mm 3.2mm;break-inside:avoid}}
+.mat{{display:grid;grid-template-columns:1fr 1fr;gap:2.6mm 5mm;margin-top:2mm}}
+.mi{{display:flex;align-items:center;gap:3.5mm;background:#fbf3df;border:.4mm solid #b8862f;border-radius:3mm;padding:2mm 3.2mm;break-inside:avoid}}
 .mi .im{{display:flex;gap:1.2mm;flex:none;align-items:center}}
 .mi .im img{{border-radius:1mm}}
-.mi .board img{{height:15mm}}.mi .g img{{height:21mm}}.mi .c img{{height:22mm}}.mi .card img{{height:22mm}}.mi .god img{{height:19mm}}.mi .tok img{{height:9mm}}
+.mi .board img{{height:15mm}}.mi .g img{{height:17mm}}.mi .c img{{height:18mm}}.mi .card img{{height:18mm}}.mi .god img{{height:19mm}}.mi .tok img{{height:9mm}}
 .mi.wide{{grid-column:1/-1}}
 .mi span.t{{font-size:10pt}}
 .rules h3{{font-family:"Cardo",serif;font-weight:700;font-size:14.5pt;letter-spacing:.06em;color:#fff3cf;background:linear-gradient(90deg,#2c1b10,#5a3a1c);padding:1.6mm 5mm;border-radius:2mm;margin:5mm 0 2.6mm;break-after:avoid;box-shadow:inset 0 -1.2mm 0 #d99a1e}}
@@ -100,7 +100,7 @@ with sync_playwright() as p:
 <div class="band b"></div></section>
 <div id="pool"><div class="sec"><h2>{T["mat"]}</h2><div class="rule" style="width:60mm"></div>{mat_html(T["items"])}</div><div class="rules" id="rsrc">{rules}</div></div>
 <script>
-(function(){{
+window.addEventListener('load',function(){{
   const pool=document.getElementById('pool'), src=document.getElementById('rsrc'), secs=[pool.firstElementChild];
   let cur=null;
   [...src.children].forEach(el=>{{ if(!cur||el.tagName==='H3'){{cur=document.createElement('div');cur.className='sec rules';secs.push(cur);}} cur.appendChild(el); }});
@@ -115,10 +115,10 @@ with sync_playwright() as p:
     if(mm<22) return; const h=Math.min(mm,46), nb=Math.max(1,Math.min(5,Math.floor(176/(h+3)))); const d=document.createElement('div'); d.className='fill';
     for(let i=0;i<nb;i++) d.innerHTML+='<img src="assets/a'+pics[(k++)%pics.length]+'.jpg?v=56" style="width:'+h+'mm;height:'+h+'mm">'; c.appendChild(d); }});
   pool.remove(); document.title='ok:'+n;
-}})();
+}});
 </script></body></html>'''
         open(f'{R}/_tmp_{L}.html','w',encoding='utf8').write(html)
-        q=b.new_page(); q.goto(f'http://localhost:8765/_tmp_{L}.html'); q.wait_for_timeout(900); print(L, q.title())
+        q=b.new_page(); q.goto(f'http://localhost:8765/_tmp_{L}.html'); q.wait_for_function("document.title.startsWith('ok')"); q.wait_for_timeout(600); print(L, q.title())
         q.pdf(path=f'{R}/rules/{OUT[L]}',format='A4',print_background=True,margin={'top':'0','bottom':'0','left':'0','right':'0'})
         q.close(); os.remove(f'{R}/_tmp_{L}.html')
     b.close()

@@ -32,7 +32,7 @@ Méthode suivie :
 | `tuto.js` | tutoriel guidé en 3 langues (partie à 2 joueurs, graine fixe 20261125, IA en Facile) |
 | `style.css` | styles (sur écran large, la boussole de direction est à gauche de l'offre de cartes) |
 | `rules/` | règles en PDF illustrées (3 pages : couverture, matériel illustré + mise en place, règles ; frise en haut et en bas de chaque page, sections jamais coupées ; l'encadré « Hypothèses de cette version » n'est pas repris) : `regles-duat-fr.pdf`, `duat-rules-en.pdf`, `regole-duat-it.pdf`. Régénérer avec `tools/regles_pdf.py` (serveur local sur le port 8765 + Playwright) après toute modification des règles. Seul bouton « Règles » de l'accueil (lien vers le PDF sur GitHub Pages) ; en jeu, le bouton Règles ouvre toujours le texte intégré |
-| `assets/` | images : `gods/D1–D3.jpg` (+ `b` = dos) tuiles Dieu, `gback.jpg` dos commun des Gardiens neutres, `g6a–g10a` Gardiens neutres, jetons Râ `t*.png` (+ `tBAL.png`, `tback.png`), `a1–a60.jpg` (illustrations recadrées), `cards/c1–c60.jpg` (vrais visuels complets, utilisés dans les stats), `c1–c5.jpg` (personnages classiques), `n1–n6.jpg` (personnages recommandés), `g1a/b–g8a/b` (Gardiens), `board23/45.jpg`, icônes `i*.png`, jetons `t*.png`, marqueurs Ba `ba_*.png`, `cranio.png` (logo de l'éditeur) |
+| `assets/` | images : `gods/D1–D3.jpg` (+ `b` = dos) tuiles Dieu, `gback.jpg` dos commun des Gardiens neutres, `g6a–g10a` Gardiens neutres, jetons Râ `t*.png` (+ `tBAL.png`, `tback.png`), `a1–a60.jpg` (illustrations recadrées), `cards/c1–c60.jpg` (vrais visuels complets, utilisés dans les stats), `p01–p12.jpg` (12 personnages de départ, 600×600, cartouches et scoring dessinés sur l'image), `g1a/b–g8a/b` (Gardiens), `board23/45.jpg`, icônes `i*.png`, jetons `t*.png`, marqueurs Ba `ba_*.png`, `cranio.png` (logo de l'éditeur) |
 
 Stockage local du navigateur :
 - `duat_stats_v4` (v2 du 03/12 ; v3 = règles du 30/11) : statistiques, 5 000 parties au maximum (v2 = anciennes règles) ;
@@ -47,9 +47,14 @@ Un jeu de **Johannes Goupy & Matthieu Verdier**, édité par **Cranio Creations*
 
 Source : texte de règles + visuels envoyés par l'auteur le 03/12 (relevé complet dans `tools/cartes-v2.txt`).
 
-- **Matériel :** plateau recto verso (A 4–5 j, B 2–3 j), 9 Gardiens, 5 Personnages, 53 cartes Vie, 24 cartes Dévotion, 25 Scarabées, 1 âme + 5 marqueurs Gardien par joueur. **Plus de Dieux, de jetons Râ ni d'Horus.**
+- **Matériel :** plateau recto verso (A 4–5 j, B 2–3 j), 9 Gardiens, 12 Personnages, 53 cartes Vie, 24 cartes Dévotion, 25 Scarabées, 1 âme + 5 marqueurs Gardien par joueur. **Plus de Dieux, de jetons Râ ni d'Horus.**
 - **Icônes :** R1 Agriculture, R2 Artisanat, R3 Connaissance, CN/CB cœurs, SC scarabée, AK Ankh, ⚖ Balance (scoring).
-- **Personnages :** les 5 classiques (mêmes icônes qu'avant, nouveaux visuels). Les « recommandés » sont supprimés (images effacées). Ordre de la manche 1 : numéro croissant. 1 scarabée chacun.
+- **Personnages (version officielle du 03/12) :** 12 personnages sans numéro, distribués au hasard (les 5 anciens et leurs images sont supprimés). Données dans `CHARS` (engine.js) : `L`/`R` = cartouches ; `SC` = scarabée dessiné à côté = +1 jeton au départ ; `C` = scoring toujours actif, compté sur tout le jeu (comme une carte en bas), ou `{t:"bal"}` = 1 Balance. Icônes de scoring en plus : `SET`, `GUARD` (Gardiens revendiqués), `AK`. Colonne « Personnage » (`chr`) dans le score.
+  - Khéty, Scribe : CN+R3 | — · 3 PV / paire R3 ; Méryt, Paysanne : — | R1+CB · 4 PV / paire R1 ; Sennedjem, Artisan : R2 | CB · 3 PV / paire R2 ; Nébet, Juge : CN | R1+CB · ⚖ ;
+  - Isetnofret, Embaumeuse : R2+SC | R1+CB ; Nakht, Batelier : R1+CN | R2+SC ; Henouttaouy, Marchande : R1 | R2 · 3 PV / série ; Rekhmirê, Vizir : CN | R2 · 4 PV / Gardien ;
+  - Amenemhat, Intendant : R1+CN | R3 ; Néferet, Tisserande : R3 | R1+CB ; Ouserhat, Prêtre : — | — · 7 PV / Ankh (l'auteur teste 7 ; 8 donnait 1,04) ; Tiy, Amuletière : CN+2 SC | R1+SC.
+  - **Ordre de la manche 1 tiré au hasard** (marqueurs Bâ : 1er joueur en haut). Scarabées de départ selon la place : 1, 2, puis 3 pour chacun des suivants (`START_SC`), + scarabées du personnage.
+  - Simulation IA Facile, 40 000 parties : tous entre 0,93 et 1,06 sauf Embaumeuse 1,11–1,13 (avec Artisanat comme sur l'image ; Agriculture donnait 1,00) et Prêtre à 7 PV/Ankh 0,86–0,89. Places : 0,90–1,14.
 - **Rivière :** 4 cartes à 2–3 j (0,0,1,2), 5 à 4 j (0,0,1,1,2), 6 à 5 j (0,0,1,1,2,2). 1 scarabée sur la carte restante la plus à gauche en fin de manche.
 - **Pose :** gauche / droite = ce côté + scoring ; haut = les deux côtés, sans scoring ; bas = scoring seul, qui compte **tout le jeu** (confirmé). Direction imposée gratuite, toute autre direction 1 scarabée.
 - **Effets immédiats** des icônes visibles de la carte posée : chaque SC = +1 scarabée ; un AK visible = pioche de N cartes Dévotion (N = tous les Ankh de son jeu, carte posée comprise), on en garde 1, les autres sous la pioche. Les icônes hors cartouche fonctionnent comme les autres (visibles selon le côté).
@@ -79,7 +84,10 @@ Source : texte de règles + visuels envoyés par l'auteur le 03/12 (relevé comp
 
 ## Analyses d'équilibrage (simulations)
 
-> Toutes les analyses ci-dessous datent d'avant la v2 du 03/12 (à refaire). Analyses faites **avant** les règles du 30/11 (Horus, Balance au carré, 10 Gardiens, cartes 7–15, 54–60 retirées) : à refaire. Les stats sont stockées dans `duat_stats_v3` depuis le 30/11 (les anciennes restent dans `duat_stats_v2`).
+- **03/12, règles v2** : analyse complète dans `Duat-analyse-equilibrage-v2.pdf` (envoyée à l'auteur). 1er joueur très favorisé avec 1 scarabée chacun → corrigé par l'ordre aléatoire + scarabées 1/2/3. Gardiens = levier principal ; Balance faible ; carte 49 très forte ; cartes 41–43 (Ankh) faibles ; 3–5 % de joueurs dévorés.
+- Feuille de score imprimable (6 par A4) faite le 03/12, avec une ligne Personnage (pas dans le dépôt).
+
+> Toutes les analyses ci-dessous datent d'avant la v2 du 03/12 (à refaire). Analyses faites **avant** les règles du 30/11 (Horus, Balance au carré, 10 Gardiens, cartes 7–15, 54–60 retirées) : à refaire. Les stats sont stockées dans `duat_stats_v5` depuis les nouveaux personnages (03/12) ; `duat_stats_v3` depuis le 30/11 (les anciennes restent dans `duat_stats_v2`).
 
 - Les Gardiens font environ 13 % du score. Les gagnants en prennent environ 2,3 contre 1,3 pour les perdants, même quand ils valent 4 PV : on les garde à **7 PV**.
 - Scorer sur les cœurs rapporte plus, mais l'auteur le veut ainsi (risque / récompense avec Ammit). L'IA est très prudente : environ 0,5 % de joueurs dévorés.

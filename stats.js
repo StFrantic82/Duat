@@ -1,7 +1,7 @@
 // Duat — statistiques de parties (stockées dans ce navigateur) + simulations entre IA
 {
 const D = window.DUAT, U = window.DuatUI;
-const KEY = "duat_stats_v4", MAX = 5000;
+const KEY = "duat_stats_v5", MAX = 5000;
 const IT = {
 "Effets des cartes":"Effetti delle carte","Balance":"Bilancia","Gardiens":"Guardiani","Scarabées restants":"Scarabei rimasti","Jeton Râ « 2 PV »":"Gettone Ra «2 PV»","Total":"Totale",
 "Ramassés sur la rivière":"Raccolti sul fiume","Symboles Scarabée des cartes":"Simboli Scarabeo delle carte","Anubis":"Anubi","Jeton Râ « 1 Scarabée »":"Gettone Ra «1 Scarabeo»",
@@ -201,7 +201,7 @@ function body(r) {
   const ic = U.ic, base = r.baseWin, DL = DIRL();
   const cards = r.cards.filter(c => c.players >= filt.minG).sort({ wr: (a, b) => b.wr - a.wr, rate: (a, b) => b.rate - a.rate, pv: (a, b) => b.pvA - a.pvA, id: (a, b) => a.id - b.id }[filt.sort]);
   const maxRate = Math.max(0.01, ...cards.map(c => c.rate));
-  const charImg = c => { const ch = D.ALL_CHARS().find(x => x.id === c); return `<img class="sthumb" src="assets/${ch.art || "c" + c}.jpg" alt="">`; };
+  const charImg = c => { const ch = D.ALL_CHARS().find(x => x.id === c); return `<img class="sthumb" src="assets/${ch.img || "c" + c}.jpg" alt="">`; };
   return `
   <div class="sgrid">
     <div class="scard"><b>${r.games}</b><span>${L("parties", "games")}</span></div>
@@ -224,7 +224,7 @@ function body(r) {
 
   <h3>${L("Personnages de départ", "Starting characters")}</h3>
   <table class="stab"><tr><th></th><th>${L("Bandeaux", "Banners")}</th><th>${L("Victoires", "Wins")}</th><th>${L("PV moyens", "Average VP")}</th><th>${L("Dévorés", "Devoured")}</th><th>${L("Équilibrés", "Balanced")}</th></tr>
-  ${r.chars.map(c => { const ch = D.ALL_CHARS().find(x => x.id === c.c); return `<tr><td>${charImg(c.c)} <b>${esc(U.charLabel(ch))}</b></td><td>${ch.L.map(k => ic(k)).join("")} | ${ch.R.map(k => ic(k)).join("")}</td><td>${wcell(c.w, c.exp, c.n)}</td><td>${f1(c.avg)}</td><td>${c.dev}%</td><td>${c.bal}%</td></tr>`; }).join("")}</table>
+  ${r.chars.map(c => { const ch = D.ALL_CHARS().find(x => x.id === c.c); return `<tr><td>${charImg(c.c)} <b>${esc(U.charLabel(ch))}</b></td><td>${ch.L.filter(k => k !== "SC").map(k => ic(k)).join("")} | ${ch.R.filter(k => k !== "SC").map(k => ic(k)).join("")}</td><td>${wcell(c.w, c.exp, c.n)}</td><td>${f1(c.avg)}</td><td>${c.dev}%</td><td>${c.bal}%</td></tr>`; }).join("")}</table>
 
   <h3>${L("D'où viennent les points", "Where points come from")}</h3>
   <table class="stab"><tr><th></th>${th3()}</tr>${r.comp.map(c => row3(c.k === "total" ? `<b>${c.l}</b>` : c.l, c)).join("")}</table>

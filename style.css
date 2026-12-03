@@ -128,13 +128,14 @@ background-image:radial-gradient(circle at 30% 20%,#fff8 0,transparent 60%)}
 .half b{margin-right:4px}
 .action .choice{min-width:170px}
 .tableau .lc{--cw:112px}
-.charT{flex:none;width:118px;display:grid;gap:4px;justify-items:center}
-.charT .face{position:relative;width:118px;aspect-ratio:1;border-radius:10px;border:2px solid var(--gold);background:var(--paper) center/contain no-repeat;overflow:hidden}
+.charT{flex:none;width:132px;display:grid;gap:4px;justify-items:center}
+.charT .face{position:relative;width:132px;aspect-ratio:1;border-radius:10px;border:2px solid var(--gold);background:var(--paper) center/contain no-repeat;overflow:hidden}
 .charT .face img.fig{position:absolute;left:50%;transform:translateX(-50%);height:100%}
 .charT .cb{position:absolute;top:0;display:flex;flex-direction:column;gap:2px;padding:4px 2px;background:#f7eedb;border:2px solid #b8692c;border-top:0;border-radius:0 0 30px 30px}
 .charT .cb.l{left:3px}.charT .cb.r{right:3px}
 .charT .cb img{width:20px;height:20px}
-.charT small{font-weight:700;color:var(--mute)}
+.charT small{font-weight:700;color:var(--mute);text-align:center;line-height:1.2;font-size:12px}
+.cwrap{display:grid;justify-items:center;align-content:start}.cbonus{margin:4px 0 10px;font-size:12px;text-align:center;color:var(--mute);max-width:150px;justify-self:center}
 .mine-extra{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:6px}
 .trophies{display:flex;gap:6px}
 .trophies img{height:84px;border-radius:5px;box-shadow:0 2px 5px #0004}
@@ -182,7 +183,7 @@ table.score tr.dev td{color:var(--red)}
 .statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
 .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
 .stat b{display:block;font-size:32px;font-family:"Marcellus SC",serif}
-@media(max-width:600px){:root{--cw:108px}.tableau .lc{--cw:92px}.charT{width:96px}.charT .face{width:96px}.bar .logo-s{display:none}}
+@media(max-width:600px){:root{--cw:108px}.tableau .lc{--cw:92px}.charT{width:104px}.charT .face{width:104px}.bar .logo-s{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #roundTxt,.pill{white-space:nowrap}
 @media(max-width:600px){.bar{flex-wrap:wrap;row-gap:6px}.bar-mid{order:3;flex-basis:100%;gap:8px;font-size:14px}.bar button{min-height:40px;padding:6px 12px}}
