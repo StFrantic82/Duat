@@ -1,7 +1,7 @@
 // Duat — statistiques de parties (stockées dans ce navigateur) + simulations entre IA
 {
 const D = window.DUAT, U = window.DuatUI;
-const KEY = "duat_stats_v3", MAX = 5000;
+const KEY = "duat_stats_v4", MAX = 5000;
 const IT = {
 "Effets des cartes":"Effetti delle carte","Balance":"Bilancia","Gardiens":"Guardiani","Scarabées restants":"Scarabei rimasti","Jeton Râ « 2 PV »":"Gettone Ra «2 PV»","Total":"Totale",
 "Ramassés sur la rivière":"Raccolti sul fiume","Symboles Scarabée des cartes":"Simboli Scarabeo delle carte","Anubis":"Anubi","Jeton Râ « 1 Scarabée »":"Gettone Ra «1 Scarabeo»",
@@ -144,7 +144,7 @@ function compute(f) {
   r.seats = [0, 1, 2, 3, 4].map(s => { const x = P.filter(p => p.seat === s); return x.length ? { s, n: x.length, w: x.filter(p => p.win).length / x.length, exp: avg(x, p => 1 / p.g.n), avg: avg(x.filter(p => !p.dev), p => p.total), dev: pct(x.filter(p => p.dev).length, x.length) } : null; }).filter(Boolean);
   r.chars = D.ALL_CHARS().map(x => x.id).map(c => { const x = P.filter(p => p.char === c); return x.length ? { c, n: x.length, w: x.filter(p => p.win).length / x.length, exp: avg(x, p => 1 / p.g.n), avg: avg(x.filter(p => !p.dev), p => p.total), dev: pct(x.filter(p => p.dev).length, x.length), bal: pct(x.filter(p => p.diff === 0).length, x.length) } : null; }).filter(Boolean);
   // composition du score
-  r.comp = [["cards", L("Effets des cartes", "Card effects")], ["bal", L("Balance", "Balance")], ["guard", L("Gardiens", "Guardians")], ["scar", L("Scarabées restants", "Scarabs left")], ["ra", L("Jeton Râ « 2 PV »", "Ra token “2 VP”")], ["horusPV", L("PV d'Horus", "Horus VP")], ["total", L("Total", "Total")]]
+  r.comp = [["cards", L("Effets des cartes", "Card effects")], ["bal", L("Balance", "Balance")], ["guard", L("Gardiens", "Guardians")], ["scar", L("Scarabées restants", "Scarabs left")], ["total", L("Total", "Total")]]
     .map(([k, l]) => ({ k, l, all: avg(PS, p => p[k]), win: avg(W, p => p[k]), lose: avg(LoS, p => p[k]) }));
   // jugement
   r.judge = [0, 1, 2, 3].map(d => { const x = P.filter(p => d < 3 ? p.diff === d : p.diff >= 3); return { d, p: pct(x.length, P.length), w: x.length ? x.filter(p => p.win).length / x.length : null, avg: avg(x, p => p.total), n: x.length }; });
@@ -164,14 +164,14 @@ function compute(f) {
   r.scMax = P.reduce((m, p) => Math.max(m, p.scLeft), 0);
   // dieux
   const tokN = p => p.tokens.length;
-  r.gods = [[L("Scarabées gagnés grâce à Anubis", "Scarabs gained from Anubis"), p => p.eco.gAnubis], [L("Symboles Horus en fin de partie", "Horus symbols at game end"), p => p.nD2 || 0], [L("Jetons Râ obtenus", "Ra tokens obtained"), tokN], [L("Manches jouées en premier", "Rounds played first"), p => p.first]]
+  r.gods = [[L("Ankh en fin de partie", "Ankhs at game end"), p => p.nAK || 0], [L("Cartes Dévotion gardées", "Devotion cards kept"), p => p.nDev || 0], [L("Manches jouées en premier", "Rounds played first"), p => p.first]]
     .map(([l, fn]) => ({ l, all: avg(P, fn), win: avg(W, fn), lose: avg(Lo, fn) }));
   // gardiens
-  r.guards = D.GUARDIANS.filter(gd => gd.obj).map(gd => { const gs = G.filter(g => g.gates.includes(gd.id)); const cl = []; gs.forEach(g => g.players.forEach(p => p.claims.forEach(c => { if (c.gid === gd.id) cl.push(Object.assign({ win: p.win }, c)); })));
+  r.guards = D.GUARDIANS.map(gd => { const gs = G.filter(g => g.gates.includes(gd.id)); const cl = []; gs.forEach(g => g.players.forEach(p => p.claims.forEach(c => { if (c.gid === gd.id) cl.push(Object.assign({ win: p.win }, c)); })));
     return { gd, present: pct(gs.length, G.length), claimed: pct(cl.length, gs.length), round: avg(cl, c => c.round), cost: avg(cl, c => c.cost), w: cl.length ? cl.filter(c => c.win).length / cl.length : null, gate: avg(gs, g => g.gates.indexOf(gd.id) + 1) }; });
   r.guardPer = avg(P, p => p.claims.length); r.guardW = avg(W, p => p.claims.length); r.guardL = avg(Lo, p => p.claims.length);
   // jetons Râ
-  r.ra = D.RA_TOKENS.map(k => { const x = P.filter(p => p.tokens.some(t => t.startsWith(k) && (k !== "R1" && k !== "R2" && k !== "R3" || t.length === 3))); const left = P.filter(p => p.tokens.includes(k + "L")).length, right = P.filter(p => p.tokens.includes(k + "R")).length;
+  r.ra = [].map(k => { const x = P.filter(p => p.tokens.some(t => t.startsWith(k) && (k !== "R1" && k !== "R2" && k !== "R3" || t.length === 3))); const left = P.filter(p => p.tokens.includes(k + "L")).length, right = P.filter(p => p.tokens.includes(k + "R")).length;
     return { k, taken: pct(x.length, G.length), w: x.length ? x.filter(p => p.win).length / x.length : null, half: D.HALF_TOKENS.includes(k) && (left + right) ? pct(left, left + right) : null }; });
   // rivière
   const slotT = {}; P.forEach(p => p.takes.forEach(t => { if (t.slot < 0) return; const key = (p.g.n <= 3 ? "B" : "A") + t.slot; const o = slotT[key] || (slotT[key] = { key, n: 0, w: 0, pv: 0, pn: 0, cost: t.cost }); o.n++; if (p.win) o.w++; if (!p.dev) { o.pv += t.pv; o.pn++; } }));
@@ -247,17 +247,13 @@ function body(r) {
   <table class="stab"><tr><th>${ic("SC")}</th><th>${L("Joueurs", "Players")}</th><th>${L("Victoires", "Wins")}</th><th>${L("PV moyens", "Average VP")}</th></tr>
   ${r.scDist.map(d => `<tr><td><b>${d.k < 5 ? d.k : "5+"}</b></td><td>${bar(d.p, 100, "var(--turq)")} ${d.p}%</td><td>${d.n ? wcell(d.w, base, d.n) : "—"}</td><td>${f1(d.avg)}</td></tr>`).join("")}</table>
   <p class="snote">${L("Maximum observé", "Highest observed")} : ${r.scMax}.</p>
-  <h3>${L("Dieux et ordre du tour", "Gods and turn order")}</h3>
+  <h3>${L("Ankh, Dévotion et ordre du tour", "Ankh, Devotion and turn order")}</h3>
   <table class="stab"><tr><th></th>${th3()}</tr>${r.gods.map(g => row3(g.l, g)).join("")}</table>
 
   <h3>${L("Gardiens", "Guardians")}</h3>
   <table class="stab"><tr><th></th><th>${L("Condition", "Requirement")}</th><th>${L("En jeu", "In play")}</th><th>${L("Revendiqué", "Claimed")}</th><th>${L("Manche", "Round")}</th><th>${L("Scarabées payés", "Scarabs paid")}</th><th>${L("Victoires du preneur", "Claimer wins")}</th></tr>
-  ${r.guards.map(g => `<tr><td><img class="sthumb g" src="assets/g${g.gd.id}a.jpg?v=47" alt=""></td><td>${g.gd.need} × ${ic(g.gd.key)}</td><td>${g.present}%</td><td>${bar(g.claimed, 100, "#e3a21a")} ${g.claimed}%</td><td>${f1(g.round)}</td><td>${f1(g.cost)}</td><td>${wcell(g.w, base)}</td></tr>`).join("")}</table>
+  ${r.guards.map(g => `<tr><td><img class="sthumb g" src="assets/g${g.gd.id}a.jpg?v=56" alt=""> ${esc(g.gd.name)}</td><td>${g.gd.req.map(([k, n]) => n + " " + ic(k)).join(" + ")} · ${g.gd.pv.join("/")} PV</td><td>${g.present}%</td><td>${bar(g.claimed, 100, "#e3a21a")} ${g.claimed}%</td><td>${f1(g.round)}</td><td>${f1(g.cost)}</td><td>${wcell(g.w, base)}</td></tr>`).join("")}</table>
   <p class="snote">${L("Gardiens revendiqués par joueur", "Guardians claimed per player")} : <b>${f1(r.guardPer)}</b> (${L("gagnants", "winners")} ${f1(r.guardW)}, ${L("perdants", "losers")} ${f1(r.guardL)}). ${L("« Revendiqué » : part des parties où ce Gardien était en jeu.", "“Claimed”: share of games where this Guardian was in play.")}</p>
-
-  <h3>${L("Jetons Râ", "Ra tokens")}</h3>
-  <table class="stab"><tr><th></th><th>${L("Pris (parties)", "Taken (games)")}</th><th>${L("Victoires du preneur", "Taker wins")}</th><th>${L("Posé à gauche", "Placed left")}</th></tr>
-  ${r.ra.map(x => `<tr><td><img class="sthumb t" src="assets/${U.raImg(x.k)}.png?v=47" alt=""> ${U.gname(x.k)}</td><td>${bar(x.taken, 100, "#e3a21a")} ${x.taken}%</td><td>${wcell(x.w, base)}</td><td>${x.half === null ? "—" : x.half + "%"}</td></tr>`).join("")}</table>
 
   <h3>${L("Emplacements de la rivière", "River slots")}</h3>
   <table class="stab"><tr><th>${L("Plateau · emplacement", "Board · slot")}</th><th>${L("Coût", "Cost")}</th><th>${L("Cartes prises", "Cards taken")}</th><th>${L("Victoires", "Wins")}</th><th>${L("PV moyens de la carte", "Card avg VP")}</th></tr>

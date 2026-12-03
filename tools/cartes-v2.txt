@@ -1,0 +1,79 @@
+Duat v2 (03/12) — relevé des cartes d'après les visuels
+Format : id | gauche : cartouche [hors cartouche] | scoring | droite : cartouche [hors cartouche]
+R1 Agriculture · R2 Artisanat · R3 Connaissance · CN/CB cœur noir/blanc · SC scarabée · AK Ankh · ⚖ Balance
+
+1  | R1 R2 CN CN        | —                    | R3 [SC AK]
+2  | R2 R2 [AK]         | —                    | R3 CB CB [SC]
+3  | R3 CN [SC]         | ⚖                    | R1 R1 CB [AK]
+4  | R1 R1 CN CN        | ⚖                    | SC SC (dans le cartouche)
+5  | SC SC (cartouche)  | ⚖                    | R2 R2 CB CB
+6  | R3 R3 [SC]         | 1 PV + ⚖             | R1 R2 [AK]
+7  | R3                 | 2 PV + ⚖             | R1 R1 R1
+8  | R2 R2 R2           | 3 PV + ⚖             | R3
+9  | R1 R1              | 4 PV + ⚖             | CB [SC]
+10 | [AK]               | 5 PV + ⚖             | R3 CB
+11 | R2 CN              | 6 PV + ⚖             | [AK]
+12 | R3                 | 7 PV + ⚖             | [SC]
+13 | —                  | 8 PV + ⚖             | R2
+14 | R1                 | 9 PV + ⚖             | —
+15 | —                  | 10 PV + ⚖            | —
+16 | [SC SC]            | 4 PV / 2 R1 + ⚖      | R1 CB
+17 | R2 CN              | 5 PV / 2 R2 + ⚖      | [SC SC]
+18 | [SC SC]            | 6 PV / 2 R3 + ⚖      | R3 CB
+19 | CN [SC]            | 7 PV / 2 AK + ⚖      | CB [SC]
+20 | R1 [AK]            | 1 PV / ?             | —
+21 | —                  | 1 PV / ?             | R3 [SC]
+22 | CN                 | 2 PV / ?             | CB
+23 | CN [SC AK]         | 1 PV / R1            | R1 R1
+24 | R1                 | 2 PV / R1            | CB [AK]
+25 | R2 [AK]            | 2 PV / R1            | R1
+26 | [SC]               | 3 PV / R1            | —
+27 | R2 [SC]            | 2 PV / R2            | CB [SC AK]
+28 | R3 CN [AK]         | 2 PV / R2            | R1 R2
+29 | R2                 | 3 PV / R2            | CB [SC]
+30 | R1 CN              | 3 PV / R2            | R3
+31 | R3 [SC]            | 2 PV / R3            | R1 CB [AK]
+32 | R2 CN              | 3 PV / R3            | R3
+33 | R3                 | 3 PV / R3            | R2 CB
+34 | —                  | 4 PV / R3            | [SC]
+35 | R3 CN [SC]         | 3 PV / CN            | —
+36 | R2 CN              | 4 PV / CN            | —
+37 | CN                 | 5 PV / CN            | —
+38 | —                  | 3 PV / CB            | R3 CB [SC]
+39 | —                  | 4 PV / CB            | R2 CB
+40 | —                  | 5 PV / CB            | CB
+41 | R1 [AK]            | 2 PV / AK            | R2 [SC]
+42 | [SC]               | 3 PV / AK            | [AK]
+43 | CN                 | 4 PV / AK            | CB
+44 | CN CN              | 7 PV / 2 R1          | [AK]
+45 | R1                 | 12 PV / 3 R1         | [SC SC]
+46 | R3                 | 8 PV / 2 R2          | CB CB
+47 | R1 R2              | 14 PV / 3 R2         | R3
+48 | CN CN              | 10 PV / 2 R3         | R1
+49 | R3                 | 16 PV / 2 R3         | CB CB
+50 | R1 R1 R1           | 9 PV / 2 CN          | —
+51 | CN [AK]            | 15 PV / 3 CN         | —
+52 | —                  | 9 PV / 2 CB          | R2 R2
+53 | —                  | 15 PV / 3 CB         | R1 R1
+
+Cartes Dévotion (24) « Going to the Temple », une seule icône, pas de scoring, dos commun :
+R1 ×4 (2 à gauche, 2 à droite) · R2 ×4 (idem) · R3 ×4 (idem) · CN ×4 (gauche) · CB ×4 (droite) · SC ×4 hors cartouche (2 à gauche, 2 à droite)
+
+Gardiens (9) : exigences · PV (1er à revendiquer / suivants)
+1 Sobek   R2 5 + R3 4  · 9 / 6
+2 Ouadjet R3 3 + CN 4  · 7 / 4
+3 Taouret R2 3 + CN 3  · 5 / 2
+4 Horus   R1 6 + CN 5  · 9 / 6
+5 Sekhmet R1 5 + R3 3  · 7 / 4
+6 Khnoum  R3 2 + CB 3  · 5 / 2
+7 Thot    R2 5 + CB 5  · 9 / 6
+8 Anubis  R1 5 + CB 4  · 7 / 4
+9 Heqet   R1 4 + R2 3  · 5 / 2
+Dos : gardiens 1–3 « Agriculture 7 » ; 4–6 « + Artisanat » ; 7–9 « + Connaissance »
+
+Plateaux (2–3 j et 4–5 j) :
+- 7 portes, piliers de 1 à 7+, petit pilier de départ « S »
+- Rivière : 2–3 j = 4 cartes (0, 0, 1, 2 scarabées) ; 4–5 j = 6 cartes (0, 0, 1, 1, 2, 2)
+- Jugement : écart ≥ 3 = dévoré ; écart 2 = 1/2/3/4/5 PV ; écart 1 = 1/3/6/10/15 ; écart 0 = 1/4/9/16/25 (pour 1 à 5+ ⚖)
+- Coin haut gauche : Agriculture > Artisanat > Connaissance (à préciser)
+- Pilier à droite 1 / 2 / 3+ (à préciser)

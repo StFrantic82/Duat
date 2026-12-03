@@ -6,34 +6,31 @@ css=open(R+'/style.css',encoding='utf8').read()
 band=re.search(r'\.eg-band\{.*?background:(url\(.*?repeat-x top/64px 44px);',css,re.S).group(1)
 rule=re.search(r'\.eg-rule\{.*?background:(url\(.*?repeat-x center/48px 14px);',css,re.S).group(1)
 TX={'fr':dict(sub='Règles du jeu',mat='Matériel',by='Un jeu de',pub='Édité par',items=[
- ('assets/board45.jpg','board','1 plateau Duat avec le Jugement d’Osiris (face A : 3–5 joueurs, face B : 1–2 joueurs)'),
- ('assets/g1a.jpg|assets/g6a.jpg|assets/gback.jpg','g','10 tuiles Gardien : 5 à récompense (exigence → 7 PV) et 5 neutres, au dos commun'),
- ('assets/c1.jpg|assets/c4.jpg','c','5 Personnages (cartes Départ)'),
+ ('assets/board45.jpg','board','1 plateau Duat recto verso (face A : 4–5 joueurs, face B : 2–3 joueurs)'),
+ ('assets/g1a.jpg|assets/g4a.jpg|assets/gb1.jpg','g','9 tuiles Gardien (deux exigences, PV pour le 1er et le 2e joueur)'),
+ ('assets/c1.jpg|assets/c2.jpg','c','5 cartes Personnage de départ'),
  ('assets/cards/c10.jpg','card','53 cartes Vie'),
- ('assets/gods/D1.jpg|assets/gods/D2.jpg|assets/gods/D3.jpg','god','3 tuiles Dieu : Anubis, Horus, Râ'),
- ('assets/tR1.png|assets/tCN.png|assets/tBAL.png|assets/tback.png','tok','7 jetons Râ'),
- ('assets/scarab.png','tok','30 jetons Scarabée'),
- ('assets/ba_blue.png|assets/ba_red.png|assets/ba_gold.png|assets/ba_teal.png|assets/ba_purple.png','tok','1 marqueur Âme par joueur'),
+ ('assets/adev.jpg|assets/devback.jpg','card','24 cartes Dévotion'),
+ ('assets/scarab.png','tok','25 jetons Scarabée'),
+ ('assets/ba_blue.png|assets/ba_red.png|assets/ba_gold.png|assets/ba_teal.png|assets/ba_purple.png','tok','1 marqueur Âme et 5 marqueurs Gardien par joueur'),
  ('','','1 carnet de scoring')]),
  'en':dict(sub='Rules',mat='Components',by='A game by',pub='Published by',items=[
- ('assets/board45.jpg','board','1 Duat board with the Judgment of Osiris (side A: 3–5 players, side B: 1–2 players)'),
- ('assets/g1a.jpg|assets/g6a.jpg|assets/gback.jpg','g','10 Guardian tiles: 5 with a reward (requirement → 7 VP) and 5 neutral, with a shared back'),
- ('assets/c1.jpg|assets/c4.jpg','c','5 Characters (starting cards)'),
+ ('assets/board45.jpg','board','1 double-sided Duat board (side A: 4–5 players, side B: 2–3 players)'),
+ ('assets/g1a.jpg|assets/g4a.jpg|assets/gb1.jpg','g','9 Guardian tiles (two requirements, VP for the 1st and 2nd player)'),
+ ('assets/c1.jpg|assets/c2.jpg','c','5 starting Character cards'),
  ('assets/cards/c10.jpg','card','53 Life cards'),
- ('assets/gods/D1.jpg|assets/gods/D2.jpg|assets/gods/D3.jpg','god','3 God tiles: Anubis, Horus, Ra'),
- ('assets/tR1.png|assets/tCN.png|assets/tBAL.png|assets/tback.png','tok','7 Ra tokens'),
- ('assets/scarab.png','tok','30 Scarab tokens'),
- ('assets/ba_blue.png|assets/ba_red.png|assets/ba_gold.png|assets/ba_teal.png|assets/ba_purple.png','tok','1 Soul marker per player'),
+ ('assets/adev.jpg|assets/devback.jpg','card','24 Devotion cards'),
+ ('assets/scarab.png','tok','25 Scarab tokens'),
+ ('assets/ba_blue.png|assets/ba_red.png|assets/ba_gold.png|assets/ba_teal.png|assets/ba_purple.png','tok','1 Soul marker and 5 Guardian markers per player'),
  ('','','1 score pad')]),
  'it':dict(sub='Regole del gioco',mat='Materiali',by='Un gioco di',pub='Pubblicato da',items=[
- ('assets/board45.jpg','board','1 tabellone Duat con il Giudizio di Osiride (lato A: 3–5 giocatori, lato B: 1–2 giocatori)'),
- ('assets/g1a.jpg|assets/g6a.jpg|assets/gback.jpg','g','10 tessere Guardiano: 5 con ricompensa (requisito → 7 PV) e 5 neutri, con retro comune'),
- ('assets/c1.jpg|assets/c4.jpg','c','5 Personaggi (carte di partenza)'),
+ ('assets/board45.jpg','board','1 tabellone Duat double-face (lato A: 4–5 giocatori, lato B: 2–3 giocatori)'),
+ ('assets/g1a.jpg|assets/g4a.jpg|assets/gb1.jpg','g','9 tessere Guardiano (due requisiti, PV per il 1° e il 2° giocatore)'),
+ ('assets/c1.jpg|assets/c2.jpg','c','5 carte Personaggio di partenza'),
  ('assets/cards/c10.jpg','card','53 carte Vita'),
- ('assets/gods/D1.jpg|assets/gods/D2.jpg|assets/gods/D3.jpg','god','3 tessere Dio: Anubi, Horus, Ra'),
- ('assets/tR1.png|assets/tCN.png|assets/tBAL.png|assets/tback.png','tok','7 gettoni Ra'),
- ('assets/scarab.png','tok','30 gettoni Scarabeo'),
- ('assets/ba_blue.png|assets/ba_red.png|assets/ba_gold.png|assets/ba_teal.png|assets/ba_purple.png','tok','1 segnalino Anima per giocatore'),
+ ('assets/adev.jpg|assets/devback.jpg','card','24 carte Devozione'),
+ ('assets/scarab.png','tok','25 gettoni Scarabeo'),
+ ('assets/ba_blue.png|assets/ba_red.png|assets/ba_gold.png|assets/ba_teal.png|assets/ba_purple.png','tok','1 segnalino Anima e 5 segnalini Guardiano per giocatore'),
  ('','','1 blocco segnapunti')])}
 OUT={'fr':'regles-duat-fr.pdf','en':'duat-rules-en.pdf','it':'regole-duat-it.pdf'}
 STYLE=f'''
@@ -98,7 +95,7 @@ with sync_playwright() as p:
 <h1>DUAT</h1><div class="sub">{T["sub"]}</div><div class="rule"></div>
 <p class="tag">{tag}</p><p class="meta">{meta}</p>
 <img class="boardimg" src="assets/board45.jpg">
-<div class="gs">{"".join(f'<img src="assets/g{i}a.jpg">' for i in range(1,6))}</div><div class="scn">{"".join(f'<img src="assets/a{i}.jpg?v=51">' for i in (1,23,41,45,49))}</div>
+<div class="gs">{"".join(f'<img src="assets/g{i}a.jpg">' for i in range(1,6))}</div><div class="scn">{"".join(f'<img src="assets/a{i}.jpg?v=56">' for i in (1,23,41,45,49))}</div>
 <div class="cred">{T["by"]} <b>Johannes Goupy &amp; Matthieu Verdier</b> · {T["pub"]} <img src="assets/cranio.png"></div>
 <div class="band b"></div></section>
 <div id="pool"><div class="sec"><h2>{T["mat"]}</h2><div class="rule" style="width:60mm"></div>{mat_html(T["items"])}</div><div class="rules" id="rsrc">{rules}</div></div>
@@ -116,7 +113,7 @@ with sync_playwright() as p:
   const pics=[5,9,12,17,20,27,31,34,38,40,42,46,47,52,53]; let k=0;
   document.querySelectorAll('.page .content').forEach(c=>{{ const free=c.clientHeight-c.scrollHeight, mm=free/3.78-6;
     if(mm<22) return; const h=Math.min(mm,46), nb=Math.max(1,Math.min(5,Math.floor(176/(h+3)))); const d=document.createElement('div'); d.className='fill';
-    for(let i=0;i<nb;i++) d.innerHTML+='<img src="assets/a'+pics[(k++)%pics.length]+'.jpg?v=51" style="width:'+h+'mm;height:'+h+'mm">'; c.appendChild(d); }});
+    for(let i=0;i<nb;i++) d.innerHTML+='<img src="assets/a'+pics[(k++)%pics.length]+'.jpg?v=56" style="width:'+h+'mm;height:'+h+'mm">'; c.appendChild(d); }});
   pool.remove(); document.title='ok:'+n;
 }})();
 </script></body></html>'''

@@ -426,3 +426,12 @@ th.sortable[data-sdir="desc"]::after{content:"▼";opacity:.9}
   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .04' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .32 0 0 0 0 .14 0 0 0 .32 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.04 .9' numOctaves='2' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .32 0 0 0 0 .14 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23m)'/%3E%3C/svg%3E"),
   radial-gradient(ellipse at 50% 45%,#fdf8ec 0%,#f7eed8 70%,#efe1c0 100%)}
+
+/* v2 : deux marqueurs par Gardien, cartes Dévotion */
+.gslot img.gown.k0{right:auto;left:4%}
+.lc.devc .num{font-size:calc(var(--cw)*.09)}
+.lc.devback{overflow:hidden}.lc.devback img{width:100%;height:100%;object-fit:cover}
+.choices.devch button{padding:6px;background:none;border:0}.choices.devch .lc{--cw:150px}
+/* marqueurs de revendication posés sur les deux ronds blancs du Gardien (1er à gauche, 2e à droite) */
+.gslot img.gown{top:77.4%;right:auto;width:26%}
+.gslot img.gown.k0{left:12.4%}.gslot img.gown.k1{left:62.2%}

@@ -35,7 +35,7 @@ Méthode suivie :
 | `assets/` | images : `gods/D1–D3.jpg` (+ `b` = dos) tuiles Dieu, `gback.jpg` dos commun des Gardiens neutres, `g6a–g10a` Gardiens neutres, jetons Râ `t*.png` (+ `tBAL.png`, `tback.png`), `a1–a60.jpg` (illustrations recadrées), `cards/c1–c60.jpg` (vrais visuels complets, utilisés dans les stats), `c1–c5.jpg` (personnages classiques), `n1–n6.jpg` (personnages recommandés), `g1a/b–g8a/b` (Gardiens), `board23/45.jpg`, icônes `i*.png`, jetons `t*.png`, marqueurs Ba `ba_*.png`, `cranio.png` (logo de l'éditeur) |
 
 Stockage local du navigateur :
-- `duat_stats_v3` : statistiques, 5 000 parties au maximum (v2 = anciennes règles) ;
+- `duat_stats_v4` (v2 du 03/12 ; v3 = règles du 30/11) : statistiques, 5 000 parties au maximum (v2 = anciennes règles) ;
 - `duat_ai_w_v2` (+ `_new`) : réglages appris de l'IA, par groupe de personnages ;
 - préférences : langue, groupe de personnages, niveau des IA.
 
@@ -43,61 +43,22 @@ Stockage local du navigateur :
 
 Un jeu de **Johannes Goupy & Matthieu Verdier**, édité par **Cranio Creations**. Le logo a été découpé sur la couverture de Minikin City et apparaît sur la page d'accueil.
 
-## Règles telles qu'implémentées
+## Règles telles qu'implémentées (version 2 du 03/12/2026)
 
-- **Placement d'une carte, 4 directions :**
-  - ◀ gauche : côté gauche + scoring ;
-  - ▶ droite : côté droit + scoring ;
-  - ▲ haut : les deux cartouches, pas de scoring ;
-  - ▼ bas : scoring seul, compté sur **tout le jeu**.
-- **Scoring par moitié :** une carte posée à gauche compte la moitié gauche (cartouche gauche du personnage, cartes posées à gauche, cartouches gauches des cartes posées en haut). La droite est symétrique.
-- **Rivière :**
-  - coûts 0,0,1,2 à 2–3 joueurs ; 0,0,1,1,2 à 4 joueurs ; 0,0,1,1,2,2 à 5 joueurs (le 6e emplacement ne sert qu'à 5 joueurs) ;
-  - quand une carte est prise, les cartes à sa droite glissent aussitôt vers la gauche ;
-  - on ne remplit la rivière qu'en fin de manche ; seule la carte restante **la plus à gauche** reçoit 1 scarabée.
-- **Personnages :** seulement les 5 personnages classiques (les « recommandés » 11–16 restent dans le code mais ne sont plus proposés). Ordre de la 1re manche : numéro de personnage croissant.
-- **Direction :** la direction imposée est gratuite, **toute autre direction coûte 1 scarabée** (choix de l'auteur le 30/11 : plus simple que 1 adjacente / 2 opposée).
-- **Scarabées :** 1 au départ, 2 PV chacun en fin de partie, pas de prise gratuite obligatoire.
-- **Gardiens (10) :**
-  - 1–5 = Gardiens à récompense (R1 7, R2 6, R3 5, CN 6, CB 6 → 7 PV) ; 6–10 = Gardiens neutres (mêmes icônes R1, R2, R3, CN, CB, sans objectif, ils ne servent qu'au pilier / ordre du tour) ;
-  - 7 tirés au hasard parmi 10 ; les Gardiens à récompense sont visibles dès le départ, les neutres sont sur le dos commun et révélés au début de leur manche (`isRev`) ;
-  - seuls les Gardiens à récompense des portes franchies sont revendicables ; 7 PV chacun.
-- **Cœurs et Ammit :**
-  - un joueur dont l'écart de cœurs atteint 3 ou plus est dévoré et éliminé ;
-  - dans les stats, il est compté comme dévoré mais exclu des moyennes de PV.
-- **Égalité :** le plus de cœurs (noirs + blancs) l'emporte, sinon victoire partagée.
-- **Balance :**
-  - les cartes Balance rapportent toujours leurs PV ;
-  - si l'écart final est 0, les ⚖ visibles (cartes 4–6, ⚖ des cartes 7–19, jeton Râ Balance) rapportent **1/4/9/16/25/36 PV pour 1/2/3/4/5/6+** (`BAL_PV`) ;
-  - un ⚖ caché par une carte posée en haut ne compte pas.
-- **Dieux :**
-  - Anubis : +1 scarabée par icône ;
-  - Horus : **plus d'effet immédiat** ; en fin de partie, 1/2/3/4/5+ symboles Horus visibles = 2/5/9/14/20 PV (`HORUS_PV`, colonne dans l'écran de fin et dans les stats) ;
-  - Râ : choisir un jeton parmi 7 (R1, R2, R3, CN, CB, BAL, SC2).
-- **Jetons Râ :**
-  - ressource, cœur **et Balance** se posent à gauche ou à droite du personnage et ne comptent que pour cette moitié ;
-  - seul SC2 (« 1 scarabée + 2 PV ») n'a pas de côté ;
-  - le jeton Balance compte dans le nombre de ⚖ quel que soit son côté.
-  - Nouveaux visuels des 7 jetons (30/11) : le jeton scarabée n'affiche plus « 2 PV » — **règle SC2 (1 scarabée + 2 PV) gardée en attendant confirmation**.
+Source : texte de règles + visuels envoyés par l'auteur le 03/12 (relevé complet dans `tools/cartes-v2.txt`).
 
-## Données (dans `engine.js`)
-
-- `RAW_CARDS` : **53 cartes** (54–60 retirées le 30/11) au format `"id|gauche|scoring|droite"`. Les données suivent l'Excel de l'auteur et les visuels envoyés.
-- Cartes 7–15 (30/11) : 2 à 10 PV (⚖) au lieu de 5 à 13 ; carte 10 droite = R1 CB (au lieu de R3 CB). Visuels complets à jour dans `assets/cards/c7–c15.jpg`.
-- Codes des icônes :
-  - R1 Agriculture, R2 Artisanat, R3 Connaissance ;
-  - CN ❤ noir (toujours à gauche), CB ❤ blanc (toujours à droite) ;
-  - D1 Anubis, D2 Horus, D3 Râ ;
-  - SC scarabée ;
-  - SET et BAL sont des cibles de scoring.
-- Totaux du paquet (53 cartes) : 6 icônes de chaque dieu, 23 ❤ noirs pour 24 ❤ blancs, R1 31, R2 25, R3 18, SC 32.
-- **Personnages classiques** (5) :
-  1. `L:CN CN / R:R1`
-  2. `L:R2 / R:CB CB`
-  3. `L:CN / R:R3`
-  4. `L:R1 / R:CB`
-  5. `L:R3 / R:R2`
-- **Personnages recommandés** (6, identifiants 11–16, images `n1–n6`) : plus proposés depuis le 30/11 (code conservé).
+- **Matériel :** plateau recto verso (A 4–5 j, B 2–3 j), 9 Gardiens, 5 Personnages, 53 cartes Vie, 24 cartes Dévotion, 25 Scarabées, 1 âme + 5 marqueurs Gardien par joueur. **Plus de Dieux, de jetons Râ ni d'Horus.**
+- **Icônes :** R1 Agriculture, R2 Artisanat, R3 Connaissance, CN/CB cœurs, SC scarabée, AK Ankh, ⚖ Balance (scoring).
+- **Personnages :** les 5 classiques (mêmes icônes qu'avant, nouveaux visuels). Les « recommandés » sont supprimés (images effacées). Ordre de la manche 1 : numéro croissant. 1 scarabée chacun.
+- **Rivière :** 4 cartes à 2–3 j (0,0,1,2), 5 à 4 j (0,0,1,1,2), 6 à 5 j (0,0,1,1,2,2). 1 scarabée sur la carte restante la plus à gauche en fin de manche.
+- **Pose :** gauche / droite = ce côté + scoring ; haut = les deux côtés, sans scoring ; bas = scoring seul, qui compte **tout le jeu** (confirmé). Direction imposée gratuite, toute autre direction 1 scarabée.
+- **Effets immédiats** des icônes visibles de la carte posée : chaque SC = +1 scarabée ; un AK visible = pioche de N cartes Dévotion (N = tous les Ankh de son jeu, carte posée comprise), on en garde 1, les autres sous la pioche. Les icônes hors cartouche fonctionnent comme les autres (visibles selon le côté).
+- **Dévotion :** la carte gardée se pose où on veut (gauche, droite ou haut), gratuitement, sans direction imposée ; elle ne redéclenche pas de pioche. Ids 101–124 dans le moteur.
+- **Gardiens :** 7 tirés parmi 9, face cachée ; le dos indique la ressource du pilier (1–3 Agriculture, 4–6 Artisanat, 7–9 Connaissance). Le 1er est révélé à la mise en place, puis un par manche. Revendication d'un Gardien révélé d'une porte franchie : **les deux exigences**, 1 scarabée = 1 symbole manquant ; 2 joueurs max par Gardien (1er = PV hauts, 2e = PV bas), 5 Gardiens max par joueur, un seul par tour.
+- **Pilier :** niveau = nombre d'icônes de la ressource du dos (0 à 7+) ; manche 8 = pilier du Jugement selon l'écart (1/2/3+).
+- **Jugement :** écart ≥ 3 = dévoré. Balance (⚖ visibles, 1 à 5+) : écart 0 = 1/4/9/16/25, écart 1 = 1/3/6/10/15, écart 2 = 1/2/3/4/5.
+- **Score :** scorings des cartes + Gardiens + Balance + **1 PV par scarabée**. Égalité : le plus de cœurs, sinon victoire partagée.
+- **Cartes :** carte 19 = 7 PV / 2 Ankh ; 41–43 = PV par Ankh ; 20–22 = PV par ressource ; 49 = 16 PV par **paire** de Connaissance.
 
 ## IA
 
@@ -117,7 +78,7 @@ Un jeu de **Johannes Goupy & Matthieu Verdier**, édité par **Cranio Creations*
 
 ## Analyses d'équilibrage (simulations)
 
-> Analyses faites **avant** les règles du 30/11 (Horus, Balance au carré, 10 Gardiens, cartes 7–15, 54–60 retirées) : à refaire. Les stats sont stockées dans `duat_stats_v3` depuis le 30/11 (les anciennes restent dans `duat_stats_v2`).
+> Toutes les analyses ci-dessous datent d'avant la v2 du 03/12 (à refaire). Analyses faites **avant** les règles du 30/11 (Horus, Balance au carré, 10 Gardiens, cartes 7–15, 54–60 retirées) : à refaire. Les stats sont stockées dans `duat_stats_v3` depuis le 30/11 (les anciennes restent dans `duat_stats_v2`).
 
 - Les Gardiens font environ 13 % du score. Les gagnants en prennent environ 2,3 contre 1,3 pour les perdants, même quand ils valent 4 PV : on les garde à **7 PV**.
 - Scorer sur les cœurs rapporte plus, mais l'auteur le veut ainsi (risque / récompense avec Ammit). L'IA est très prudente : environ 0,5 % de joueurs dévorés.
