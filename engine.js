@@ -59,8 +59,8 @@
     { id: 12, img: "p12", name: "Tiy", L: ["CN", "SC", "SC"], R: ["R1", "SC"], C: null }
   ];
   const CHARS_NEW = []; // ancien set « recommandés » retiré
-  // Ordre du 1re manche tiré au hasard ; scarabées de départ selon la place : 1, 2, puis 3 pour tous les suivants
-  const START_SC = [1, 2, 3, 3, 3];
+  // Ordre du 1re manche tiré au hasard ; scarabées de départ selon la place : 1, 2, 2, 3, 3
+  const START_SC = [1, 2, 2, 3, 3];
   const charSC = ch => [...ch.L, ...ch.R].filter(k => k === "SC").length;
   const ALL_CHARS = () => CHARS.concat(CHARS_NEW);
   // 9 Gardiens : deux exigences (toutes deux à remplir, 1 scarabée dépensé = 1 symbole manquant), PV pour le 1er / le 2e joueur.
