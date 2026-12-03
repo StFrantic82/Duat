@@ -49,7 +49,7 @@
     { id: 2, img: "p02", name: "Méryt", L: [], R: ["R1", "CB"], C: { t: "per", v: 3, icon: "R1", n: 2 } },
     { id: 3, img: "p03", name: "Sennedjem", L: ["R2"], R: ["CB"], C: { t: "per", v: 3, icon: "R2", n: 2 } },
     { id: 4, img: "p04", name: "Nébet", L: ["CN"], R: ["R1", "CB"], C: { t: "bal" } },
-    { id: 5, img: "p05", name: "Isetnofret", L: ["R2", "SC"], R: ["R1", "CB"], C: null },
+    { id: 5, img: "p05", name: "Isetnofret", L: ["R1", "SC"], R: ["R1", "CB"], C: null },
     { id: 6, img: "p06", name: "Nakht", L: ["R1", "CN"], R: ["R2", "SC"], C: null },
     { id: 7, img: "p07", name: "Henouttaouy", L: ["R1"], R: ["R2"], C: { t: "per", v: 3, icon: "SET", n: 1 } },
     { id: 8, img: "p08", name: "Rekhmirê", L: ["CN"], R: ["R2"], C: { t: "per", v: 3, icon: "GUARD", n: 1 } },
