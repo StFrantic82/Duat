@@ -68,6 +68,8 @@ Source : texte de règles + visuels envoyés par l'auteur le 03/12 (relevé comp
 
 ## IA
 
+- **Informations cachées (03/12)** : l'IA ne voit pas les Gardiens face cachée (seulement la ressource du dos). Dans les parties imaginées (`cloneG`), la pioche Vie et la pioche Dévotion sont mélangées, et chaque Gardien caché est remplacé au hasard par un Gardien inconnu de même dos. `evalPlace` ne compte que les Gardiens révélés pour le bonus « Gardien presque atteint ».
+
 - **Niveau Facile :**
   - heuristique `evalPlace` avec des poids entraînables (`DEFAULT_W`, `DEFAULT_W_NEW`) ;
   - fonction « danger d'Ammit » qui lui fait éviter d'être dévorée.

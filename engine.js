@@ -280,11 +280,11 @@
       if (/R[123]/.test(k)) {
         v += w.res;
         if (gateKey === k) v += w.gate;
-        G.gates.forEach(gid => { const g = GUARDIANS[gid - 1], cl = claimersOf(G, gid); if (cl.length < MAX_CLAIMS && !cl.includes(p.i) && g.req.some(([kk]) => kk === k) && guardCost(g, c) <= 4 + left / 2) v += w.guardNear; });
+        G.gates.forEach((gid, gi) => { if (!isRev(G, gi)) return; const g = GUARDIANS[gid - 1], cl = claimersOf(G, gid); if (cl.length < MAX_CLAIMS && !cl.includes(p.i) && g.req.some(([kk]) => kk === k) && guardCost(g, c) <= 4 + left / 2) v += w.guardNear; });
       }
       if (k === "SC") v += w.sc;
       if (k === "AK") v += G.devDeck.length ? w.ankh * (1 + 0.25 * c.AK) : 0.3;
-      if (k === "CN" || k === "CB") G.gates.forEach(gid => { const g = GUARDIANS[gid - 1], cl = claimersOf(G, gid); if (cl.length < MAX_CLAIMS && !cl.includes(p.i) && g.req.some(([kk]) => kk === k) && guardCost(g, c) <= 4 + left / 2) v += w.guardNear * 0.6; });
+      if (k === "CN" || k === "CB") G.gates.forEach((gid, gi) => { if (!isRev(G, gi)) return; const g = GUARDIANS[gid - 1], cl = claimersOf(G, gid); if (cl.length < MAX_CLAIMS && !cl.includes(p.i) && g.req.some(([kk]) => kk === k) && guardCost(g, c) <= 4 + left / 2) v += w.guardNear * 0.6; });
     }
     // Ammout : ne jamais finir avec un écart de 3+ (règle de sécurité, non entraînée)
     const danger = d => { const ex = d - (DEVOUR - 1); if (ex <= 0) return d === DEVOUR - 1 && left <= 1 ? 4 : 0; const cap = left * 1.1; return ex > cap ? 1000 : 14 + 22 * ex / Math.max(1, cap); };
@@ -351,7 +351,12 @@
   // tous les joueurs jouant avec l'IA de base) et garde le coup qui donne le meilleur résultat moyen.
   function cloneG(G, seed) {
     const C = JSON.parse(JSON.stringify(G, (k, v) => k === "log" || k === "hist" ? undefined : v));
-    C.r = rng(seed); C.log = []; shuffle(C.deck, C.r); return C;
+    C.r = rng(seed); C.log = []; shuffle(C.deck, C.r); shuffle(C.devDeck, C.r);
+    // Informations cachées : les Gardiens face cachée sont remplacés au hasard par un Gardien encore inconnu de même dos
+    const seen = new Set(G.gates.filter((gid, gi) => isRev(G, gi)));
+    const pool = GUARDIANS.filter(g => !seen.has(g.id)).map(g => g.id); shuffle(pool, C.r);
+    C.gates = G.gates.map((gid, gi) => { if (isRev(G, gi)) return gid; const key = GUARDIANS[gid - 1].key, k = pool.findIndex(x => GUARDIANS[x - 1].key === key); return pool.splice(k, 1)[0]; });
+    return C;
   }
   const outcome = (C, me) => {
     const R = C.result, mine = R.rows[me]; if (mine.devoured) return -60;
