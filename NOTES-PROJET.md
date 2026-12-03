@@ -51,8 +51,8 @@ Source : texte de règles + visuels envoyés par l'auteur le 03/12 (relevé comp
 - **Icônes :** R1 Agriculture, R2 Artisanat, R3 Connaissance, CN/CB cœurs, SC scarabée, AK Ankh, ⚖ Balance (scoring).
 - **Personnages (version officielle du 03/12) :** 12 personnages sans numéro, distribués au hasard (les 5 anciens et leurs images sont supprimés). Données dans `CHARS` (engine.js) : `L`/`R` = cartouches ; `SC` = scarabée dessiné à côté = +1 jeton au départ ; `C` = scoring toujours actif, compté sur tout le jeu (comme une carte en bas), ou `{t:"bal"}` = 1 Balance. Icônes de scoring en plus : `SET`, `GUARD` (Gardiens revendiqués), `AK`. Colonne « Personnage » (`chr`) dans le score.
   - Khéty, Scribe : CN+R3 | — · 3 PV / paire R3 ; Méryt, Paysanne : — | R1+CB · 4 PV / paire R1 ; Sennedjem, Artisan : R2 | CB · 3 PV / paire R2 ; Nébet, Juge : CN | R1+CB · ⚖ ;
-  - Isetnofret, Embaumeuse : R2+SC | R1+CB ; Nakht, Batelier : R1+CN | R2+SC ; Henouttaouy, Marchande : R1 | R2 · 3 PV / série ; Rekhmirê, Vizir : CN | R2 · 4 PV / Gardien ;
-  - Amenemhat, Intendant : R1+CN | R3 ; Néferet, Tisserande : R3 | R1+CB ; Ouserhat, Prêtre : — | — · 7 PV / Ankh (l'auteur teste 7 ; 8 donnait 1,04) ; Tiy, Amuletière : CN+2 SC | R1+SC.
+  - Isetnofret, Embaumeuse : R2+SC | R1+CB ; Nakht, Batelier : R1+CN | R2+SC ; Henouttaouy, Marchande : R1 | R2 · 3 PV / série ; Rekhmirê, Vizir : CN | R2 · 3 PV / Gardien (4 → 3 le 03/12, trop fort avec l'IA Avancée) ;
+  - Amenemhat, Intendant : R1+CN | R3 ; Néferet, Tisserande : R3 | R1+CB ; Ouserhat, Prêtre : — | — · 7 PV / Ankh (validé : avec les baisses de cartes, 8 donnait 1,18–1,22) ; Tiy, Amuletière : CN+2 SC | R1+SC.
   - **Gardiens révélés à la fin de leur manche** (`isRev`), pour voir pendant la manche la ressource du dos qui classe les joueurs.
   - **Ordre de la manche 1 tiré au hasard** (marqueurs Bâ : 1er joueur en haut). Scarabées de départ selon la place : 1, 2, puis 3 pour chacun des suivants (`START_SC`), + scarabées du personnage.
   - Simulation IA Facile, 40 000 parties : tous entre 0,93 et 1,06 sauf Embaumeuse 1,11–1,13 (avec Artisanat comme sur l'image ; Agriculture donnait 1,00) et Prêtre à 7 PV/Ankh 0,86–0,89. Places : 0,90–1,14.
@@ -100,6 +100,9 @@ Source : texte de règles + visuels envoyés par l'auteur le 03/12 (relevé comp
   - les cartes Dieu 54–56 valent surtout posées en bas.
 
 ## Points en attente / idées
+
+- **Baisses de scorings du 03/12** (visuels fournis) : carte 22 = 3 PV par paire de ressources, 46 = 7 PV / 2 Artisanat, 47 = 12 PV / 3 Artisanat. Les cartes 37, 40, 51 et 53 gardent leur scoring (l'auteur récompense le risque d'Ammout). Pistes non retenues pour l'instant : retirer une ressource aux cartes 1, 2, 3 et 6 (les plus fortes, ratios 1,3–1,6) ; Méryt 3 PV / paire et Sennedjem 4 PV / paire. Valeur d'un symbole présent dès le départ (IA Facile) : Connaissance +9,5 PV, Artisanat +7,5, Agriculture +6,3, cœur blanc +4,5, cœur noir +3,9, jeton Scarabée +3,3, Ankh +2,1.
+- **Balance** : le barème ne doit pas changer (choix de l'auteur). Trop peu de ⚖ en jeu ; piste testée la plus efficace : cartes 3–5 et 10–15 à 2 ⚖, ⚖ sur les cartes paires 20–38, barème prolongé jusqu'à 7 ⚖ (36/49, 21/28, 6/7). Non appliqué.
 
 - Carte 49 : **16 PV par triple** de Connaissance (confirmé par l'auteur le 03/12).
 - Verso des tuiles Dieu, second pouvoir, et « Creuser la rivière » : pas encore implémentés.
