@@ -313,7 +313,7 @@ function render() {
    ${me && me.n ? `<p class="snote">${L("Vos parties", "Your games")} : <b>${me.n}</b> · ${L("victoires", "wins")} <b>${me.w}</b> (${pct(me.w, me.n)}%) · ${L("meilleur score", "best score")} <b>${me.best}</b> · ${L("moyenne", "average")} <b>${f1(me.avg)}</b> · ${L("dévoré", "devoured")} ${me.dev}×</p>` : ""}
    <div class="sfilters"><span>${L("Parties", "Games")} :</span>${seg("src", [["all", L("Toutes", "All")], ["human", L("Avec vous", "With you")], ["sim", L("Simulations IA", "AI simulations")]])}
    <span>${L("Joueurs", "Players")} :</span>${seg("n", [["all", L("Tous", "All")], ["2", "2"], ["3", "3"], ["4", "4"], ["5", "5"]])}
-   <span>${L("Personnages", "Characters")} :</span>${seg("set", [["all", L("Tous", "All")], ["classic", L("Classiques", "Classic")], ["new", L("Recommandés", "Recommended")]])}
+
    <span>${L("Niveau des IA", "AI level")} :</span>${seg("lvl", [["all", L("Tous", "All")], ["1", L("Facile", "Easy")], ["2", L("Avancé", "Advanced")], ["3", L("Expert", "Expert")]])}</div>`;
   B.innerHTML = hdr + (r.games ? body(r) : `<div class="sempty">${L("Aucune partie enregistrée pour ces filtres. Jouez une partie ou lancez des simulations ci-dessus.", "No games recorded for these filters. Play a game or run simulations above.")}</div>`) +
     `<div class="sfoot"><button type="button" id="statsCopy">${L("Copier les données (JSON)", "Copy data (JSON)")}</button><button type="button" data-act="clear" class="${confirmClear ? "danger" : ""}">${confirmClear ? L("Confirmer l'effacement", "Confirm reset") : L("Effacer", "Reset")}</button></div>

@@ -144,6 +144,8 @@ function cardHTML(id, o = {}) {
   const art = HAS_ART(id) ? `<img class="art" src="assets/${id > 100 ? "adev" : "a" + id}.jpg?v=56" alt="" loading="lazy">` : `<img class="art ph" src="assets/medal.png" alt="">`;
   const dim = ({ L: "dimR", R: "dimL", U: "dimE", D: "dimT" })[o.side] || "";
   const scs = o.sc ? `<div class="scs">${Array(o.sc).fill('<img src="assets/scarab.png" alt="">').join("")}</div>` : "";
+  // Cartes Vie : visuels complets de l'auteur ; les parties qui ne comptent pas (cartouche caché, scoring caché) sont voilées
+  if (id <= 53) return `<div class="lc full ${dim}" data-card="${id}" title="${esc((ttl || t("cardN", id)) + (o.tip ? "\n" + o.tip : ""))}"><img class="full" src="assets/cards/c${id}.jpg?v=60" alt="${esc(ttl)}" loading="lazy"><i class="dz l"></i><i class="dz r"></i><i class="dz b"></i>${scs}</div>`;
   return `<div class="lc ${dim} ${id > 100 ? "devc" : ""}" title="${esc((ttl || t("cardN", id)) + (o.tip ? "\n" + o.tip : ""))}">${art}<div class="ttl">${esc(ttl)}</div>
     <div class="ban l">${c.L.map(k => ic(k)).join("")}</div><div class="ban r">${c.R.map(k => ic(k)).join("")}</div>
     <div class="eff">${effHTML(c.C)}</div><div class="num">${id > 100 ? "✦" : id}</div>${scs}</div>`;
@@ -501,9 +503,9 @@ function showStats() {
     const el = e.target.closest && e.target.closest(SEL);
     if (el === cur) return; cur = el;
     if (!el || el.closest("#zoomPop")) { pop.style.display = "none"; return; }
-    const im = el.tagName === "IMG" ? el : el.classList.contains("gslot") ? el.querySelector("img") : null;
+    const im = el.tagName === "IMG" ? el : el.classList.contains("gslot") ? el.querySelector("img") : el.querySelector("img.full, img.fig");
     const r = (im || el).getBoundingClientRect(); if (r.height < 20) { pop.style.display = "none"; return; }
-    const k = Math.max(1.4, Math.min(3.2, Math.min(420, innerHeight * .7) / r.height));
+    const k = Math.max(1.4, Math.min(2.6, Math.min(280, innerHeight * .5) / r.height));
     if (k * r.height < r.height + 30) { pop.style.display = "none"; return; }
     if (im) pop.innerHTML = `<img class="zimg" src="${im.src}" style="width:${r.width * k}px;height:${r.height * k}px;object-fit:contain">`;
     else { const c = el.cloneNode(true); c.classList.remove("dimL", "dimR", "dimE", "dimT"); c.removeAttribute("title");

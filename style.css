@@ -436,3 +436,12 @@ th.sortable[data-sdir="desc"]::after{content:"▼";opacity:.9}
 /* marqueurs de revendication posés sur les deux ronds blancs du Gardien (1er à gauche, 2e à droite) */
 .gslot img.gown{top:77.4%;right:auto;width:26%}
 .gslot img.gown.k0{left:12.4%}.gslot img.gown.k1{left:62.2%}
+
+/* Cartes Vie : visuel complet de l'auteur */
+.lc.full{background:#f3ead6}
+.lc.full img.full{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lc.full .dz{position:absolute;display:none;background:rgba(240,230,205,.72);-webkit-backdrop-filter:grayscale(1);backdrop-filter:grayscale(1)}
+.lc.full .dz.l{left:0;top:0;width:21%;height:46%;border-radius:0 0 10px 0}
+.lc.full .dz.r{right:0;top:0;width:21%;height:46%;border-radius:0 0 0 10px}
+.lc.full .dz.b{left:0;right:0;bottom:0;height:22%}
+.lc.full.dimL .dz.l,.lc.full.dimR .dz.r,.lc.full.dimT .dz.l,.lc.full.dimT .dz.r,.lc.full.dimE .dz.b{display:block}
