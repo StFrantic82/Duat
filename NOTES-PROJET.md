@@ -8,7 +8,7 @@ Dernière mise à jour : 30/11/2026.
 - **App sur GitHub Pages :** https://stfrantic82.github.io/Duat/ (dépôt `StFrantic82/Duat`, branche `main`, racine)
 - **Artifact claude.ai :** https://claude.ai/artifact/43yjU9BUXGpgjMhJm5STJe
   - slug `18b5ddb1-2365-470c-a016-5f1447603d8f`
-  - dernière version publiée : `1796311595-ae38` (à vérifier avec `get_artifact` avant de republier)
+  - dernière version publiée : `1796311782-2bc9` (à vérifier avec `get_artifact` avant de republier)
 
 ## Règle permanente de l'auteur
 
@@ -112,7 +112,7 @@ Source : texte de règles + visuels envoyés par l'auteur le 03/12 (relevé comp
   - Balance graduée (15 PV à écart 0, 8 PV à écart 1) ;
   - 12 PV à écart exactement 2 ;
   - X PV par Gardien non revendiqué.
-- Depuis le 03/12, les cartes Vie du jeu et du catalogue utilisent les visuels complets de l'auteur (`assets/cards/c1–c53.jpg`) ; les parties qui ne comptent pas sont voilées (`.dz`). Les cartes Dévotion restent composées en HTML. Zoom au survol : ~280 px max.
+- Depuis le 03/12, les cartes Vie du jeu et du catalogue utilisent les visuels complets de l'auteur (`assets/cards/c1–c53.jpg`) ; les parties qui ne comptent pas sont voilées (`.dz`). Les 24 cartes Dévotion aussi (`assets/cards/d101–d124.jpg`, même ordre que `RAW_DEV`), nouveau dos `devback.jpg`. Zoom au survol : ~280 px max.
 
 ## Tests (scripts recréables)
 
