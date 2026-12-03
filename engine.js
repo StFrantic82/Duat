@@ -46,7 +46,7 @@
   // C : scoring du Personnage, toujours actif, compté sur tout le jeu (comme une carte posée en bas) ; { t: "bal" } = une Balance ⚖.
   const CHARS = [
     { id: 1, img: "p01", name: "Khéty", L: ["R3", "CN"], R: [], C: { t: "per", v: 3, icon: "R3", n: 2 } },
-    { id: 2, img: "p02", name: "Méryt", L: [], R: ["R1", "CB"], C: { t: "per", v: 4, icon: "R1", n: 2 } },
+    { id: 2, img: "p02", name: "Méryt", L: [], R: ["R1", "CB"], C: { t: "per", v: 3, icon: "R1", n: 2 } },
     { id: 3, img: "p03", name: "Sennedjem", L: ["R2"], R: ["CB"], C: { t: "per", v: 3, icon: "R2", n: 2 } },
     { id: 4, img: "p04", name: "Nébet", L: ["CN"], R: ["R1", "CB"], C: { t: "bal" } },
     { id: 5, img: "p05", name: "Isetnofret", L: ["R2", "SC"], R: ["R1", "CB"], C: null },
