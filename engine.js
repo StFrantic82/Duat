@@ -251,10 +251,10 @@
 
   /* ---------- BOTS ---------- */
   // Réglages de l'IA (entraînables). Les valeurs par défaut sont les réglages d'origine.
-  // Réglages entraînés (280 générations, ~240 000 parties simulées, 25/11/2026)
-  const DEFAULT_W = {res:  1.064,  gate:  0.152,  guardNear:  0.303,  sc:  3.122,  anubis:  3.393,  ankh:  3.6,  horus:  3.833,  horusPair:  1.284,  ra:  7.907,  godGuard:  0.682,  heartFix:  1.715,  heartBad:  0.675,  synergy:  0.637,  balIcon:  4.494,  flatPV:  0.551,  perPV:  0.397,  future:  0.481,  sideGuard:  0.794,  cost:  2.339,  river:  1.365,  top:  1.17,  bottom:  0.11,  claimMax:  2};
+  // Réglages entraînés pour les règles v2 (1 532 générations, ~560 000 parties simulées, 03/12/2026)
+  const DEFAULT_W = {res:  1.112,  gate:  0.492,  guardNear:  3.429,  sc:  6.493,  ankh:  12.811,  heartFix:  0.572,  heartBad:  0.218,  synergy:  1.671,  balIcon:  8.607,  flatPV:  0.662,  perPV:  1.442,  future:  0.166,  cost:  7.491,  river:  12.316,  top:  0.06,  bottom:  -1.36,  claimMax:  0};
   // IA entraînée séparément pour les Personnages recommandés
-  const DEFAULT_W_NEW = {res:  1.066,  gate:  0.153,  guardNear:  0.229,  sc:  2.537,  anubis:  3.375,  ankh:  3.6,  horus:  3.299,  horusPair:  1.49,  ra:  5.067,  godGuard:  0.694,  heartFix:  2.378,  heartBad:  0.625,  synergy:  0.49,  balIcon:  5.398,  flatPV:  0.446,  perPV:  0.249,  future:  0.431,  sideGuard:  0.658,  cost:  2.395,  river:  1.079,  top:  0.05,  bottom:  -0.75,  claimMax:  2};
+  const DEFAULT_W_NEW = DEFAULT_W; // personnages « recommandés » retirés
   const DEF = { classic: DEFAULT_W, new: DEFAULT_W_NEW };
   const WS = { classic: Object.assign({}, DEFAULT_W), new: Object.assign({}, DEFAULT_W_NEW) };
   const setWeights = (w, set = "classic") => { WS[set] = Object.assign({}, DEF[set], w || {}); };

@@ -69,7 +69,8 @@ Source : texte de règles + visuels envoyés par l'auteur le 03/12 (relevé comp
   - pour les meilleurs coups candidats, l'IA joue la fin de la partie dans sa tête (pioche rebattue, tous les joueurs en IA Facile) et garde le meilleur résultat moyen ;
   - même méthode pour revendiquer un Gardien (`mcClaim`) ;
   - réglages dans `LEVELS` : Avancé `{K:5,B:40,min:1,max:12,beta:8}`, Expert `{K:8,B:250,min:8,max:40,beta:8}`.
-- **Force mesurée contre l'IA Facile** (égalité ≈ 43 %) : Avancé ≈ 58–60 %, Expert ≈ 74–76 % de victoires.
+- **Entraînement v2 (03/12) :** poids réentraînés hors ligne pour les règles v2 (2 chaînes × ~870 générations de 300 parties, puis 2 chaînes × ~650 générations de 400 parties ; méthode identique à l'onglet « Entraîner l'IA »). Les nouveaux poids gagnent 1,28× plus souvent qu'attendu face aux anciens (20 000 parties). Clés inutilisées (Dieux, Horus, Râ) retirées ; nouvelle clé `ankh`. Poids enregistrés dans le navigateur : clé `duat_ai_w_v3` (les anciens réglages entraînés ne sont plus chargés). Expert contre Facile : ~1,5× les victoires attendues (120 parties, à confirmer).
+- **Force mesurée contre l'IA Facile** (règles du 30/11, égalité ≈ 43 %) : Avancé ≈ 58–60 %, Expert ≈ 74–76 % de victoires.
 - **Où chaque niveau sert :**
   - page d'accueil : choix du niveau, Expert par défaut ;
   - **stats : simulations toujours en IA Expert** (choix de l'auteur, c'est elle qui sert aux réglages du jeu), filtre par niveau, Expert par défaut ;
