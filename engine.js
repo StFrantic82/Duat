@@ -77,7 +77,8 @@
     { id: 9, name: "Heqet", key: "R3", req: [["R1", 4], ["R2", 3]], pv: [5, 2] }
   ];
   // le Gardien de la porte gi (manche gi + 1) est révélé au début de sa manche (le premier dès la mise en place)
-  const isRev = (G, gi) => G.round >= gi + 1;
+  // Un Gardien est révélé à la fin de sa manche : pendant la manche, son dos indique la ressource qui classe les joueurs
+  const isRev = (G, gi) => G.over || G.round > gi + 1;
   const MAX_CLAIMS = 2, MARKERS = 5;
   const RA_TOKENS = [];
   const DEVOUR = 3;
