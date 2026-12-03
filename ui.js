@@ -145,7 +145,8 @@ function cardHTML(id, o = {}) {
   const dim = ({ L: "dimR", R: "dimL", U: "dimE", D: "dimT" })[o.side] || "";
   const scs = o.sc ? `<div class="scs">${Array(o.sc).fill('<img src="assets/scarab.png" alt="">').join("")}</div>` : "";
   // Cartes Vie : visuels complets de l'auteur ; les parties qui ne comptent pas (cartouche caché, scoring caché) sont voilées
-  if (id <= 53) return `<div class="lc full ${dim}" data-card="${id}" title="${esc((ttl || t("cardN", id)) + (o.tip ? "\n" + o.tip : ""))}"><img class="full" src="assets/cards/c${id}.jpg?v=60" alt="${esc(ttl)}" loading="lazy"><i class="dz l"></i><i class="dz r"></i><i class="dz b"></i>${scs}</div>`;
+  const full = id <= 53 ? "c" + id : id <= 124 ? "d" + id : null; // visuels complets de l'auteur (Vie 1–53, Dévotion 101–124)
+  if (full) return `<div class="lc full ${dim} ${id > 100 ? "devc" : ""}" data-card="${id}" title="${esc((ttl || t("cardN", id)) + (o.tip ? "\n" + o.tip : ""))}"><img class="full" src="assets/cards/${full}.jpg?v=64" alt="${esc(ttl)}" loading="lazy"><i class="dz l"></i><i class="dz r"></i><i class="dz b"></i>${scs}</div>`;
   return `<div class="lc ${dim} ${id > 100 ? "devc" : ""}" title="${esc((ttl || t("cardN", id)) + (o.tip ? "\n" + o.tip : ""))}">${art}<div class="ttl">${esc(ttl)}</div>
     <div class="ban l">${c.L.map(k => ic(k)).join("")}</div><div class="ban r">${c.R.map(k => ic(k)).join("")}</div>
     <div class="eff">${effHTML(c.C)}</div><div class="num">${id > 100 ? "✦" : id}</div>${scs}</div>`;
@@ -477,7 +478,7 @@ function showCatalog(tab) {
   const tabs = [["life", "tLife"], ["dev", "tDev"], ["guard", "tGuard"], ["char", "tChar"]];
   let body = "";
   if (tab === "life") body = `<div class="grid">${D.CARDS.map(c => cardHTML(c.id)).join("")}</div>`;
-  if (tab === "dev") body = `<p>${ic("AK")} ${esc(t("ankhInfo"))}</p><div class="grid">${D.DEVOTION.map(c => cardHTML(c.id)).join("")}<div class="lc devback"><img src="assets/devback.jpg?v=56" alt=""></div></div>`;
+  if (tab === "dev") body = `<p>${ic("AK")} ${esc(t("ankhInfo"))}</p><div class="grid">${D.DEVOTION.map(c => cardHTML(c.id)).join("")}<div class="lc devback"><img src="assets/devback.jpg?v=64" alt=""></div></div>`;
   if (tab === "guard") body = `<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">${D.GUARDIANS.map(g => `<div style="display:grid;gap:6px;justify-items:center"><div class="gpair"><img src="assets/g${g.id}a.jpg?v=56" alt=""><img src="assets/gb${Math.ceil(g.id / 3)}.jpg?v=57" alt=""></div><b>${esc(g.name)}</b><span>${g.req.map(([k, n]) => `${n} ${ic(k)}`).join(" + ")}</span><span>${t("gPvs", g.pv[0], g.pv[1])}</span></div>`).join("")}</div>`;
   if (tab === "char") body = `<div class="grid">${D.CHARS.map(c => `<div class="cwrap">${charHTML({ char: c.id, t: { L: [], R: [], U: [], D: [] }, tokens: [], guardians: [] })}<p class="cbonus">${esc(charBonus(c)) || "—"}</p></div>`).join("")}</div>`;
   openSheet(`<div class="sheet-head"><h2>${t("cards")}</h2><button data-close>${t("close")}</button></div><div class="tabs">${tabs.map(([k, l]) => `<button type="button" data-tab="${k}" aria-pressed="${k === tab}">${t(l)}</button>`).join("")}</div>${body}`);
