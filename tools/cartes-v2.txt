@@ -50,7 +50,7 @@ R1 Agriculture · R2 Artisanat · R3 Connaissance · CN/CB cœur noir/blanc · S
 46 | R3                 | 8 PV / 2 R2          | CB CB
 47 | R1 R2              | 14 PV / 3 R2         | R3
 48 | CN CN              | 10 PV / 2 R3         | R1
-49 | R3                 | 16 PV / 3 R3         | CB CB  (corrigé le 03/12 : triple, le visuel indique encore une paire)
+49 | R3                 | 16 PV / 3 R3         | CB CB  (corrigé le 03/12 : triple, visuel à jour)
 50 | R1 R1 R1           | 9 PV / 2 CN          | —
 51 | CN [AK]            | 15 PV / 3 CN         | —
 52 | —                  | 9 PV / 2 CB          | R2 R2
