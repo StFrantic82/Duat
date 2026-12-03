@@ -2,8 +2,8 @@
 (function (root) {
   // Cartes Vie v2 (visuels du 03/12/2026). Icônes : R1 Agriculture, R2 Artisanat, R3 Connaissance, CN/CB cœurs, SC scarabée, AK Ankh
   const RAW_CARDS = [
-    "1|R1 R2 CN CN|/|R3 SC AK", "2|R2 R2 AK|/|R3 CB CB SC", "3|R3 CN SC|Balance|R1 R1 CB AK",
-    "4|R1 R1 CN CN|Balance|SC SC", "5|SC SC|Balance|R2 R2 CB CB", "6|R3 R3 SC|1PV (Balance)|R1 R2 AK",
+    "1|R1 CN CN|/|R3 SC AK", "2|R2 AK|/|R3 CB CB SC", "3|R3 CN SC|Balance|R1 CB AK",
+    "4|R1 R1 CN CN|Balance|SC SC", "5|SC SC|Balance|R2 R2 CB CB", "6|R3 SC|1PV (Balance)|R1 R2 AK",
     "7|R3|2PV (Balance)|R1 R1 R1", "8|R2 R2 R2|3PV (Balance)|R3", "9|R1 R1|4PV (Balance)|CB SC",
     "10|AK|5PV (Balance)|R3 CB", "11|R2 CN|6PV (Balance)|AK", "12|R3|7PV (Balance)|SC",
     "13|/|8PV (Balance)|R2", "14|R1|9PV (Balance)|/", "15|/|10PV (Balance)|/",

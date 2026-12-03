@@ -2,12 +2,12 @@ Duat v2 (03/12) — relevé des cartes d'après les visuels
 Format : id | gauche : cartouche [hors cartouche] | scoring | droite : cartouche [hors cartouche]
 R1 Agriculture · R2 Artisanat · R3 Connaissance · CN/CB cœur noir/blanc · SC scarabée · AK Ankh · ⚖ Balance
 
-1  | R1 R2 CN CN        | —                    | R3 [SC AK]
-2  | R2 R2 [AK]         | —                    | R3 CB CB [SC]
-3  | R3 CN [SC]         | ⚖                    | R1 R1 CB [AK]
+1  | R1 CN CN           | —                    | R3 [SC AK]   (03/12 : Artisanat retiré)
+2  | R2 [AK]            | —                    | R3 CB CB [SC]   (03/12 : un Artisanat retiré)
+3  | R3 CN [SC]         | ⚖                    | R1 CB [AK]   (03/12 : une Agriculture retirée)
 4  | R1 R1 CN CN        | ⚖                    | SC SC (dans le cartouche)
 5  | SC SC (cartouche)  | ⚖                    | R2 R2 CB CB
-6  | R3 R3 [SC]         | 1 PV + ⚖             | R1 R2 [AK]
+6  | R3 [SC]            | 1 PV + ⚖             | R1 R2 [AK]   (03/12 : une Connaissance retirée)
 7  | R3                 | 2 PV + ⚖             | R1 R1 R1
 8  | R2 R2 R2           | 3 PV + ⚖             | R3
 9  | R1 R1              | 4 PV + ⚖             | CB [SC]

@@ -101,7 +101,7 @@ Source : texte de règles + visuels envoyés par l'auteur le 03/12 (relevé comp
 
 ## Points en attente / idées
 
-- **Baisses de scorings du 03/12** (visuels fournis) : carte 22 = 3 PV par paire de ressources, 46 = 7 PV / 2 Artisanat, 47 = 12 PV / 3 Artisanat. Les cartes 37, 40, 51 et 53 gardent leur scoring (l'auteur récompense le risque d'Ammout). Pistes non retenues pour l'instant : retirer une ressource aux cartes 1, 2, 3 et 6 (les plus fortes, ratios 1,3–1,6) ; Méryt 3 PV / paire et Sennedjem 4 PV / paire. Valeur d'un symbole présent dès le départ (IA Facile) : Connaissance +9,5 PV, Artisanat +7,5, Agriculture +6,3, cœur blanc +4,5, cœur noir +3,9, jeton Scarabée +3,3, Ankh +2,1.
+- **Baisses de scorings du 03/12** (visuels fournis) : carte 22 = 3 PV par paire de ressources, 46 = 7 PV / 2 Artisanat, 47 = 12 PV / 3 Artisanat. Les cartes 37, 40, 51 et 53 gardent leur scoring (l'auteur récompense le risque d'Ammout). Cartes 1, 2, 3 et 6 : une ressource retirée chacune (1 et 2 : un Artisanat ; 3 : une Agriculture ; 6 : une Connaissance ; visuels fournis). Piste non retenue pour l'instant : Méryt 3 PV / paire et Sennedjem 4 PV / paire. Valeur d'un symbole présent dès le départ (IA Facile) : Connaissance +9,5 PV, Artisanat +7,5, Agriculture +6,3, cœur blanc +4,5, cœur noir +3,9, jeton Scarabée +3,3, Ankh +2,1.
 - **Balance** : le barème ne doit pas changer (choix de l'auteur). Trop peu de ⚖ en jeu ; piste testée la plus efficace : cartes 3–5 et 10–15 à 2 ⚖, ⚖ sur les cartes paires 20–38, barème prolongé jusqu'à 7 ⚖ (36/49, 21/28, 6/7). Non appliqué.
 
 - Carte 49 : **16 PV par triple** de Connaissance (confirmé par l'auteur le 03/12).
