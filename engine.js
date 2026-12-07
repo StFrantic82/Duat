@@ -331,7 +331,7 @@
   // Carte Dévotion : la meilleure carte et le meilleur côté (gauche, droite ou haut)
   function botDev(G, p, ids) {
     let best = null;
-    ids.forEach(id => ["L", "R", "U"].forEach(side => { if (!visIcons(id, side).length) return; const v = evalPlace(G, p, id, side) + G.r() * 0.1; if (!best || v > best.v) best = { id, side, v }; }));
+    ids.forEach(id => ["L", "R", "U", "D"].forEach(side => { const v = evalPlace(G, p, id, side) + G.r() * 0.1; if (!best || v > best.v) best = { id, side, v }; }));
     return best || { id: ids[0], side: card(ids[0]).L.length ? "L" : "R" };
   }
   // Le jeton Râ est posé du côté où il rapporte le plus aux scorings déjà en place
