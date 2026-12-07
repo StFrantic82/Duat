@@ -77,3 +77,19 @@ Plateaux (2–3 j et 4–5 j) :
 - Jugement : écart ≥ 3 = dévoré ; écart 2 = 1/2/3/4/5 PV ; écart 1 = 1/3/6/10/15 ; écart 0 = 1/4/9/16/25 (pour 1 à 5+ ⚖)
 - Coin haut gauche : Agriculture > Artisanat > Connaissance (à préciser)
 - Pilier à droite 1 / 2 / 3+ (à préciser)
+
+Modifications du 07/12 (visuels de l'auteur ; le moteur engine.js fait foi) :
+1  | R1 R2 CN CN        | ⚖                    | R3 [SC AK]
+2  | R2 R2 [AK]         | ⚖                    | R3 CB CB [SC]
+3  | R3 CN [SC]         | ⚖                    | R1 R1 CB [AK]
+13 | —                  | 9 PV + ⚖             | R2
+14 | [AK]               | 8 PV + ⚖             | —
+30 | R1 CN              | 3 PV / R2            | [AK]
+32 | CN [AK]            | 3 PV / R3            | R3
+35 | R2 CN [SC]         | 2 PV / CN            | —
+36 | CN [AK]            | 3 PV / CN            | —
+37 | CN                 | 4 PV / CN            | —
+38 | —                  | 2 PV / CB            | R3 CB [SC]
+39 | —                  | 3 PV / CB            | CB [AK]
+40 | —                  | 4 PV / CB            | CB
+48 | CN CN              | 10 PV / 2 R3         | [AK]

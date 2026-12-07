@@ -146,7 +146,7 @@ function cardHTML(id, o = {}) {
   const scs = o.sc ? `<div class="scs">${Array(o.sc).fill('<img src="assets/scarab.png" alt="">').join("")}</div>` : "";
   // Cartes Vie : visuels complets de l'auteur ; les parties qui ne comptent pas (cartouche caché, scoring caché) sont voilées
   const full = id <= 53 ? "c" + id : id <= 124 ? "d" + id : null; // visuels complets de l'auteur (Vie 1–53, Dévotion 101–124)
-  if (full) return `<div class="lc full ${dim} ${id > 100 ? "devc" : ""}" data-card="${id}" title="${esc((ttl || t("cardN", id)) + (o.tip ? "\n" + o.tip : ""))}"><img class="full" src="assets/cards/${full}.jpg?v=71" alt="${esc(ttl)}" loading="lazy"><i class="dz l"></i><i class="dz r"></i><i class="dz b"></i>${scs}</div>`;
+  if (full) return `<div class="lc full ${dim} ${id > 100 ? "devc" : ""}" data-card="${id}" title="${esc((ttl || t("cardN", id)) + (o.tip ? "\n" + o.tip : ""))}"><img class="full" src="assets/cards/${full}.jpg?v=77" alt="${esc(ttl)}" loading="lazy"><i class="dz l"></i><i class="dz r"></i><i class="dz b"></i>${scs}</div>`;
   return `<div class="lc ${dim} ${id > 100 ? "devc" : ""}" title="${esc((ttl || t("cardN", id)) + (o.tip ? "\n" + o.tip : ""))}">${art}<div class="ttl">${esc(ttl)}</div>
     <div class="ban l">${c.L.map(k => ic(k)).join("")}</div><div class="ban r">${c.R.map(k => ic(k)).join("")}</div>
     <div class="eff">${effHTML(c.C)}</div><div class="num">${id > 100 ? "✦" : id}</div>${scs}</div>`;

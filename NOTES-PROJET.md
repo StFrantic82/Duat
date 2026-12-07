@@ -103,6 +103,8 @@ Source : texte de règles + visuels envoyés par l'auteur le 03/12 (relevé comp
 
 ## Points en attente / idées
 
+- **07/12 : 14 cartes modifiées par l'auteur** (visuels fournis), détail en fin de `tools/cartes-v2.txt` : cartes 1, 2, 3 retrouvent leur ressource mais 1 et 2 reçoivent un scoring ⚖ (elles perdent donc des symboles si posées en haut) ; 13 = 9 PV + ⚖, 14 = Ankh + 8 PV + ⚖ ; cœurs baissés (35 : 2/CN, 36 : 3/CN, 37 : 4/CN, 38 : 2/CB, 39 : 3/CB, 40 : 4/CB) ; ressources remplacées par des Ankh sur 14, 30, 32, 36, 39, 48 ; 35 : Artisanat au lieu de Connaissance.
+
 - **Sennedjem** : 3 PV / paire trop faible (0,84 Avancée), 4 PV / paire trop fort (1,20 Avancée, 1,25 Facile) ; 5 PV / triple donne 1,07 (Facile). L'auteur trouve ça peu « clean » : à revoir plus tard. Prêtre un peu haut (1,06 Avancée, 1,14 Facile) : à surveiller.
 
 - **Baisses de scorings du 03/12** (visuels fournis) : carte 22 = 3 PV par paire de ressources, 46 = 7 PV / 2 Artisanat, 47 = 12 PV / 3 Artisanat. Les cartes 37, 40, 51 et 53 gardent leur scoring (l'auteur récompense le risque d'Ammout). Cartes 1, 2, 3 et 6 : une ressource retirée chacune (1 et 2 : un Artisanat ; 3 : une Agriculture ; 6 : une Connaissance ; visuels fournis). Piste non retenue pour l'instant : Méryt 3 PV / paire et Sennedjem 4 PV / paire. Valeur d'un symbole présent dès le départ (IA Facile) : Connaissance +9,5 PV, Artisanat +7,5, Agriculture +6,3, cœur blanc +4,5, cœur noir +3,9, jeton Scarabée +3,3, Ankh +2,1.

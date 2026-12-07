@@ -2,22 +2,22 @@
 (function (root) {
   // Cartes Vie v2 (visuels du 03/12/2026). Icônes : R1 Agriculture, R2 Artisanat, R3 Connaissance, CN/CB cœurs, SC scarabée, AK Ankh
   const RAW_CARDS = [
-    "1|R1 CN CN|/|R3 SC AK", "2|R2 AK|/|R3 CB CB SC", "3|R3 CN SC|Balance|R1 CB AK",
+    "1|R1 R2 CN CN|Balance|R3 SC AK", "2|R2 R2 AK|Balance|R3 CB CB SC", "3|R3 CN SC|Balance|R1 R1 CB AK",
     "4|R1 R1 CN CN|Balance|SC SC", "5|SC SC|Balance|R2 R2 CB CB", "6|R3 SC|1PV (Balance)|R1 R2 AK",
     "7|R3|2PV (Balance)|R1 R1 R1", "8|R2 R2 R2|3PV (Balance)|R3", "9|R1 R1|4PV (Balance)|CB SC",
     "10|AK|5PV (Balance)|R3 CB", "11|R2 CN|6PV (Balance)|AK", "12|R3|7PV (Balance)|SC",
-    "13|/|8PV (Balance)|R2", "14|R1|9PV (Balance)|/", "15|/|10PV (Balance)|/",
+    "13|/|9PV (Balance)|R2", "14|AK|8PV (Balance)|/", "15|/|10PV (Balance)|/",
     "16|SC SC|4PV/ R1R1 (Balance)|R1 CB", "17|R2 CN|5PV/ R2R2 (Balance)|SC SC",
     "18|SC SC|6PV/ R3R3 (Balance)|R3 CB", "19|CN SC|7PV/ AKAK (Balance)|CB SC",
     "20|R1 AK|1 / R|/", "21|/|1 / R|R3 SC", "22|CN|3 / RR|CB",
     "23|CN SC AK|1PV/ R1|R1 R1", "24|R1|2PV/ R1|CB AK", "25|R2 AK|2PV/ R1|R1", "26|SC|3PV/ R1|/",
-    "27|R2 SC|2PV/ R2|CB SC AK", "28|R3 CN AK|2PV/ R2|R1 R2", "29|R2|3PV/ R2|CB SC", "30|R1 CN|3PV/ R2|R3",
-    "31|R3 SC|2PV/ R3|R1 CB AK", "32|R2 CN|3PV/ R3|R3", "33|R3|3PV/ R3|R2 CB", "34|/|4PV/ R3|SC",
-    "35|R3 CN SC|3PV / CN|/", "36|R2 CN|4PV / CN|/", "37|CN|5PV/ CN|/",
-    "38|/|3PV / CB|R3 CB SC", "39|/|4PV / CB|R2 CB", "40|/|5PV / CB|CB",
+    "27|R2 SC|2PV/ R2|CB SC AK", "28|R3 CN AK|2PV/ R2|R1 R2", "29|R2|3PV/ R2|CB SC", "30|R1 CN|3PV/ R2|AK",
+    "31|R3 SC|2PV/ R3|R1 CB AK", "32|CN AK|3PV/ R3|R3", "33|R3|3PV/ R3|R2 CB", "34|/|4PV/ R3|SC",
+    "35|R2 CN SC|2PV / CN|/", "36|CN AK|3PV / CN|/", "37|CN|4PV/ CN|/",
+    "38|/|2PV / CB|R3 CB SC", "39|/|3PV / CB|CB AK", "40|/|4PV / CB|CB",
     "41|R1 AK|2PV / AK|R2 SC", "42|SC|3PV / AK|AK", "43|CN|4PV / AK|CB",
     "44|CN CN|7PV/R1R1|AK", "45|R1|12PV/R1R1R1|SC SC", "46|R3|7PV/R2R2|CB CB", "47|R1 R2|12PV/R2R2R2|R3",
-    "48|CN CN|10PV/R3R3|R1", "49|R3|16PV/R3R3R3|CB CB", "50|R1 R1 R1|9PV/CNCN|/", "51|CN AK|15PV/CNCNCN|/",
+    "48|CN CN|10PV/R3R3|AK", "49|R3|16PV/R3R3R3|CB CB", "50|R1 R1 R1|9PV/CNCN|/", "51|CN AK|15PV/CNCNCN|/",
     "52|/|9PV/CBCB|R2 R2", "53|/|15PV/CBCBCB|R1 R1"
   ];
   // 24 cartes Dévotion (101–124) : une seule icône, pas de scoring. Ordre des visuels envoyés par l'auteur.
