@@ -41,22 +41,17 @@
     return { id: +id, L: tok(L), C: parseCenter(C), R: tok(R) };
   });
   const DEVOTION = RAW_DEV.map((d, i) => { const [h, k] = d.split(" "); return { id: 101 + i, dev: true, L: h === "L" ? [k] : [], C: null, R: h === "R" ? [k] : [] }; });
-  // 12 Personnages de départ (03/12/2026), sans numéro : distribués au hasard.
+  // 7 Personnages de départ (07/12/2026), sans numéro : distribués au hasard.
   // L/R : symboles des cartouches gauche/droit (un Scarabée « SC » à côté du cartouche = 1 jeton Scarabée de plus au départ).
   // C : scoring du Personnage, toujours actif, compté sur tout le jeu (comme une carte posée en bas) ; { t: "bal" } = une Balance ⚖.
   const CHARS = [
-    { id: 1, img: "p01", name: "Khéty", L: ["R3", "CN"], R: [], C: { t: "per", v: 3, icon: "R3", n: 2 } },
-    { id: 2, img: "p02", name: "Méryt", L: [], R: ["R1", "CB"], C: { t: "per", v: 3, icon: "R1", n: 2 } },
-    { id: 3, img: "p03", name: "Sennedjem", L: ["R2"], R: ["CB"], C: { t: "per", v: 4, icon: "R2", n: 2 } },
-    { id: 4, img: "p04", name: "Nébet", L: ["CN"], R: ["R1", "CB"], C: { t: "bal" } },
-    { id: 5, img: "p05", name: "Isetnofret", L: ["R1", "SC"], R: ["R1", "CB"], C: null },
-    { id: 6, img: "p06", name: "Nakht", L: ["R1", "CN"], R: ["R2", "SC"], C: null },
-    { id: 7, img: "p07", name: "Henouttaouy", L: ["R1"], R: ["R2"], C: { t: "per", v: 3, icon: "SET", n: 1 } },
-    { id: 8, img: "p08", name: "Rekhmirê", L: ["CN"], R: ["R2"], C: { t: "per", v: 3, icon: "GUARD", n: 1 } },
-    { id: 9, img: "p09", name: "Amenemhat", L: ["R1", "CN"], R: ["R3"], C: null },
-    { id: 10, img: "p10", name: "Néferet", L: ["R3"], R: ["R1", "CB"], C: null },
-    { id: 11, img: "p11", name: "Ouserhat", L: [], R: [], C: { t: "per", v: 7, icon: "AK", n: 1 } },
-    { id: 12, img: "p12", name: "Tiy", L: ["CN", "SC", "SC"], R: ["R1", "SC"], C: null }
+    { id: 1, img: "p01", name: "Sennedjem", L: ["CN", "CN"], R: ["R1"], C: { t: "per", v: 1, icon: "R2", n: 1 } },
+    { id: 2, img: "p02", name: "Méryt", L: ["R2"], R: ["CB", "CB"], C: { t: "per", v: 1, icon: "R1", n: 1 } },
+    { id: 3, img: "p03", name: "Ouserhat", L: ["CN"], R: ["R3"], C: { t: "per", v: 2, icon: "AK", n: 1 } },
+    { id: 4, img: "p04", name: "Khéty", L: ["R1"], R: ["CB"], C: { t: "per", v: 1, icon: "R3", n: 1 } },
+    { id: 5, img: "p05", name: "Nébet", L: ["R3"], R: ["R2"], C: { t: "bal" } },
+    { id: 6, img: "p06", name: "Isetnofret", L: ["CN"], R: ["SC"], C: { t: "per", v: 2, icon: "CB", n: 1 } },
+    { id: 7, img: "p07", name: "Amenemhat", L: ["SC"], R: ["CB"], C: { t: "per", v: 2, icon: "CN", n: 1 } }
   ];
   const CHARS_NEW = []; // ancien set « recommandés » retiré
   // Ordre du 1re manche tiré au hasard ; scarabées de départ selon la place : 1, 2, 2, 3, 3
