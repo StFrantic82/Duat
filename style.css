@@ -445,3 +445,6 @@ th.sortable[data-sdir="desc"]::after{content:"▼";opacity:.9}
 .lc.full .dz.r{right:0;top:0;width:21%;height:46%;border-radius:0 0 0 10px}
 .lc.full .dz.b{left:0;right:0;bottom:0;height:22%}
 .lc.full.dimL .dz.l,.lc.full.dimR .dz.r,.lc.full.dimT .dz.l,.lc.full.dimT .dz.r,.lc.full.dimE .dz.b{display:block}
+
+/* Gardiens : 3e revendicateur et suivants, empilés sur le 2e cercle */
+.gslot img.gown.kx1{transform:translate(-22%,-30%)}.gslot img.gown.kx2{transform:translate(22%,-30%)}.gslot img.gown.kx3{transform:translate(0,-60%)}

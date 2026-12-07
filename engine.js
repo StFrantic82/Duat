@@ -61,20 +61,21 @@
   // 9 Gardiens : deux exigences (toutes deux à remplir, 1 scarabée dépensé = 1 symbole manquant), PV pour le 1er / le 2e joueur.
   // key = ressource du dos (1–3 Agriculture, 4–6 Artisanat, 7–9 Connaissance), comptée pour l'ordre du tour.
   const GUARDIANS = [
-    { id: 1, name: "Sobek", key: "R1", req: [["R2", 5], ["R3", 4]], pv: [9, 6] },
-    { id: 2, name: "Ouadjet", key: "R1", req: [["R3", 3], ["CN", 4]], pv: [7, 4] },
-    { id: 3, name: "Taouret", key: "R1", req: [["R2", 3], ["CN", 3]], pv: [5, 2] },
-    { id: 4, name: "Horus", key: "R2", req: [["R1", 6], ["CN", 5]], pv: [9, 6] },
-    { id: 5, name: "Sekhmet", key: "R2", req: [["R1", 5], ["R3", 3]], pv: [7, 4] },
-    { id: 6, name: "Khnoum", key: "R2", req: [["R3", 2], ["CB", 3]], pv: [5, 2] },
-    { id: 7, name: "Thot", key: "R3", req: [["R2", 5], ["CB", 5]], pv: [9, 6] },
-    { id: 8, name: "Anubis", key: "R3", req: [["R1", 5], ["CB", 4]], pv: [7, 4] },
-    { id: 9, name: "Heqet", key: "R3", req: [["R1", 4], ["R2", 3]], pv: [5, 2] }
+    { id: 1, name: "Sobek", key: "R1", req: [["R2", 5], ["R3", 4]], pv: [10, 5] },
+    { id: 2, name: "Ouadjet", key: "R1", req: [["R3", 3], ["CN", 4]], pv: [8, 4] },
+    { id: 3, name: "Taouret", key: "R1", req: [["R2", 3], ["CN", 3]], pv: [6, 3] },
+    { id: 4, name: "Horus", key: "R2", req: [["R1", 6], ["CN", 5]], pv: [10, 5] },
+    { id: 5, name: "Sekhmet", key: "R2", req: [["R1", 5], ["R3", 3]], pv: [8, 4] },
+    { id: 6, name: "Khnoum", key: "R2", req: [["R3", 2], ["CB", 3]], pv: [6, 3] },
+    { id: 7, name: "Thot", key: "R3", req: [["R2", 5], ["CB", 5]], pv: [10, 5] },
+    { id: 8, name: "Anubis", key: "R3", req: [["R1", 5], ["CB", 4]], pv: [8, 4] },
+    { id: 9, name: "Heqet", key: "R3", req: [["R1", 4], ["R2", 3]], pv: [6, 3] }
   ];
   // le Gardien de la porte gi (manche gi + 1) est révélé au début de sa manche (le premier dès la mise en place)
   // Un Gardien est révélé à la fin de sa manche : pendant la manche, son dos indique la ressource qui classe les joueurs
   const isRev = (G, gi) => G.over || G.round > gi + 1;
-  const MAX_CLAIMS = 2, MARKERS = 5;
+  // 07/12 : le 1er joueur prend les PV hauts, tous les suivants les PV bas (pas de limite) ; 4 marqueurs par joueur
+  const MAX_CLAIMS = Infinity, MARKERS = 4;
   const RA_TOKENS = [];
   const DEVOUR = 3;
   const ROUNDS = 8;
@@ -154,7 +155,7 @@
       const g = GUARDIANS[gid - 1], cl = claimersOf(G, gid);
       if (gi + 1 >= G.round || cl.length >= MAX_CLAIMS || cl.includes(p.i)) return;
       const cost = guardCost(g, c);
-      if (cost <= p.sc) out.push({ gid, cost, pv: g.pv[cl.length] });
+      if (cost <= p.sc) out.push({ gid, cost, pv: g.pv[Math.min(cl.length, 1)] });
     });
     return out;
   }
@@ -204,7 +205,7 @@
   }
   function finishTurn(G, p, pick) {
     if (pick) {
-      const cl = G.claimed[pick.gid] = G.claimed[pick.gid] || [], pv = GUARDIANS[pick.gid - 1].pv[cl.length];
+      const cl = G.claimed[pick.gid] = G.claimed[pick.gid] || [], pv = GUARDIANS[pick.gid - 1].pv[Math.min(cl.length, 1)];
       p.sc -= pick.cost; p.st.guardCost += pick.cost; p.st.claims.push({ gid: pick.gid, round: G.round, cost: pick.cost, pv });
       cl.push(p.i); p.guardians.push({ gid: pick.gid, pv }); G.log.push({ k: "claim", p: p.i, gid: pick.gid, cost: pick.cost, pv });
     }
@@ -228,7 +229,7 @@
   }
 
   // Balance : PV selon l'écart de cœurs (0, 1 ou 2) et le nombre de ⚖ visibles (1 à 5+) ; écart 3+ = dévoré
-  const BAL_TABLE = { 0: [0, 1, 4, 9, 16, 25], 1: [0, 1, 3, 6, 10, 15], 2: [0, 1, 2, 3, 4, 5] };
+  const BAL_TABLE = { 0: [0, 4, 9, 16, 25, 36], 1: [0, 2, 5, 9, 14, 20], 2: [0, 1, 2, 3, 4, 5] }; // plateau du 07/12, 5 ⚖ au plus
   const BAL_PV = BAL_TABLE[0];
   const balPV = (diff, n) => BAL_TABLE[diff] ? BAL_TABLE[diff][Math.min(n, 5)] : 0;
   const SC_PV = 1;

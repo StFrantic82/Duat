@@ -12,7 +12,7 @@ TX={'fr':dict(sub='Règles du jeu',mat='Matériel',by='Un jeu de',pub='Édité p
  ('assets/cards/c10.jpg','card','53 cartes Vie'),
  ('assets/cards/d101.jpg|assets/devback.jpg','card','24 cartes Dévotion'),
  ('assets/scarab.png','tok','25 jetons Scarabée'),
- ('assets/ba_blue.png|assets/ba_red.png|assets/ba_gold.png|assets/ba_teal.png|assets/ba_purple.png','tok','1 marqueur Âme et 5 marqueurs Gardien par joueur'),
+ ('assets/ba_blue.png|assets/ba_red.png|assets/ba_gold.png|assets/ba_teal.png|assets/ba_purple.png','tok','1 marqueur Âme et 4 marqueurs Gardien par joueur'),
  ('','','1 carnet de scoring')]),
  'en':dict(sub='Rules',mat='Components',by='A game by',pub='Published by',items=[
  ('assets/board45.jpg','board','1 double-sided Duat board (side A: 4–5 players, side B: 2–3 players)'),
@@ -21,7 +21,7 @@ TX={'fr':dict(sub='Règles du jeu',mat='Matériel',by='Un jeu de',pub='Édité p
  ('assets/cards/c10.jpg','card','53 Life cards'),
  ('assets/cards/d101.jpg|assets/devback.jpg','card','24 Devotion cards'),
  ('assets/scarab.png','tok','25 Scarab tokens'),
- ('assets/ba_blue.png|assets/ba_red.png|assets/ba_gold.png|assets/ba_teal.png|assets/ba_purple.png','tok','1 Soul marker and 5 Guardian markers per player'),
+ ('assets/ba_blue.png|assets/ba_red.png|assets/ba_gold.png|assets/ba_teal.png|assets/ba_purple.png','tok','1 Soul marker and 4 Guardian markers per player'),
  ('','','1 score pad')]),
  'it':dict(sub='Regole del gioco',mat='Materiali',by='Un gioco di',pub='Pubblicato da',items=[
  ('assets/board45.jpg','board','1 tabellone Duat double-face (lato A: 4–5 giocatori, lato B: 2–3 giocatori)'),
@@ -30,7 +30,7 @@ TX={'fr':dict(sub='Règles du jeu',mat='Matériel',by='Un jeu de',pub='Édité p
  ('assets/cards/c10.jpg','card','53 carte Vita'),
  ('assets/cards/d101.jpg|assets/devback.jpg','card','24 carte Devozione'),
  ('assets/scarab.png','tok','25 gettoni Scarabeo'),
- ('assets/ba_blue.png|assets/ba_red.png|assets/ba_gold.png|assets/ba_teal.png|assets/ba_purple.png','tok','1 segnalino Anima e 5 segnalini Guardiano per giocatore'),
+ ('assets/ba_blue.png|assets/ba_red.png|assets/ba_gold.png|assets/ba_teal.png|assets/ba_purple.png','tok','1 segnalino Anima e 4 segnalini Guardiano per giocatore'),
  ('','','1 blocco segnapunti')])}
 OUT={'fr':'regles-duat-fr.pdf','en':'duat-rules-en.pdf','it':'regole-duat-it.pdf'}
 STYLE=f'''
