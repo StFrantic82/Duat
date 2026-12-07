@@ -1,14 +1,14 @@
 // Duat — statistiques de parties (stockées dans ce navigateur) + simulations entre IA
 {
 const D = window.DUAT, U = window.DuatUI;
-const KEY = "duat_stats_v6", MAX = 5000;
+const KEY = "duat_stats_v7", MAX = 5000;
 const IT = {
 "Effets des cartes":"Effetti delle carte","Balance":"Bilancia","Gardiens":"Guardiani","Scarabées restants":"Scarabei rimasti","Jeton Râ « 2 PV »":"Gettone Ra «2 PV»","Total":"Totale",
 "Ramassés sur la rivière":"Raccolti sul fiume","Symboles Scarabée des cartes":"Simboli Scarabeo delle carte","Anubis":"Anubi","Jeton Râ « 1 Scarabée »":"Gettone Ra «1 Scarabeo»",
 "Dépensés : cartes":"Spesi: carte","Dépensés : changement de direction":"Spesi: cambio di direzione","Dépensés : Gardiens":"Spesi: Guardiani","Restants en fin de partie":"Rimasti a fine partita",
 "Prises gratuites forcées (rien de payable)":"Prese gratuite forzate (nulla di pagabile)","Scarabées gagnés grâce à Anubis":"Scarabei ottenuti grazie ad Anubi","Symboles Horus en fin de partie":"Simboli Horus a fine partita","PV d'Horus":"PV di Horus",
 "Jetons Râ obtenus":"Gettoni Ra ottenuti","Manches jouées en premier":"Round giocati per primo","◀ Gauche":"◀ Sinistra","Droite ▶":"Destra ▶","▲ Haut":"▲ Sopra","▼ Bas":"▼ Sotto",
-"Tous":"Tutti","IA Expert":"IA Esperta","quelques secondes par partie":"qualche secondo a partita","Niveau des IA":"Livello delle IA","Facile":"Facile","Avancé":"Avanzato","Expert":"Esperto","très rapide":"molto veloce","moins d'1 s par partie":"meno di 1 s a partita","plusieurs secondes par partie":"diversi secondi a partita","Cliquer pour trier":"Clicca per ordinare","Gagnants":"Vincitori","Perdants":"Perdenti","parties":"partite","PV moyens par joueur":"PV medi per giocatore","PV moyens du gagnant":"PV medi del vincitore",
+"Tous":"Tutti","IA Expert":"IA Esperta","quelques secondes par partie":"qualche secondo a partita","Niveau des IA":"Livello delle IA","Facile":"Facile","Avancé":"Avanzato","Expert":"Esperto","très rapide":"molto veloce","moins d'1 s par partie":"meno di 1 s a partita","plusieurs secondes par partie":"diversi secondi a partita","instantané":"istantaneo","environ 1 s par partie":"circa 1 s a partita","Scoring du Personnage":"Punteggio del Personaggio","PV du Personnage":"PV del Personaggio","Joueurs par Gardien":"Giocatori per Guardiano","IA":"IA","Cliquer pour trier":"Clicca per ordinare","Gagnants":"Vincitori","Perdants":"Perdenti","parties":"partite","PV moyens par joueur":"PV medi per giocatore","PV moyens du gagnant":"PV medi del vincitore",
 "PV d'écart entre le 1er et le 2e":"PV di scarto tra 1° e 2°","des joueurs dévorés par Ammout":"dei giocatori divorati da Ammit","des joueurs parfaitement équilibrés":"dei giocatori in perfetto equilibrio",
 "prises gratuites forcées par joueur":"prese gratuite forzate per giocatore","cartes restant dans la pioche":"carte rimaste nel mazzo",
 "Référence : taux de victoire attendu si tout est équilibré":"Riferimento: percentuale di vittoria attesa se tutto è bilanciato","En vert au-dessus, en rouge en dessous.":"In verde sopra, in rosso sotto.",
@@ -49,7 +49,7 @@ const S = { batch: false, add(rec) { load().push(rec); if (mem.length > MAX) mem
 window.DuatStats = S;
 
 /* ---------- simulations ---------- */
-let running = false, stopReq = false; const simL = 3; // les simulations utilisent toujours l'IA Expert
+let running = false, stopReq = false, simL = 1; // niveau d'IA des simulations (1 Facile, 2 Avancé, 3 Expert)
 async function simulate(n, np, onProgress) {
   running = true; stopReq = false; S.batch = true;
   for (let k = 0; k < n && !stopReq; k++) {
@@ -142,9 +142,9 @@ function compute(f) {
     free: avg(P, p => p.free), deck: avg(G, g => g.deckLeft), byN: [2, 3, 4, 5].map(n => { const x = PS.filter(p => p.g.n === n); return { n, games: G.filter(g => g.n === n).length, avg: avg(x, p => p.total), win: avg(x.filter(p => p.win), p => p.total) }; }) };
   // places et personnages
   r.seats = [0, 1, 2, 3, 4].map(s => { const x = P.filter(p => p.seat === s); return x.length ? { s, n: x.length, w: x.filter(p => p.win).length / x.length, exp: avg(x, p => 1 / p.g.n), avg: avg(x.filter(p => !p.dev), p => p.total), dev: pct(x.filter(p => p.dev).length, x.length) } : null; }).filter(Boolean);
-  r.chars = D.ALL_CHARS().map(x => x.id).map(c => { const x = P.filter(p => p.char === c); return x.length ? { c, n: x.length, w: x.filter(p => p.win).length / x.length, exp: avg(x, p => 1 / p.g.n), avg: avg(x.filter(p => !p.dev), p => p.total), dev: pct(x.filter(p => p.dev).length, x.length), bal: pct(x.filter(p => p.diff === 0).length, x.length) } : null; }).filter(Boolean);
+  r.chars = D.ALL_CHARS().map(x => x.id).map(c => { const x = P.filter(p => p.char === c); return x.length ? { c, n: x.length, w: x.filter(p => p.win).length / x.length, exp: avg(x, p => 1 / p.g.n), avg: avg(x.filter(p => !p.dev), p => p.total), dev: pct(x.filter(p => p.dev).length, x.length), bal: pct(x.filter(p => p.diff === 0).length, x.length), chr: avg(x, p => p.chr || 0) } : null; }).filter(Boolean);
   // composition du score
-  r.comp = [["cards", L("Effets des cartes", "Card effects")], ["bal", L("Balance", "Balance")], ["guard", L("Gardiens", "Guardians")], ["scar", L("Scarabées restants", "Scarabs left")], ["total", L("Total", "Total")]]
+  r.comp = [["cards", L("Effets des cartes", "Card effects")], ["chr", L("Scoring du Personnage", "Character scoring")], ["bal", L("Balance", "Balance")], ["guard", L("Gardiens", "Guardians")], ["scar", L("Scarabées restants", "Scarabs left")], ["total", L("Total", "Total")]]
     .map(([k, l]) => ({ k, l, all: avg(PS, p => p[k]), win: avg(W, p => p[k]), lose: avg(LoS, p => p[k]) }));
   // jugement
   r.judge = [0, 1, 2, 3].map(d => { const x = P.filter(p => d < 3 ? p.diff === d : p.diff >= 3); return { d, p: pct(x.length, P.length), w: x.length ? x.filter(p => p.win).length / x.length : null, avg: avg(x, p => p.total), n: x.length }; });
@@ -168,7 +168,7 @@ function compute(f) {
     .map(([l, fn]) => ({ l, all: avg(P, fn), win: avg(W, fn), lose: avg(Lo, fn) }));
   // gardiens
   r.guards = D.GUARDIANS.map(gd => { const gs = G.filter(g => g.gates.includes(gd.id)); const cl = []; gs.forEach(g => g.players.forEach(p => p.claims.forEach(c => { if (c.gid === gd.id) cl.push(Object.assign({ win: p.win }, c)); })));
-    return { gd, present: pct(gs.length, G.length), claimed: pct(cl.length, gs.length), round: avg(cl, c => c.round), cost: avg(cl, c => c.cost), w: cl.length ? cl.filter(c => c.win).length / cl.length : null, gate: avg(gs, g => g.gates.indexOf(gd.id) + 1) }; });
+    return { gd, present: pct(gs.length, G.length), claimed: pct(gs.filter(g => g.players.some(p => p.claims.some(c => c.gid === gd.id))).length, gs.length), round: avg(cl, c => c.round), cost: avg(cl, c => c.cost), w: cl.length ? cl.filter(c => c.win).length / cl.length : null, per: gs.length ? cl.length / gs.length : 0, gate: avg(gs, g => g.gates.indexOf(gd.id) + 1) }; });
   r.guardPer = avg(P, p => p.claims.length); r.guardW = avg(W, p => p.claims.length); r.guardL = avg(Lo, p => p.claims.length);
   // jetons Râ
   r.ra = [].map(k => { const x = P.filter(p => p.tokens.some(t => t.startsWith(k) && (k !== "R1" && k !== "R2" && k !== "R3" || t.length === 3))); const left = P.filter(p => p.tokens.includes(k + "L")).length, right = P.filter(p => p.tokens.includes(k + "R")).length;
@@ -223,8 +223,8 @@ function body(r) {
   ${r.seats.map(s => `<tr><td><b>${s.s + 1}${L(s.s ? "e" : "er", ["st", "nd", "rd", "th", "th"][s.s])}</b></td><td>${bar(s.w, 1, "#2f62c4")} ${wcell(s.w, s.exp, s.n)}</td><td>${Math.round(s.exp * 100)}%</td><td>${f1(s.avg)}</td><td>${s.dev}%</td></tr>`).join("")}</table>
 
   <h3>${L("Personnages de départ", "Starting characters")}</h3>
-  <table class="stab"><tr><th></th><th>${L("Bandeaux", "Banners")}</th><th>${L("Victoires", "Wins")}</th><th>${L("PV moyens", "Average VP")}</th><th>${L("Dévorés", "Devoured")}</th><th>${L("Équilibrés", "Balanced")}</th></tr>
-  ${r.chars.map(c => { const ch = D.ALL_CHARS().find(x => x.id === c.c); return `<tr><td>${charImg(c.c)} <b>${esc(U.charLabel(ch))}</b></td><td>${ch.L.filter(k => k !== "SC").map(k => ic(k)).join("")} | ${ch.R.filter(k => k !== "SC").map(k => ic(k)).join("")}</td><td>${wcell(c.w, c.exp, c.n)}</td><td>${f1(c.avg)}</td><td>${c.dev}%</td><td>${c.bal}%</td></tr>`; }).join("")}</table>
+  <table class="stab"><tr><th></th><th>${L("Bandeaux", "Banners")}</th><th>${L("Victoires", "Wins")}</th><th>${L("PV moyens", "Average VP")}</th><th>${L("PV du Personnage", "Character VP")}</th><th>${L("Dévorés", "Devoured")}</th><th>${L("Équilibrés", "Balanced")}</th></tr>
+  ${r.chars.map(c => { const ch = D.ALL_CHARS().find(x => x.id === c.c); return `<tr><td>${charImg(c.c)} <b>${esc(U.charLabel(ch))}</b><br><small>${esc(U.charBonus ? U.charBonus(ch) : "")}</small></td><td>${ch.L.filter(k => k !== "SC").map(k => ic(k)).join("")} | ${ch.R.filter(k => k !== "SC").map(k => ic(k)).join("")}</td><td>${wcell(c.w, c.exp, c.n)}</td><td>${f1(c.avg)}</td><td>${f1(c.chr)}</td><td>${c.dev}%</td><td>${c.bal}%</td></tr>`; }).join("")}</table>
 
   <h3>${L("D'où viennent les points", "Where points come from")}</h3>
   <table class="stab"><tr><th></th>${th3()}</tr>${r.comp.map(c => row3(c.k === "total" ? `<b>${c.l}</b>` : c.l, c)).join("")}</table>
@@ -251,8 +251,8 @@ function body(r) {
   <table class="stab"><tr><th></th>${th3()}</tr>${r.gods.map(g => row3(g.l, g)).join("")}</table>
 
   <h3>${L("Gardiens", "Guardians")}</h3>
-  <table class="stab"><tr><th></th><th>${L("Condition", "Requirement")}</th><th>${L("En jeu", "In play")}</th><th>${L("Revendiqué", "Claimed")}</th><th>${L("Manche", "Round")}</th><th>${L("Scarabées payés", "Scarabs paid")}</th><th>${L("Victoires du preneur", "Claimer wins")}</th></tr>
-  ${r.guards.map(g => `<tr><td><img class="sthumb g" src="assets/g${g.gd.id}a.jpg?v=56" alt=""> ${esc(g.gd.name)}</td><td>${g.gd.req.map(([k, n]) => n + " " + ic(k)).join(" + ")} · ${g.gd.pv.join("/")} PV</td><td>${g.present}%</td><td>${bar(g.claimed, 100, "#e3a21a")} ${g.claimed}%</td><td>${f1(g.round)}</td><td>${f1(g.cost)}</td><td>${wcell(g.w, base)}</td></tr>`).join("")}</table>
+  <table class="stab"><tr><th></th><th>${L("Condition", "Requirement")}</th><th>${L("En jeu", "In play")}</th><th>${L("Revendiqué", "Claimed")}</th><th>${L("Joueurs par Gardien", "Players per Guardian")}</th><th>${L("Manche", "Round")}</th><th>${L("Scarabées payés", "Scarabs paid")}</th><th>${L("Victoires du preneur", "Claimer wins")}</th></tr>
+  ${r.guards.map(g => `<tr><td><img class="sthumb g" src="assets/g${g.gd.id}a.jpg?v=79" alt=""> ${esc(g.gd.name)}</td><td>${g.gd.req.map(([k, n]) => n + " " + ic(k)).join(" + ")} · ${g.gd.pv.join("/")} PV</td><td>${g.present}%</td><td>${bar(g.claimed, 100, "#e3a21a")} ${g.claimed}%</td><td>${f1(g.per)}</td><td>${f1(g.round)}</td><td>${f1(g.cost)}</td><td>${wcell(g.w, base)}</td></tr>`).join("")}</table>
   <p class="snote">${L("Gardiens revendiqués par joueur", "Guardians claimed per player")} : <b>${f1(r.guardPer)}</b> (${L("gagnants", "winners")} ${f1(r.guardW)}, ${L("perdants", "losers")} ${f1(r.guardL)}). ${L("« Revendiqué » : part des parties où ce Gardien était en jeu.", "“Claimed”: share of games where this Guardian was in play.")}</p>
 
   <h3>${L("Emplacements de la rivière", "River slots")}</h3>
@@ -305,8 +305,7 @@ function render() {
   const hdr = `<div class="simbox"><b>${L("Simuler des parties entre IA", "Simulate AI games")}</b>
      <label><input type="number" id="simN" min="1" max="5000" value="${simN}"> ${L("parties à", "games with")}</label>
      <div class="sseg">${[["2", "2"], ["3", "3"], ["4", "4"], ["5", "5"], ["mix", L("2 à 5", "2 to 5")]].map(([v, l]) => `<button type="button" data-sp="${v}" aria-pressed="${simP === v}">${l}</button>`).join("")}</div> ${L("joueurs", "players")}
-     <span class="simset">${L("IA Expert", "Expert AI")} <span class="simhint">· ${L("quelques secondes par partie", "a few seconds per game")}</span></span>
-     <span class="simset">${L("Personnages", "Characters")} : <b>${curSet() === "new" ? L("recommandés", "recommended") : L("classiques", "classic")}</b></span>
+     <span class="simset">${L("IA", "AI")} <span class="sseg">${[[1, L("Facile", "Easy")], [2, L("Avancé", "Advanced")], [3, L("Expert", "Expert")]].map(([v, l]) => `<button type="button" data-sl="${v}" aria-pressed="${simL === v}">${l}</button>`).join("")}</span> <span class="simhint">· ${simL === 1 ? L("instantané", "instant") : simL === 2 ? L("environ 1 s par partie", "about 1 s per game") : L("plusieurs secondes par partie", "several seconds per game")}</span></span>
      <button type="button" class="primary" id="simGo" ${running || training ? "disabled" : ""}>${L("Lancer", "Run")}</button><button type="button" id="simStop" ${running ? "" : "disabled"}>${L("Arrêter", "Stop")}</button>
      <span class="simprog" id="simProg">${msg}</span>
      <button type="button" data-act="clear" class="clearTop ${confirmClear ? "danger" : ""}">${confirmClear ? L("Confirmer l'effacement", "Confirm reset") : "🗑 " + L("Effacer les statistiques", "Reset statistics")}</button></div>
@@ -324,6 +323,7 @@ function onClick(e) {
   const b = e.target.closest("button"); if (!b || !$("#statsBody") || !$("#statsBody").contains(b)) return;
   if (b.dataset.f) { const k = b.dataset.f; filt[k] = k === "minG" ? +b.dataset.v : b.dataset.v; confirmClear = false; render(); return; }
   if (b.dataset.sp) { simP = b.dataset.sp; render(); return; }
+  if (b.dataset.sl) { simL = +b.dataset.sl; render(); return; }
   if (b.id === "simGo") {
     simN = Math.max(1, Math.min(5000, +$("#simN").value || 100)); msg = L("Démarrage…", "Starting…"); render();
     simulate(simN, simP, (k, n, done) => { msg = done ? L("Terminé", "Done") + ` · ${n}` : `${k} / ${n}`; if (done) render(); else { const el = $("#simProg"); if (el) el.innerHTML = `${bar(k, n)} ${msg}`; } });

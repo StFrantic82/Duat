@@ -145,8 +145,8 @@ function cardHTML(id, o = {}) {
   const dim = ({ L: "dimR", R: "dimL", U: "dimE", D: "dimT" })[o.side] || "";
   const scs = o.sc ? `<div class="scs">${Array(o.sc).fill('<img src="assets/scarab.png" alt="">').join("")}</div>` : "";
   // Cartes Vie : visuels complets de l'auteur ; les parties qui ne comptent pas (cartouche caché, scoring caché) sont voilées
-  const full = id <= 53 ? "c" + id : id <= 129 && id !== 123 ? "d" + id : null; // visuels de l'auteur (Vie 1–53, Dévotion 101–129 ; 123 : visuel à fournir)
-  if (full) return `<div class="lc full ${dim} ${id > 100 ? "devc" : ""}" data-card="${id}" title="${esc((ttl || t("cardN", id)) + (o.tip ? "\n" + o.tip : ""))}"><img class="full" src="assets/cards/${full}.jpg?v=81" alt="${esc(ttl)}" loading="lazy"><i class="dz l"></i><i class="dz r"></i><i class="dz b"></i>${scs}</div>`;
+  const full = id <= 53 ? "c" + id : id <= 129 ? "d" + id : null; // visuels de l'auteur (Vie 1–53, Dévotion 101–129)
+  if (full) return `<div class="lc full ${dim} ${id > 100 ? "devc" : ""}" data-card="${id}" title="${esc((ttl || t("cardN", id)) + (o.tip ? "\n" + o.tip : ""))}"><img class="full" src="assets/cards/${full}.jpg?v=82" alt="${esc(ttl)}" loading="lazy"><i class="dz l"></i><i class="dz r"></i><i class="dz b"></i>${scs}</div>`;
   return `<div class="lc ${dim} ${id > 100 ? "devc" : ""}" title="${esc((ttl || t("cardN", id)) + (o.tip ? "\n" + o.tip : ""))}">${art}<div class="ttl">${esc(ttl)}</div>
     <div class="ban l">${c.L.map(k => ic(k)).join("")}</div><div class="ban r">${c.R.map(k => ic(k)).join("")}</div>
     <div class="eff">${effHTML(c.C)}</div><div class="num">${id > 100 ? "✦" : id}</div>${scs}</div>`;
@@ -519,6 +519,6 @@ function showStats() {
   document.addEventListener("mousedown", () => { pop.style.display = "none"; });
   document.addEventListener("scroll", () => { pop.style.display = "none"; cur = null; }, true);
 })();
-window.DuatUI = { charLabel, ic, cardHTML, raImg, gname: k => T[lang].g[k], lang: () => lang, openSheet, state: () => ({ G, ui }), startGame, t };
+window.DuatUI = { charLabel, charBonus, ic, cardHTML, raImg, gname: k => T[lang].g[k], lang: () => lang, openSheet, state: () => ({ G, ui }), startGame, t };
 applyLang();
 }
