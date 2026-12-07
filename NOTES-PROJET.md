@@ -101,6 +101,8 @@ Source : texte de règles + visuels envoyés par l'auteur le 03/12 (relevé comp
 
 ## Points en attente / idées
 
+- **07/12 : 29 cartes Dévotion** (ids 101–129, format `RAW_DEV` = "gauche|droite", jusqu'à 2 symboles par côté ; un SC hors cartouche visible donne 1 Scarabée). Les 24 anciennes sont supprimées. **Visuel de la carte 123 (n° 23 : Connaissance | Agriculture) à fournir** : l'image reçue était une ancienne carte ; en attendant, la carte est composée en HTML.
+
 - **07/12 : Gardiens et Balance** : nouveaux visuels des 9 Gardiens (`g1a–g9a.jpg`), mêmes exigences, PV 10/5 (1, 4, 7), 8/4 (2, 5, 8), 6/3 (3, 6, 9). Le 1er qui revendique prend les PV hauts, **tous les suivants** les PV bas (`MAX_CLAIMS = Infinity`) ; **4 marqueurs** par joueur. Nouveau plateau (`board23/45.jpg`) avec le barème de Balance **0 : 4/9/16/25/36 · 1 : 2/5/9/14/20 · 2 : 1/2/3/4/5**, 5 ⚖ au plus.
 
 - **07/12 : 14 cartes modifiées par l'auteur** (visuels fournis), détail en fin de `tools/cartes-v2.txt` : cartes 1, 2, 3 retrouvent leur ressource mais 1 et 2 reçoivent un scoring ⚖ (elles perdent donc des symboles si posées en haut) ; 13 = 9 PV + ⚖, 14 = Ankh + 8 PV + ⚖ ; cœurs baissés (35 : 2/CN, 36 : 3/CN, 37 : 4/CN, 38 : 2/CB, 39 : 3/CB, 40 : 4/CB) ; ressources remplacées par des Ankh sur 14, 30, 32, 36, 39, 48 ; 35 : Artisanat au lieu de Connaissance.

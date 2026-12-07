@@ -21,8 +21,10 @@
     "52|/|9PV/CBCB|R2 R2", "53|/|15PV/CBCBCB|R1 R1"
   ];
   // 24 cartes Dévotion (101–124) : une seule icône, pas de scoring. Ordre des visuels envoyés par l'auteur.
-  const RAW_DEV = ["L R1", "L R2", "L R3", "L CN", "R CB", "L SC", "L R1", "L R2", "L R3", "L CN", "R CB", "L SC",
-    "R R1", "R R2", "R R3", "L CN", "R CB", "R SC", "R R1", "R R2", "R R3", "L CN", "R CB", "R SC"];
+  // 29 cartes Dévotion (07/12/2026) : "gauche|droite" ; un SC hors cartouche donne 1 Scarabée quand il est visible
+  const RAW_DEV = ["CN|R1", "CN|R2", "CN|R3", "CN|SC", "R1|CB", "R2|CB", "R3|CB", "SC|CB",
+    "R1 CN|", "R2 CN|", "R3 CN|", "CN SC|", "|R1 CB", "|R2 CB", "|R3 CB", "|CB SC",
+    "R1|R2", "R1|R3", "R1|SC", "R2|R1", "R2|R3", "R2|SC", "R3|R1", "R3|R2", "R3|SC", "SC|R1", "SC|R2", "SC|R3", "CN|CB"];
   const tok = s => (s.match(/R[123]|CN|CB|SC|AK/g) || []);
   function parseCenter(s) {
     s = s.trim();
@@ -40,7 +42,7 @@
     const [id, L, C, R] = l.split("|");
     return { id: +id, L: tok(L), C: parseCenter(C), R: tok(R) };
   });
-  const DEVOTION = RAW_DEV.map((d, i) => { const [h, k] = d.split(" "); return { id: 101 + i, dev: true, L: h === "L" ? [k] : [], C: null, R: h === "R" ? [k] : [] }; });
+  const DEVOTION = RAW_DEV.map((d, i) => { const [l, r] = d.split("|"); return { id: 101 + i, dev: true, L: tok(l), C: null, R: tok(r) }; });
   // 7 Personnages de départ (07/12/2026), sans numéro : distribués au hasard.
   // L/R : symboles des cartouches gauche/droit (un Scarabée « SC » à côté du cartouche = 1 jeton Scarabée de plus au départ).
   // C : scoring du Personnage, toujours actif, compté sur tout le jeu (comme une carte posée en bas) ; { t: "bal" } = une Balance ⚖.
