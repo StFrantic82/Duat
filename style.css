@@ -448,3 +448,4 @@ th.sortable[data-sdir="desc"]::after{content:"▼";opacity:.9}
 
 /* Gardiens : 3e revendicateur et suivants, empilés sur le 2e cercle */
 .gslot img.gown.kx1{transform:translate(-22%,-30%)}.gslot img.gown.kx2{transform:translate(22%,-30%)}.gslot img.gown.kx3{transform:translate(0,-60%)}
+.chip img.mkic{height:20px;width:auto}

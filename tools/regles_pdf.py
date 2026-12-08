@@ -37,7 +37,7 @@ STYLE=f'''
 @page{{size:A4;margin:0}}
 *{{box-sizing:border-box}}
 html,body{{margin:0;background:#f1e3bf}}
-body{{font:10.4pt/1.5 "Lora","Gelasio",serif;color:#2c1b10;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+body{{font:10.2pt/1.46 "Lora","Gelasio",serif;color:#2c1b10;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 .page{{width:210mm;height:297mm;position:relative;overflow:hidden;page-break-after:always;background:radial-gradient(ellipse at 50% 30%,#f7ecd2 0%,#efdcb2 70%,#e5cd98 100%)}}.page:last-child{{page-break-after:auto}}
 .band{{height:15mm;background:{band};background-size:auto 4.8mm,auto 15mm}}
 .band.b{{transform:scaleY(-1);position:absolute;bottom:0;left:0;right:0}}

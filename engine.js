@@ -98,7 +98,7 @@
       claimed: {}, raPool: [], devDeck: shuffle(DEVOTION.map(c => c.id), r),
       costs: costsFor(n), offer: [],
       pillars: Array.from({ length: 9 }, () => ({})),
-      players: opts.players.map((p, i) => ({ i, name: p.name, bot: !!p.bot, char: chars[i], t: { L: [], R: [], U: [], D: [] }, sc: 1, tokens: [], guardians: [], color: p.color, st: { takes: [], cardCost: 0, dirCost: 0, guardCost: 0, gRiver: 0, gCard: 0, gAnubis: 0, gSc2: 0, horus: 0, dev: 0, devDrawn: 0, first: 0, free: 0, claims: [] } }))
+      players: opts.players.map((p, i) => ({ i, name: p.name, bot: !!p.bot, char: chars[i], t: { L: [], R: [], U: [], D: [] }, sc: 1, mk: 0, tokens: [], guardians: [], color: p.color, st: { takes: [], cardCost: 0, dirCost: 0, guardCost: 0, gRiver: 0, gCard: 0, gAnubis: 0, gSc2: 0, horus: 0, dev: 0, devDrawn: 0, first: 0, free: 0, claims: [] } }))
     };
     G.order = shuffle(G.players.map(p => p.i), r);
     G.order.forEach((pi, k) => { const P = G.players[pi]; P.sc = START_SC[k] + charSC(charOf(P)); P.st.seat = k + 1; });
@@ -150,14 +150,26 @@
   const claimersOf = (G, gid) => G.claimed[gid] || [];
   // coût en scarabées = symboles manquants sur les deux exigences
   const guardCost = (g, c) => g.req.reduce((a, [k, n]) => a + Math.max(0, n - c[k]), 0);
+  // Marqueurs Gardien encore en réserve. Règle du 08/12 : un marqueur de la réserve peut être dépensé comme 1 Scarabée ; il est alors perdu (p.mk).
+  const freeMk = p => MARKERS - p.guardians.length - (p.mk || 0);
+  // Paiement : mk = nombre de marqueurs dépensés (choix du joueur) ; sinon scarabées d'abord, marqueurs pour le reste
+  // (à la dernière manche, les marqueurs inutiles sont dépensés avant les scarabées, qui valent 1 PV). reserve = marqueurs à garder.
+  function pay(G, p, amount, mk, hard = 0, soft = 0) {
+    const free = Math.max(0, freeMk(p) - hard); // hard : marqueur qu'on est en train de poser sur un Gardien
+    if (mk === undefined || mk === null) mk = Math.max(Math.max(0, amount - p.sc), G.round >= ROUNDS ? Math.min(amount, Math.max(0, free - soft)) : 0);
+    mk = Math.min(mk, amount);
+    if (mk < 0 || mk > free || amount - mk > p.sc) throw new Error("paiement impossible");
+    p.mk = (p.mk || 0) + mk; p.sc -= amount - mk; p.st.mkSpent = (p.st.mkSpent || 0) + mk;
+    return mk;
+  }
   function claimable(G, p) {
-    const c = counts(p), out = [];
-    if (p.guardians.length >= MARKERS) return out;
+    const c = counts(p), out = [], fm = freeMk(p);
+    if (fm < 1) return out;
     G.gates.forEach((gid, gi) => {
       const g = GUARDIANS[gid - 1], cl = claimersOf(G, gid);
       if (gi + 1 >= G.round || cl.length >= MAX_CLAIMS || cl.includes(p.i)) return;
       const cost = guardCost(g, c);
-      if (cost <= p.sc) out.push({ gid, cost, pv: g.pv[Math.min(cl.length, 1)] });
+      if (cost <= p.sc + fm - 1) out.push({ gid, cost, pv: g.pv[Math.min(cl.length, 1)], mk: Math.max(0, cost - p.sc) });
     });
     return out;
   }
@@ -183,7 +195,7 @@
   // Coups légaux. Si le joueur ne peut rien payer : il prend une carte gratuitement, côté imposé.
   function options(G, p) {
     const out = [];
-    G.offer.forEach((o, slot) => { if (!o) return; SIDES.forEach(side => { const cost = G.costs[slot] + sideCost(G, side); if (cost <= p.sc + o.sc) out.push({ slot, side, cost }); }); });
+    G.offer.forEach((o, slot) => { if (!o) return; SIDES.forEach(side => { const cost = G.costs[slot] + sideCost(G, side); if (cost <= p.sc + o.sc + freeMk(p)) out.push({ slot, side, cost, mk: Math.max(0, cost - p.sc - o.sc) }); }); });
     if (out.length) return out;
     G.offer.forEach((o, slot) => { if (!o) return; SIDES.forEach(side => { if (sideCost(G, side) === 0) out.push({ slot, side, cost: 0, free: true }); }); });
     return out;
@@ -194,11 +206,11 @@
     if (!opt) throw new Error("coup illégal");
     if (G.side === null && G.turn === 0) G.side = choice.side;
     const cost = opt.free ? 0 : G.costs[choice.slot], sc = opt.free ? 0 : sideCost(G, choice.side);
-    p.sc += o.sc; p.sc -= cost + sc;
+    p.sc += o.sc; const mkUsed = pay(G, p, cost + sc, choice.mk, 0, 1); // à la dernière manche, l'IA garde 1 marqueur pour un dernier Gardien
     p.st.cardCost += cost; p.st.dirCost += sc; p.st.gRiver += o.sc; if (opt.free) p.st.free++; if (G.turn === 0) p.st.first++;
     p.st.takes.push({ id: o.card, side: choice.side, round: G.round, slot: choice.slot, cost, dir: sc, river: o.sc });
     if (p.sc < 0) throw new Error("scarabées insuffisants");
-    G.log.push({ k: "take", p: p.i, id: o.card, cost, gain: o.sc, sideCost: sc });
+    G.log.push({ k: "take", p: p.i, id: o.card, cost, gain: o.sc, sideCost: sc, mk: mkUsed });
     // les cartes à droite glissent aussitôt vers la gauche (leur coût baisse) ; on recomplète en fin de manche
     G.offer.splice(choice.slot, 1); G.offer.push(null);
     await placeCard(G, p, o.card, choice.side, hooks);
@@ -208,8 +220,8 @@
   function finishTurn(G, p, pick) {
     if (pick) {
       const cl = G.claimed[pick.gid] = G.claimed[pick.gid] || [], pv = GUARDIANS[pick.gid - 1].pv[Math.min(cl.length, 1)];
-      p.sc -= pick.cost; p.st.guardCost += pick.cost; p.st.claims.push({ gid: pick.gid, round: G.round, cost: pick.cost, pv });
-      cl.push(p.i); p.guardians.push({ gid: pick.gid, pv }); G.log.push({ k: "claim", p: p.i, gid: pick.gid, cost: pick.cost, pv });
+      const mkUsed = pay(G, p, pick.cost, pick.mkUse, 1); p.st.guardCost += pick.cost; p.st.claims.push({ gid: pick.gid, round: G.round, cost: pick.cost, pv });
+      cl.push(p.i); p.guardians.push({ gid: pick.gid, pv }); G.log.push({ k: "claim", p: p.i, gid: pick.gid, cost: pick.cost, pv, mk: mkUsed });
     }
     // pilier
     const c = counts(p);
@@ -307,9 +319,9 @@
   }
   function botChoose(G, p) {
     const w = wOf(G, p); let best = null;
-    options(G, p).forEach(({ slot, side, cost }) => {
+    options(G, p).forEach(({ slot, side, cost, mk }) => {
       const o = G.offer[slot];
-      const v = evalPlace(G, p, o.card, side, w) - cost * w.cost + o.sc * w.river + G.r() * 0.3;
+      const v = evalPlace(G, p, o.card, side, w) - cost * w.cost - mkPen(G, mk, w) + o.sc * w.river + G.r() * 0.3;
       if (!best || v > best.v) best = { slot, side, v };
     });
     return best;
@@ -324,6 +336,8 @@
     if (best) return best.t;
     return pool.includes("SC2") ? "SC2" : pool.find(t => !/C[NB]/.test(t)) || pool[0];
   }
+  // Un marqueur dépensé comme Scarabée est un Gardien de moins : l'IA l'évite, sauf à la dernière manche
+  const mkPen = (G, mk, w) => (mk || 0) * (G.round >= ROUNDS ? 0 : w.cost * 1.5);
   function botClaim(G, p, list) {
     const mx = wOf(G, p).claimMax + 1, ok = list.filter(x => x.cost <= mx).sort((a, b) => (b.pv - b.cost * 2) - (a.pv - a.cost * 2));
     return ok[0] || null;
@@ -372,7 +386,7 @@
   const LEVELS = { 1: null, 2: { K: 5, B: 40, min: 1, max: 12, beta: 8 }, 3: { K: 8, B: 250, min: 8, max: 40, beta: 8 } };
   async function mcChoose(G, p, cfg) {
     const w = wOf(G, p);
-    let cands = options(G, p).map(o => ({ slot: o.slot, side: o.side, h: evalPlace(G, p, G.offer[o.slot].card, o.side, w) - o.cost * w.cost + G.offer[o.slot].sc * w.river }));
+    let cands = options(G, p).map(o => ({ slot: o.slot, side: o.side, h: evalPlace(G, p, G.offer[o.slot].card, o.side, w) - o.cost * w.cost - mkPen(G, o.mk, w) + G.offer[o.slot].sc * w.river }));
     cands.sort((a, b) => b.h - a.h); cands = cands.slice(0, cfg.K);
     if (cands.length < 2) return cands[0];
     cands.forEach(c => c.s = 0);
@@ -438,6 +452,6 @@
     while (!G.over && k++ < 200) await playTurn(G, await chooseMove(G, curPlayer(G)), H);
     return G;
   }
-  const API = { BAL_PV, BAL_TABLE, balPV, SC_PV, DEVOTION, MAX_CLAIMS, MARKERS, guardCost, claimersOf, botDev, isRev, HORUS_PV, horusPV, LEVELS, chooseMove, hooksFor, mcClaim, finishTurn, mcChoose, cloneG, DEFAULT_W, DEFAULT_W_NEW, defaultWeights, CHARS_NEW, START_SC, ALL_CHARS, charPV, charSC, setWeights, getWeights, summary, simGame, HALF_TOKENS, SIDES, OPP, halfCounts, cardsPV, cardPV, visIcons, scoringCards, CARDS, CHARS, GUARDIANS, RA_TOKENS, DEVOUR, ROUNDS, newGame, counts, metric, card, charOf, claimable, sideCost, options, curPlayer, playTurn, score, botChoose, botRa, botClaim, botHooks, evalPlace };
+  const API = { BAL_PV, BAL_TABLE, balPV, SC_PV, DEVOTION, MAX_CLAIMS, MARKERS, freeMk, guardCost, claimersOf, botDev, isRev, HORUS_PV, horusPV, LEVELS, chooseMove, hooksFor, mcClaim, finishTurn, mcChoose, cloneG, DEFAULT_W, DEFAULT_W_NEW, defaultWeights, CHARS_NEW, START_SC, ALL_CHARS, charPV, charSC, setWeights, getWeights, summary, simGame, HALF_TOKENS, SIDES, OPP, halfCounts, cardsPV, cardPV, visIcons, scoringCards, CARDS, CHARS, GUARDIANS, RA_TOKENS, DEVOUR, ROUNDS, newGame, counts, metric, card, charOf, claimable, sideCost, options, curPlayer, playTurn, score, botChoose, botRa, botClaim, botHooks, evalPlace };
   if (typeof module !== "undefined") module.exports = API; else root.DUAT = API;
 })(this);
