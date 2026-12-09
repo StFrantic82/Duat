@@ -138,3 +138,9 @@ Tests Playwright sur `http://localhost:8765/index.html` :
 - tutoriel dans chaque langue.
 
 Vérifier chaque fois qu'il n'y a aucune erreur JavaScript (`pageerror`).
+
+## Tabletop Simulator (09/12)
+- Dossier `tts/` (servi par GitHub Pages) : images des decks/plateaux/Gardiens, `Duat.json` (sauvegarde à copier dans `~/Library/Tabletop Simulator/Saves`), `objects.json` + `dev.lua` (rechargement de développement).
+- Générés par `tools/tts_build.py <version>` à partir de `tools/tts_global.lua` (script Global : boutons 2-5 joueurs → mise en place automatique : plateau, 7 Gardiens face cachée, offre de cartes Vie, ordre du tour aléatoire, personnages, Scarabées 1/2/2/3/3, 4 marqueurs Gardien).
+- Cartes : CustomDeck Type 0, cartes carrées (scaleZ = scaleX × 2.17/3.08). Plateaux Custom_Tile scale 3.
+- Reste à valider en jeu : positions de la mise en place pour 2 à 5 joueurs (test à distance bloqué : vue floue dans les captures).
