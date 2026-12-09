@@ -10,10 +10,10 @@ def T(x, y, z, ry=180, rz=0, s=1.0, sy=None):
     return {"posX": x, "posY": y, "posZ": z, "rotX": 0, "rotY": ry, "rotZ": rz, "scaleX": s, "scaleY": sy if sy is not None else s, "scaleZ": s}
 def base(guid, name, tr, nick="", desc="", locked=False):
     return {"GUID": guid, "Name": name, "Transform": tr, "Nickname": nick, "Description": desc, "Locked": locked, "Grid": True, "Snap": True, "Autoraise": True, "Sticky": True, "Tooltip": True}
-def tile(guid, nick, front, back, tr, thick=0.1, locked=False):
+def tile(guid, nick, front, back, tr, thick=0.1, locked=False, shape=0):
     o = base(guid, "Custom_Tile", tr, nick, locked=locked)
     o["CustomImage"] = {"ImageURL": front, "ImageSecondaryURL": back, "ImageScalar": 1.0, "WidthScale": 0.0,
-                        "CustomTile": {"Type": 0, "Thickness": thick, "Stackable": False, "Stretch": True}}
+                        "CustomTile": {"Type": shape, "Thickness": thick, "Stackable": False, "Stretch": True}}
     return o
 def token(guid, nick, url, tr, thick=0.2, stack=True):
     o = base(guid, "Custom_Token", tr, nick)
@@ -43,15 +43,15 @@ O.append(deck("aaa002", "Cartes Dévotion", 2, U("devotion.jpg"), U("devotion_ba
 O.append(deck("aaa003", "Personnages", 3, U("characters.jpg"), U("characters_back.jpg"), 4, 2, CHAR_NAMES, TC(26, 4.5, -0.5, 1.25)))
 bag = base("aaa004", "Infinite_Bag", T(-18, 4.5, -0.5, 180, 0, 1.5), "Scarabées", "Réserve de Scarabées")
 bag["ColorDiffuse"] = {"r": 0.1, "g": 0.55, "b": 0.5}
-bag["ContainedObjects"] = [token("aab001", "Scarabée", U("scarab.png"), T(0, 0, 0, 180, 0, 1.0))]
+bag["ContainedObjects"] = [tile("aab001", "Scarabée", U("scarab_disc.jpg"), U("scarab_disc.jpg"), T(0, 0, 0, 180, 0, 0.45), 0.15, shape=2)]
 O.append(bag)
 for k, (col, img, rgb) in enumerate(COLORS):
     x = -28 + k * 2.2
-    O.append(token("dd%02x01" % (k + 1), "Marqueur Âme (%s)" % col, U("ba_%s.png" % img), T(x, 4.2, 14, 180, 0, 1.4), 0.2, False))
+    O.append(tile("dd%02x01" % (k + 1), "Marqueur Âme (%s)" % col, U("ba_%s.png" % img), U("ba_%s.png" % img), T(x, 4.2, 14, 180, 0, 0.6), 0.2, shape=2))
     for j in range(4):
-        O.append(token("de%02x%02x" % (k + 1, j + 1), "Marqueur Gardien (%s)" % col, U("ba_%s.png" % img), T(x, 4.2, 12 - 1.6 * j, 180, 0, 1.2), 0.15, False))
-st = base("aaa005", "Custom_Token", T(0, 3.9, 16.5, 180, 0, 1.0), "Mise en place", "Choisissez le nombre de joueurs", locked=True)
-st["CustomImage"] = {"ImageURL": U("scarab.png"), "ImageSecondaryURL": "", "ImageScalar": 1.0, "WidthScale": 0.0, "CustomToken": {"Thickness": 0.2, "MergeDistancePixels": 15.0, "StandUp": False, "Stackable": False}}
+        O.append(tile("de%02x%02x" % (k + 1, j + 1), "Marqueur Gardien (%s)" % col, U("ba_%s.png" % img), U("ba_%s.png" % img), T(x, 4.2, 12 - 1.6 * j, 180, 0, 0.5), 0.15, shape=2))
+st = tile("aaa005", "Mise en place", U("scarab_disc.jpg"), U("scarab_disc.jpg"), T(0, 3.9, 16.5, 180, 0, 1.2), 0.2, locked=True, shape=2)
+st["Description"] = "Choisissez le nombre de joueurs"
 O.append(st)
 note = base("aaa006", "Notecard", T(-28, 3.9, -18, 180, 0, 1.0), "Duat — mise en place", "")
 note["Description"] = ("1. Cliquez sur « 2 / 3 / 4 / 5 joueurs » (jeton Scarabée en bas).\n"
