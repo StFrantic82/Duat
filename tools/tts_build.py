@@ -36,7 +36,7 @@ def TC(x, y, z, s=CS): return T(x, y, z, 180, 180, s)
 O.append(tile("b45001", "Plateau 4-5 joueurs", U("board45.jpg"), U("board45.jpg"), T(0, 3.8, 4, 180, 0, 3.0, 1.0), 0.2))
 O.append(tile("b23001", "Plateau 2-3 joueurs", U("board23.jpg"), U("board23.jpg"), T(0, 3.8, 12, 180, 0, 3.0, 1.0), 0.2))
 for i in range(9):
-    O.append(tile("cc00%02x" % (i + 1), "Gardien %d · %s" % (i + 1, GNAMES[i]), U("guardian%d.jpg" % (i + 1)), U("guardian_back%d.jpg" % (i // 3 + 1)),
+    O.append(tile("cc00%02x" % (i + 1), "Gardien", U("guardian%d.jpg" % (i + 1)), U("guardian_back%d.jpg" % (i // 3 + 1)),
                   T(-26 + (i % 3) * 1.6, 4 + 0.2 * (i // 3), 17, 180, 180, 0.8), 0.06))
 O.append(deck("aaa001", "Cartes Vie", 1, U("life.jpg"), U("life_back.jpg"), 10, 6, ["Vie %d" % (i + 1) for i in range(53)], TC(17.5, 4.5, -0.5)))
 O.append(deck("aaa002", "Cartes Dévotion", 2, U("devotion.jpg"), U("devotion_back.jpg"), 6, 5, ["Dévotion %d" % (i + 1) for i in range(29)], TC(21, 4.5, -0.5)))
