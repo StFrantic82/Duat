@@ -24,15 +24,15 @@ def deck(guid, nick, did, face, back, cols, rows, names, tr):
     cd = {str(did): {"FaceURL": face, "BackURL": back, "NumWidth": cols, "NumHeight": rows, "BackIsHidden": True, "UniqueBack": False, "Type": 0}}
     cards = []
     for i, n in enumerate(names):
-        c = base("%s%02x" % (guid[:4], i), "Card", dict(T(0, 0, 0, 180, 180, tr["scaleX"]), scaleZ=tr["scaleZ"]), n)
+        c = base("f%d%04x" % (did, i), "Card", dict(T(0, 0, 0, 180, 180, tr["scaleX"]), scaleZ=tr["scaleZ"]), n)
         c["CardID"] = did * 100 + i; c["CustomDeck"] = cd; c["SidewaysCard"] = False
         cards.append(c)
     d = base(guid, "Deck", tr, nick)
     d["DeckIDs"] = [c["CardID"] for c in cards]; d["CustomDeck"] = cd; d["ContainedObjects"] = cards; d["SidewaysCard"] = False
     return d
 O = []
-CS = 0.92  # cartes rectangulaires TTS (2,17 × 3,08 à l'échelle 1) écrasées en carrés de ~2 unités
-def TC(x, y, z): return dict(T(x, y, z, 180, 180, CS), scaleZ=CS * 2.17 / 3.08)
+CS = 1.4  # les cartes prennent le format de l'image (carré) : échelle uniforme, ~3 unités de côté
+def TC(x, y, z, s=CS): return T(x, y, z, 180, 180, s)
 O.append(tile("b45001", "Plateau 4-5 joueurs", U("board45.jpg"), U("board45.jpg"), T(0, 3.8, 4, 180, 0, 3.0, 1.0), 0.2))
 O.append(tile("b23001", "Plateau 2-3 joueurs", U("board23.jpg"), U("board23.jpg"), T(0, 3.8, 12, 180, 0, 3.0, 1.0), 0.2))
 for i in range(9):
@@ -40,17 +40,17 @@ for i in range(9):
                   T(-26 + (i % 3) * 1.6, 4 + 0.2 * (i // 3), 17, 180, 180, 0.8), 0.06))
 O.append(deck("aaa001", "Cartes Vie", 1, U("life.jpg"), U("life_back.jpg"), 10, 6, ["Vie %d" % (i + 1) for i in range(53)], TC(17.5, 4.5, -0.5)))
 O.append(deck("aaa002", "Cartes Dévotion", 2, U("devotion.jpg"), U("devotion_back.jpg"), 6, 5, ["Dévotion %d" % (i + 1) for i in range(29)], TC(21, 4.5, -0.5)))
-O.append(deck("aaa003", "Personnages", 3, U("characters.jpg"), U("characters_back.jpg"), 4, 2, CHAR_NAMES, TC(24.5, 4.5, -0.5)))
-bag = base("aaa004", "Infinite_Bag", T(-18, 4.5, -0.5, 180, 0, 0.8), "Scarabées", "Réserve de Scarabées")
+O.append(deck("aaa003", "Personnages", 3, U("characters.jpg"), U("characters_back.jpg"), 4, 2, CHAR_NAMES, TC(25, 4.5, -0.5, 1.8)))
+bag = base("aaa004", "Infinite_Bag", T(-18, 4.5, -0.5, 180, 0, 1.5), "Scarabées", "Réserve de Scarabées")
 bag["ColorDiffuse"] = {"r": 0.1, "g": 0.55, "b": 0.5}
-bag["ContainedObjects"] = [token("aab001", "Scarabée", U("scarab.png"), T(0, 0, 0, 180, 0, 0.22))]
+bag["ContainedObjects"] = [token("aab001", "Scarabée", U("scarab.png"), T(0, 0, 0, 180, 0, 0.45))]
 O.append(bag)
 for k, (col, img, rgb) in enumerate(COLORS):
-    x = -27 + k * 1.3
-    O.append(token("dd%02x01" % (k + 1), "Marqueur Âme (%s)" % col, U("ba_%s.png" % img), T(x, 4.2, 13, 180, 0, 0.3), 0.2))
+    x = -27 + k * 2.4
+    O.append(token("dd%02x01" % (k + 1), "Marqueur Âme (%s)" % col, U("ba_%s.png" % img), T(x, 4.2, 13, 180, 0, 0.6), 0.2))
     for j in range(4):
-        O.append(token("de%02x%02x" % (k + 1, j + 1), "Marqueur Gardien (%s)" % col, U("ba_%s.png" % img), T(x, 4.2 + 0.3 * j, 11, 180, 0, 0.22), 0.12))
-st = base("aaa005", "Custom_Token", T(0, 3.9, 17, 180, 0, 0.6), "Mise en place", "Choisissez le nombre de joueurs", locked=True)
+        O.append(token("de%02x%02x" % (k + 1, j + 1), "Marqueur Gardien (%s)" % col, U("ba_%s.png" % img), T(x, 4.2 + 0.3 * j, 10.5, 180, 0, 0.45), 0.15))
+st = base("aaa005", "Custom_Token", T(0, 3.9, 16.5, 180, 0, 1.0), "Mise en place", "Choisissez le nombre de joueurs", locked=True)
 st["CustomImage"] = {"ImageURL": U("scarab.png"), "ImageSecondaryURL": "", "ImageScalar": 1.0, "WidthScale": 0.0, "CustomToken": {"Thickness": 0.2, "MergeDistancePixels": 15.0, "StandUp": False, "Stackable": False}}
 O.append(st)
 note = base("aaa006", "Notecard", T(26, 3.9, 17, 180, 0, 1.0), "Duat — mise en place", "")

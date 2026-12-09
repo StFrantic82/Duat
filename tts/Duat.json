@@ -13,7 +13,7 @@
  "Sky": "Sky_Museum",
  "Note": "",
  "TabStates": {},
- "LuaScript": "-- Duat · mise en place automatique (Tabletop Simulator)\nDEV_BASE = DEV_BASE or 'https://stfrantic82.github.io/Duat/tts/'\nlocal BOARD45, BOARD23 = 'b45001', 'b23001'\nlocal LIFE, DEV, CHAR, SCBAG, SETUP = 'aaa001', 'aaa002', 'aaa003', 'aaa004', 'aaa005'\nlocal GUARDS = {'cc0001','cc0002','cc0003','cc0004','cc0005','cc0006','cc0007','cc0008','cc0009'}\nlocal COLORS = {'Blue','Yellow','Purple','Red','Teal'}\nlocal CNAMES = {Blue='Bleu', Yellow='Jaune', Purple='Violet', Red='Rouge', Teal='Turquoise'}\nlocal START_SC = {1, 2, 2, 3, 3}\nlocal BW = 7087\nlocal OFFER45 = {906, 1786, 2666, 3546, 4426, 5306}\nlocal OFFER23 = {1786, 2666, 3546, 4426}\n-- zones des joueurs : x, z, rotation Y (180 = joueurs du bas)\nlocal AREAS = {\n  [2] = {{-11,-12,180},{11,-12,180}},\n  [3] = {{-21,-12,180},{0,-12,180},{21,-12,180}},\n  [4] = {{-11,-12,180},{11,-12,180},{-19,14,0},{19,14,0}},\n  [5] = {{-21,-12,180},{0,-12,180},{21,-12,180},{-19,14,0},{19,14,0}},\n}\ndone = false\n\nfunction onLoad()\n  local s = getObjectFromGUID(SETUP)\n  if not s then return end\n  for n = 2, 5 do\n    s.createButton({click_function = 'setup' .. n, function_owner = Global, label = n .. ' joueurs',\n      position = {(n - 3.5) * 4.4, 0.3, 2.6}, rotation = {0, 180, 0}, width = 1800, height = 700, font_size = 360,\n      color = {0.95, 0.88, 0.7}, font_color = {0.3, 0.18, 0.05}})\n  end\nend\nfunction setup2() doSetup(2) end\nfunction setup3() doSetup(3) end\nfunction setup4() doSetup(4) end\nfunction setup5() doSetup(5) end\n\nlocal function shuffled(t) local r = {} for i, v in ipairs(t) do r[i] = v end\n  for i = #r, 2, -1 do local j = math.random(i); r[i], r[j] = r[j], r[i] end return r end\nlocal function area(a, dx, dz, y)\n  if a[3] == 180 then return {a[1] + dx, y or 4.5, a[2] + dz} end\n  return {a[1] - dx, y or 4.5, a[2] - dz}\nend\n\nfunction doSetup(n)\n  if done then return end\n  done = true\n  local s = getObjectFromGUID(SETUP); if s then s.clearButtons() end\n  math.randomseed(os.time())\n  local big = n >= 4\n  local board = getObjectFromGUID(big and BOARD45 or BOARD23)\n  local other = getObjectFromGUID(big and BOARD23 or BOARD45)\n  if other then other.destruct() end\n  board.setPosition({0, 4, 4}); board.setRotation({0, 180, 0}); board.setLock(true)\n  Wait.time(function() place(n, board, big) end, 0.4)\nend\n\nfunction place(n, board, big)\n  local b = board.getBounds()\n  local W, H, cx, cz, top = b.size.x, b.size.z, b.center.x, b.center.z, b.center.y + b.size.y / 2\n  local function P(fx, fy, dy) return {cx + (fx - 0.5) * W, top + (dy or 0.2), cz + (0.5 - fy) * H} end\n  -- Gardiens : 7 au hasard, face cachée sur les portes\n  local gs = shuffled(GUARDS)\n  for i = 1, 9 do\n    local g = getObjectFromGUID(gs[i])\n    if i <= 7 then\n      local s = g.getScale(); local bx = g.getBoundsNormalized().size.x\n      local target = 165 / 2600 * W * 0.96\n      if bx > 0 then g.setScale({s.x * target / bx, s.y, s.z * target / bx}) end\n      g.setRotation({0, 180, 180}); g.setPosition(P((167.5 + 320 * (i - 1)) / 2600, 252.5 / 520, 0.3)); g.setLock(true)\n    else g.destruct() end\n  end\n  -- Offre de cartes Vie\n  local life = getObjectFromGUID(LIFE); life.shuffle()\n  local slots = big and OFFER45 or OFFER23\n  local ns = (n == 4) and 5 or #slots\n  local oz = cz - H / 2 - 1.4\n  for k = 1, ns do\n    life.takeObject({position = {cx + (slots[k] / BW - 0.5) * W, top + 0.5, oz}, rotation = {0, 180, 0}, smooth = false})\n  end\n  local rx = cx + W / 2\n  life.setPosition({rx + 2.5, top + 0.5, oz})\n  local dev = getObjectFromGUID(DEV); dev.shuffle(); dev.setPosition({rx + 5.5, top + 0.5, oz})\n  getObjectFromGUID(SCBAG).setPosition({cx - W / 2 - 2.5, top + 0.5, oz})\n  -- Joueurs : couleurs, personnages, ordre du tour, Scarabées, marqueurs\n  local chars = getObjectFromGUID(CHAR); chars.shuffle()\n  local order = shuffled({1, 2, 3, 4, 5})\n  local used = {}\n  for i = 1, n do used[order[i]] = i end\n  local names = {}\n  for c = 1, 5 do\n    local k = used[c]\n    local soul = getObjectFromGUID(string.format('dd%02x01', c))\n    if not k then\n      soul.destruct()\n      for j = 1, 4 do local m = getObjectFromGUID(string.format('de%02x%02x', c, j)); if m then m.destruct() end end\n    else\n      local a = AREAS[n][k]\n      -- marqueur Âme sur le pilier S : 1er joueur en haut de la pile\n      soul.setRotation({0, 180, 0}); soul.setPosition(P(100 / BW, 0.80, 0.4 + 0.3 * (n - k))); soul.setLock(false)\n      for j = 1, 4 do\n        local m = getObjectFromGUID(string.format('de%02x%02x', c, j))\n        m.setRotation({0, a[3], 0}); m.setPosition(area(a, -3.6, 1.8 - 0.9 * j, 4.5))\n      end\n      local nsc = START_SC[k]\n      chars.takeObject({position = area(a, 0, 0, 4.6), rotation = {0, a[3], 0}, smooth = false,\n        callback_function = function(card)\n          local nm = card.getName()\n          local extra = (string.find(nm, 'Isetnofret') or string.find(nm, 'Amenemhat')) and 1 or 0\n          local bag = getObjectFromGUID(SCBAG)\n          for j = 1, nsc + extra do bag.takeObject({position = area(a, 3.6, 0, 4.5 + 0.4 * j), smooth = false}) end\n        end})\n      table.insert(names, k .. '. ' .. CNAMES[COLORS[c]])\n    end\n  end\n  local s = getObjectFromGUID(CHAR); if s then s.setPosition({rx + 8.5, top + 0.5, oz}) end\n  table.sort(names)\n  broadcastToAll('Duat · ' .. n .. ' joueurs. Ordre du tour : ' .. table.concat(names, ', '), {0.95, 0.8, 0.4})\n  broadcastToAll('Scarabées de départ : 1, 2, 2, 3, 3 selon la place (+1 pour Isetnofret et Amenemhat).', {0.8, 0.8, 0.8})\nend\n",
+ "LuaScript": "-- Duat · mise en place automatique (Tabletop Simulator)\nDEV_BASE = DEV_BASE or 'https://stfrantic82.github.io/Duat/tts/'\nlocal BOARD45, BOARD23 = 'b45001', 'b23001'\nlocal LIFE, DEV, CHAR, SCBAG, SETUP = 'aaa001', 'aaa002', 'aaa003', 'aaa004', 'aaa005'\nlocal GUARDS = {'cc0001','cc0002','cc0003','cc0004','cc0005','cc0006','cc0007','cc0008','cc0009'}\nlocal COLORS = {'Blue','Yellow','Purple','Red','Teal'}\nlocal CNAMES = {Blue='Bleu', Yellow='Jaune', Purple='Violet', Red='Rouge', Teal='Turquoise'}\nlocal START_SC = {1, 2, 2, 3, 3}\nlocal BW = 7087\nlocal OFFER45 = {906, 1786, 2666, 3546, 4426, 5306}\nlocal OFFER23 = {1786, 2666, 3546, 4426}\n-- zones des joueurs : x, z, rotation Y (180 = joueurs du bas)\nlocal AREAS = {\n  [2] = {{-11,-12,180},{11,-12,180}},\n  [3] = {{-21,-12,180},{0,-12,180},{21,-12,180}},\n  [4] = {{-11,-12,180},{11,-12,180},{-19,14,0},{19,14,0}},\n  [5] = {{-21,-12,180},{0,-12,180},{21,-12,180},{-19,14,0},{19,14,0}},\n}\ndone = false\n\nfunction onLoad()\n  local s = getObjectFromGUID(SETUP)\n  if not s then return end\n  for n = 2, 5 do\n    s.createButton({click_function = 'setup' .. n, function_owner = Global, label = n .. ' joueurs',\n      position = {(n - 3.5) * 4.4, 0.3, 2.6}, rotation = {0, 180, 0}, width = 1800, height = 700, font_size = 360,\n      color = {0.95, 0.88, 0.7}, font_color = {0.3, 0.18, 0.05}})\n  end\nend\nfunction setup2() doSetup(2) end\nfunction setup3() doSetup(3) end\nfunction setup4() doSetup(4) end\nfunction setup5() doSetup(5) end\n\nlocal function shuffled(t) local r = {} for i, v in ipairs(t) do r[i] = v end\n  for i = #r, 2, -1 do local j = math.random(i); r[i], r[j] = r[j], r[i] end return r end\nlocal function area(a, dx, dz, y)\n  if a[3] == 180 then return {a[1] + dx, y or 4.5, a[2] + dz} end\n  return {a[1] - dx, y or 4.5, a[2] - dz}\nend\n\nfunction doSetup(n)\n  if done then return end\n  done = true\n  local s = getObjectFromGUID(SETUP); if s then s.clearButtons() end\n  math.randomseed(os.time())\n  local big = n >= 4\n  local board = getObjectFromGUID(big and BOARD45 or BOARD23)\n  local other = getObjectFromGUID(big and BOARD23 or BOARD45)\n  if other then other.destruct() end\n  board.setPosition({0, 4, 4}); board.setRotation({0, 180, 0}); board.setLock(true)\n  Wait.time(function() place(n, board, big) end, 0.4)\nend\n\nfunction place(n, board, big)\n  local b = board.getBounds()\n  local W, H, cx, cz, top = b.size.x, b.size.z, b.center.x, b.center.z, b.center.y + b.size.y / 2\n  local function P(fx, fy, dy) return {cx + (fx - 0.5) * W, top + (dy or 0.2), cz + (0.5 - fy) * H} end\n  -- Gardiens : 7 au hasard, face cachée sur les portes\n  local gs = shuffled(GUARDS)\n  for i = 1, 9 do\n    local g = getObjectFromGUID(gs[i])\n    if i <= 7 then\n      local s = g.getScale(); local bx = g.getBoundsNormalized().size.x\n      local target = 165 / 2600 * W * 0.96\n      if bx > 0 then g.setScale({s.x * target / bx, s.y, s.z * target / bx}) end\n      g.setRotation({0, 180, 180}); g.setPosition(P((167.5 + 320 * (i - 1)) / 2600, 252.5 / 520, 0.3)); g.setLock(true)\n    else g.destruct() end\n  end\n  -- Offre de cartes Vie\n  local life = getObjectFromGUID(LIFE); life.shuffle()\n  local slots = big and OFFER45 or OFFER23\n  local ns = (n == 4) and 5 or #slots\n  local oz = cz - H / 2 - 1.4\n  for k = 1, ns do\n    life.takeObject({position = {cx + (slots[k] / BW - 0.5) * W, top + 0.5, oz}, rotation = {0, 180, 0}, smooth = false})\n  end\n  local rx = cx + W / 2\n  life.setPosition({rx + 3, top + 0.5, oz})\n  local dev = getObjectFromGUID(DEV); dev.shuffle(); dev.setPosition({rx + 6.5, top + 0.5, oz})\n  getObjectFromGUID(SCBAG).setPosition({cx - W / 2 - 3, top + 0.5, oz})\n  -- Joueurs : couleurs, personnages, ordre du tour, Scarabées, marqueurs\n  local chars = getObjectFromGUID(CHAR); chars.shuffle()\n  local order = shuffled({1, 2, 3, 4, 5})\n  local used = {}\n  for i = 1, n do used[order[i]] = i end\n  local names = {}\n  for c = 1, 5 do\n    local ok, err = pcall(function() setupColor(c, used[c], n, P, chars, names) end)\n    if not ok then print('Duat : erreur couleur ' .. c .. ' : ' .. tostring(err)) end\n  end\n  finishSetup(n, rx, top, oz, names)\nend\n\nfunction setupColor(c, k, n, P, chars, names)\n    local soul = getObjectFromGUID(string.format('dd%02x01', c))\n    if not k then\n      soul.destruct()\n      for j = 1, 4 do local m = getObjectFromGUID(string.format('de%02x%02x', c, j)); if m then m.destruct() end end\n    else\n      local a = AREAS[n][k]\n      -- marqueur Âme sur le pilier S : 1er joueur en haut de la pile\n      soul.setRotation({0, 180, 0}); soul.setPosition(P(100 / BW, 0.80, 0.4 + 0.3 * (n - k))); soul.setLock(false)\n      for j = 1, 4 do\n        local m = getObjectFromGUID(string.format('de%02x%02x', c, j))\n        m.setRotation({0, a[3], 0}); m.setPosition(area(a, -4.8, 3 - 1.2 * j, 4.5))\n      end\n      local nsc = START_SC[k]\n      chars.takeObject({position = area(a, 0, 0, 4.6), rotation = {0, a[3], 0}, smooth = false,\n        callback_function = function(card)\n          local nm = card.getName()\n          local extra = (string.find(nm, 'Isetnofret') or string.find(nm, 'Amenemhat')) and 1 or 0\n          local bag = getObjectFromGUID(SCBAG)\n          for j = 1, nsc + extra do bag.takeObject({position = area(a, 4.8, 0, 4.5 + 0.4 * j), smooth = false}) end\n        end})\n      table.insert(names, k .. '. ' .. CNAMES[COLORS[c]])\n    end\nend\n\nfunction finishSetup(n, rx, top, oz, names)\n  local s = getObjectFromGUID(CHAR); if s then s.setPosition({rx + 10.5, top + 0.5, oz}) end\n  table.sort(names)\n  broadcastToAll('Duat · ' .. n .. ' joueurs. Ordre du tour : ' .. table.concat(names, ', '), {0.95, 0.8, 0.4})\n  broadcastToAll('Scarabées de départ : 1, 2, 2, 3, 3 selon la place (+1 pour Isetnofret et Amenemhat).', {0.8, 0.8, 0.8})\nend\n",
  "LuaScriptState": "",
  "XmlUI": "",
  "ObjectStates": [
@@ -40,8 +40,8 @@
    "Sticky": true,
    "Tooltip": true,
    "CustomImage": {
-    "ImageURL": "https://stfrantic82.github.io/Duat/tts/board45.jpg?v=2",
-    "ImageSecondaryURL": "https://stfrantic82.github.io/Duat/tts/board45.jpg?v=2",
+    "ImageURL": "https://stfrantic82.github.io/Duat/tts/board45.jpg?v=3",
+    "ImageSecondaryURL": "https://stfrantic82.github.io/Duat/tts/board45.jpg?v=3",
     "ImageScalar": 1.0,
     "WidthScale": 0.0,
     "CustomTile": {
@@ -75,8 +75,8 @@
    "Sticky": true,
    "Tooltip": true,
    "CustomImage": {
-    "ImageURL": "https://stfrantic82.github.io/Duat/tts/board23.jpg?v=2",
-    "ImageSecondaryURL": "https://stfrantic82.github.io/Duat/tts/board23.jpg?v=2",
+    "ImageURL": "https://stfrantic82.github.io/Duat/tts/board23.jpg?v=3",
+    "ImageSecondaryURL": "https://stfrantic82.github.io/Duat/tts/board23.jpg?v=3",
     "ImageScalar": 1.0,
     "WidthScale": 0.0,
     "CustomTile": {
@@ -110,8 +110,8 @@
    "Sticky": true,
    "Tooltip": true,
    "CustomImage": {
-    "ImageURL": "https://stfrantic82.github.io/Duat/tts/guardian1.jpg?v=2",
-    "ImageSecondaryURL": "https://stfrantic82.github.io/Duat/tts/guardian_back1.jpg?v=2",
+    "ImageURL": "https://stfrantic82.github.io/Duat/tts/guardian1.jpg?v=3",
+    "ImageSecondaryURL": "https://stfrantic82.github.io/Duat/tts/guardian_back1.jpg?v=3",
     "ImageScalar": 1.0,
     "WidthScale": 0.0,
     "CustomTile": {
@@ -145,8 +145,8 @@
    "Sticky": true,
    "Tooltip": true,
    "CustomImage": {
-    "ImageURL": "https://stfrantic82.github.io/Duat/tts/guardian2.jpg?v=2",
-    "ImageSecondaryURL": "https://stfrantic82.github.io/Duat/tts/guardian_back1.jpg?v=2",
+    "ImageURL": "https://stfrantic82.github.io/Duat/tts/guardian2.jpg?v=3",
+    "ImageSecondaryURL": "https://stfrantic82.github.io/Duat/tts/guardian_back1.jpg?v=3",
     "ImageScalar": 1.0,
     "WidthScale": 0.0,
     "CustomTile": {
@@ -180,8 +180,8 @@
    "Sticky": true,
    "Tooltip": true,
    "CustomImage": {
-    "ImageURL": "https://stfrantic82.github.io/Duat/tts/guardian3.jpg?v=2",
-    "ImageSecondaryURL": "https://stfrantic82.github.io/Duat/tts/guardian_back1.jpg?v=2",
+    "ImageURL": "https://stfrantic82.github.io/Duat/tts/guardian3.jpg?v=3",
+    "ImageSecondaryURL": "https://stfrantic82.github.io/Duat/tts/guardian_back1.jpg?v=3",
     "ImageScalar": 1.0,
     "WidthScale": 0.0,
     "CustomTile": {
@@ -215,8 +215,8 @@
    "Sticky": true,
    "Tooltip": true,
    "CustomImage": {
-    "ImageURL": "https://stfrantic82.github.io/Duat/tts/guardian4.jpg?v=2",
-    "ImageSecondaryURL": "https://stfrantic82.github.io/Duat/tts/guardian_back2.jpg?v=2",
+    "ImageURL": "https://stfrantic82.github.io/Duat/tts/guardian4.jpg?v=3",
+    "ImageSecondaryURL": "https://stfrantic82.github.io/Duat/tts/guardian_back2.jpg?v=3",
     "ImageScalar": 1.0,
     "WidthScale": 0.0,
     "CustomTile": {
@@ -250,8 +250,8 @@
    "Sticky": true,
    "Tooltip": true,
    "CustomImage": {
-    "ImageURL": "https://stfrantic82.github.io/Duat/tts/guardian5.jpg?v=2",
-    "ImageSecondaryURL": "https://stfrantic82.github.io/Duat/tts/guardian_back2.jpg?v=2",
+    "ImageURL": "https://stfrantic82.github.io/Duat/tts/guardian5.jpg?v=3",
+    "ImageSecondaryURL": "https://stfrantic82.github.io/Duat/tts/guardian_back2.jpg?v=3",
     "ImageScalar": 1.0,
     "WidthScale": 0.0,
     "CustomTile": {
@@ -285,8 +285,8 @@
    "Sticky": true,
    "Tooltip": true,
    "CustomImage": {
-    "ImageURL": "https://stfrantic82.github.io/Duat/tts/guardian6.jpg?v=2",
-    "ImageSecondaryURL": "https://stfrantic82.github.io/Duat/tts/guardian_back2.jpg?v=2",
+    "ImageURL": "https://stfrantic82.github.io/Duat/tts/guardian6.jpg?v=3",
+    "ImageSecondaryURL": "https://stfrantic82.github.io/Duat/tts/guardian_back2.jpg?v=3",
     "ImageScalar": 1.0,
     "WidthScale": 0.0,
     "CustomTile": {
@@ -320,8 +320,8 @@
    "Sticky": true,
    "Tooltip": true,
    "CustomImage": {
-    "ImageURL": "https://stfrantic82.github.io/Duat/tts/guardian7.jpg?v=2",
-    "ImageSecondaryURL": "https://stfrantic82.github.io/Duat/tts/guardian_back3.jpg?v=2",
+    "ImageURL": "https://stfrantic82.github.io/Duat/tts/guardian7.jpg?v=3",
+    "ImageSecondaryURL": "https://stfrantic82.github.io/Duat/tts/guardian_back3.jpg?v=3",
     "ImageScalar": 1.0,
     "WidthScale": 0.0,
     "CustomTile": {
@@ -355,8 +355,8 @@
    "Sticky": true,
    "Tooltip": true,
    "CustomImage": {
-    "ImageURL": "https://stfrantic82.github.io/Duat/tts/guardian8.jpg?v=2",
-    "ImageSecondaryURL": "https://stfrantic82.github.io/Duat/tts/guardian_back3.jpg?v=2",
+    "ImageURL": "https://stfrantic82.github.io/Duat/tts/guardian8.jpg?v=3",
+    "ImageSecondaryURL": "https://stfrantic82.github.io/Duat/tts/guardian_back3.jpg?v=3",
     "ImageScalar": 1.0,
     "WidthScale": 0.0,
     "CustomTile": {
@@ -390,8 +390,8 @@
    "Sticky": true,
    "Tooltip": true,
    "CustomImage": {
-    "ImageURL": "https://stfrantic82.github.io/Duat/tts/guardian9.jpg?v=2",
-    "ImageSecondaryURL": "https://stfrantic82.github.io/Duat/tts/guardian_back3.jpg?v=2",
+    "ImageURL": "https://stfrantic82.github.io/Duat/tts/guardian9.jpg?v=3",
+    "ImageSecondaryURL": "https://stfrantic82.github.io/Duat/tts/guardian_back3.jpg?v=3",
     "ImageScalar": 1.0,
     "WidthScale": 0.0,
     "CustomTile": {
@@ -412,9 +412,9 @@
     "rotX": 0,
     "rotY": 180,
     "rotZ": 180,
-    "scaleX": 0.92,
-    "scaleY": 0.92,
-    "scaleZ": 0.6481818181818182
+    "scaleX": 1.4,
+    "scaleY": 1.4,
+    "scaleZ": 1.4
    },
    "Nickname": "Cartes Vie",
    "Description": "",
@@ -481,8 +481,8 @@
    ],
    "CustomDeck": {
     "1": {
-     "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=2",
-     "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=2",
+     "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=3",
+     "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=3",
      "NumWidth": 10,
      "NumHeight": 6,
      "BackIsHidden": true,
@@ -492,7 +492,7 @@
    },
    "ContainedObjects": [
     {
-     "GUID": "aaa000",
+     "GUID": "f10000",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -501,9 +501,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Vie 1",
      "Description": "",
@@ -516,8 +516,8 @@
      "CardID": 100,
      "CustomDeck": {
       "1": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=3",
        "NumWidth": 10,
        "NumHeight": 6,
        "BackIsHidden": true,
@@ -528,7 +528,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa001",
+     "GUID": "f10001",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -537,9 +537,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Vie 2",
      "Description": "",
@@ -552,8 +552,8 @@
      "CardID": 101,
      "CustomDeck": {
       "1": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=3",
        "NumWidth": 10,
        "NumHeight": 6,
        "BackIsHidden": true,
@@ -564,7 +564,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa002",
+     "GUID": "f10002",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -573,9 +573,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Vie 3",
      "Description": "",
@@ -588,8 +588,8 @@
      "CardID": 102,
      "CustomDeck": {
       "1": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=3",
        "NumWidth": 10,
        "NumHeight": 6,
        "BackIsHidden": true,
@@ -600,7 +600,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa003",
+     "GUID": "f10003",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -609,9 +609,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Vie 4",
      "Description": "",
@@ -624,8 +624,8 @@
      "CardID": 103,
      "CustomDeck": {
       "1": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=3",
        "NumWidth": 10,
        "NumHeight": 6,
        "BackIsHidden": true,
@@ -636,7 +636,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa004",
+     "GUID": "f10004",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -645,9 +645,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Vie 5",
      "Description": "",
@@ -660,8 +660,8 @@
      "CardID": 104,
      "CustomDeck": {
       "1": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=3",
        "NumWidth": 10,
        "NumHeight": 6,
        "BackIsHidden": true,
@@ -672,7 +672,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa005",
+     "GUID": "f10005",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -681,9 +681,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Vie 6",
      "Description": "",
@@ -696,8 +696,8 @@
      "CardID": 105,
      "CustomDeck": {
       "1": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=3",
        "NumWidth": 10,
        "NumHeight": 6,
        "BackIsHidden": true,
@@ -708,7 +708,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa006",
+     "GUID": "f10006",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -717,9 +717,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Vie 7",
      "Description": "",
@@ -732,8 +732,8 @@
      "CardID": 106,
      "CustomDeck": {
       "1": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=3",
        "NumWidth": 10,
        "NumHeight": 6,
        "BackIsHidden": true,
@@ -744,7 +744,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa007",
+     "GUID": "f10007",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -753,9 +753,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Vie 8",
      "Description": "",
@@ -768,8 +768,8 @@
      "CardID": 107,
      "CustomDeck": {
       "1": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=3",
        "NumWidth": 10,
        "NumHeight": 6,
        "BackIsHidden": true,
@@ -780,7 +780,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa008",
+     "GUID": "f10008",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -789,9 +789,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Vie 9",
      "Description": "",
@@ -804,8 +804,8 @@
      "CardID": 108,
      "CustomDeck": {
       "1": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=3",
        "NumWidth": 10,
        "NumHeight": 6,
        "BackIsHidden": true,
@@ -816,7 +816,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa009",
+     "GUID": "f10009",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -825,9 +825,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Vie 10",
      "Description": "",
@@ -840,8 +840,8 @@
      "CardID": 109,
      "CustomDeck": {
       "1": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=3",
        "NumWidth": 10,
        "NumHeight": 6,
        "BackIsHidden": true,
@@ -852,7 +852,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa00a",
+     "GUID": "f1000a",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -861,9 +861,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Vie 11",
      "Description": "",
@@ -876,8 +876,8 @@
      "CardID": 110,
      "CustomDeck": {
       "1": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=3",
        "NumWidth": 10,
        "NumHeight": 6,
        "BackIsHidden": true,
@@ -888,7 +888,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa00b",
+     "GUID": "f1000b",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -897,9 +897,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Vie 12",
      "Description": "",
@@ -912,8 +912,8 @@
      "CardID": 111,
      "CustomDeck": {
       "1": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=3",
        "NumWidth": 10,
        "NumHeight": 6,
        "BackIsHidden": true,
@@ -924,7 +924,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa00c",
+     "GUID": "f1000c",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -933,9 +933,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Vie 13",
      "Description": "",
@@ -948,8 +948,8 @@
      "CardID": 112,
      "CustomDeck": {
       "1": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=3",
        "NumWidth": 10,
        "NumHeight": 6,
        "BackIsHidden": true,
@@ -960,7 +960,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa00d",
+     "GUID": "f1000d",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -969,9 +969,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Vie 14",
      "Description": "",
@@ -984,8 +984,8 @@
      "CardID": 113,
      "CustomDeck": {
       "1": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=3",
        "NumWidth": 10,
        "NumHeight": 6,
        "BackIsHidden": true,
@@ -996,7 +996,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa00e",
+     "GUID": "f1000e",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -1005,9 +1005,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Vie 15",
      "Description": "",
@@ -1020,8 +1020,8 @@
      "CardID": 114,
      "CustomDeck": {
       "1": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=3",
        "NumWidth": 10,
        "NumHeight": 6,
        "BackIsHidden": true,
@@ -1032,7 +1032,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa00f",
+     "GUID": "f1000f",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -1041,9 +1041,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Vie 16",
      "Description": "",
@@ -1056,8 +1056,8 @@
      "CardID": 115,
      "CustomDeck": {
       "1": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=3",
        "NumWidth": 10,
        "NumHeight": 6,
        "BackIsHidden": true,
@@ -1068,7 +1068,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa010",
+     "GUID": "f10010",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -1077,9 +1077,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Vie 17",
      "Description": "",
@@ -1092,8 +1092,8 @@
      "CardID": 116,
      "CustomDeck": {
       "1": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=3",
        "NumWidth": 10,
        "NumHeight": 6,
        "BackIsHidden": true,
@@ -1104,7 +1104,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa011",
+     "GUID": "f10011",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -1113,9 +1113,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Vie 18",
      "Description": "",
@@ -1128,8 +1128,8 @@
      "CardID": 117,
      "CustomDeck": {
       "1": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=3",
        "NumWidth": 10,
        "NumHeight": 6,
        "BackIsHidden": true,
@@ -1140,7 +1140,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa012",
+     "GUID": "f10012",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -1149,9 +1149,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Vie 19",
      "Description": "",
@@ -1164,8 +1164,8 @@
      "CardID": 118,
      "CustomDeck": {
       "1": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=3",
        "NumWidth": 10,
        "NumHeight": 6,
        "BackIsHidden": true,
@@ -1176,7 +1176,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa013",
+     "GUID": "f10013",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -1185,9 +1185,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Vie 20",
      "Description": "",
@@ -1200,8 +1200,8 @@
      "CardID": 119,
      "CustomDeck": {
       "1": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=3",
        "NumWidth": 10,
        "NumHeight": 6,
        "BackIsHidden": true,
@@ -1212,7 +1212,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa014",
+     "GUID": "f10014",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -1221,9 +1221,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Vie 21",
      "Description": "",
@@ -1236,8 +1236,8 @@
      "CardID": 120,
      "CustomDeck": {
       "1": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=3",
        "NumWidth": 10,
        "NumHeight": 6,
        "BackIsHidden": true,
@@ -1248,7 +1248,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa015",
+     "GUID": "f10015",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -1257,9 +1257,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Vie 22",
      "Description": "",
@@ -1272,8 +1272,8 @@
      "CardID": 121,
      "CustomDeck": {
       "1": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=3",
        "NumWidth": 10,
        "NumHeight": 6,
        "BackIsHidden": true,
@@ -1284,7 +1284,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa016",
+     "GUID": "f10016",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -1293,9 +1293,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Vie 23",
      "Description": "",
@@ -1308,8 +1308,8 @@
      "CardID": 122,
      "CustomDeck": {
       "1": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=3",
        "NumWidth": 10,
        "NumHeight": 6,
        "BackIsHidden": true,
@@ -1320,7 +1320,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa017",
+     "GUID": "f10017",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -1329,9 +1329,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Vie 24",
      "Description": "",
@@ -1344,8 +1344,8 @@
      "CardID": 123,
      "CustomDeck": {
       "1": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=3",
        "NumWidth": 10,
        "NumHeight": 6,
        "BackIsHidden": true,
@@ -1356,7 +1356,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa018",
+     "GUID": "f10018",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -1365,9 +1365,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Vie 25",
      "Description": "",
@@ -1380,8 +1380,8 @@
      "CardID": 124,
      "CustomDeck": {
       "1": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=3",
        "NumWidth": 10,
        "NumHeight": 6,
        "BackIsHidden": true,
@@ -1392,7 +1392,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa019",
+     "GUID": "f10019",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -1401,9 +1401,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Vie 26",
      "Description": "",
@@ -1416,8 +1416,8 @@
      "CardID": 125,
      "CustomDeck": {
       "1": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=3",
        "NumWidth": 10,
        "NumHeight": 6,
        "BackIsHidden": true,
@@ -1428,7 +1428,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa01a",
+     "GUID": "f1001a",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -1437,9 +1437,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Vie 27",
      "Description": "",
@@ -1452,8 +1452,8 @@
      "CardID": 126,
      "CustomDeck": {
       "1": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=3",
        "NumWidth": 10,
        "NumHeight": 6,
        "BackIsHidden": true,
@@ -1464,7 +1464,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa01b",
+     "GUID": "f1001b",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -1473,9 +1473,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Vie 28",
      "Description": "",
@@ -1488,8 +1488,8 @@
      "CardID": 127,
      "CustomDeck": {
       "1": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=3",
        "NumWidth": 10,
        "NumHeight": 6,
        "BackIsHidden": true,
@@ -1500,7 +1500,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa01c",
+     "GUID": "f1001c",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -1509,9 +1509,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Vie 29",
      "Description": "",
@@ -1524,8 +1524,8 @@
      "CardID": 128,
      "CustomDeck": {
       "1": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=3",
        "NumWidth": 10,
        "NumHeight": 6,
        "BackIsHidden": true,
@@ -1536,7 +1536,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa01d",
+     "GUID": "f1001d",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -1545,9 +1545,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Vie 30",
      "Description": "",
@@ -1560,8 +1560,8 @@
      "CardID": 129,
      "CustomDeck": {
       "1": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=3",
        "NumWidth": 10,
        "NumHeight": 6,
        "BackIsHidden": true,
@@ -1572,7 +1572,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa01e",
+     "GUID": "f1001e",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -1581,9 +1581,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Vie 31",
      "Description": "",
@@ -1596,8 +1596,8 @@
      "CardID": 130,
      "CustomDeck": {
       "1": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=3",
        "NumWidth": 10,
        "NumHeight": 6,
        "BackIsHidden": true,
@@ -1608,7 +1608,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa01f",
+     "GUID": "f1001f",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -1617,9 +1617,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Vie 32",
      "Description": "",
@@ -1632,8 +1632,8 @@
      "CardID": 131,
      "CustomDeck": {
       "1": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=3",
        "NumWidth": 10,
        "NumHeight": 6,
        "BackIsHidden": true,
@@ -1644,7 +1644,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa020",
+     "GUID": "f10020",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -1653,9 +1653,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Vie 33",
      "Description": "",
@@ -1668,8 +1668,8 @@
      "CardID": 132,
      "CustomDeck": {
       "1": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=3",
        "NumWidth": 10,
        "NumHeight": 6,
        "BackIsHidden": true,
@@ -1680,7 +1680,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa021",
+     "GUID": "f10021",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -1689,9 +1689,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Vie 34",
      "Description": "",
@@ -1704,8 +1704,8 @@
      "CardID": 133,
      "CustomDeck": {
       "1": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=3",
        "NumWidth": 10,
        "NumHeight": 6,
        "BackIsHidden": true,
@@ -1716,7 +1716,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa022",
+     "GUID": "f10022",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -1725,9 +1725,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Vie 35",
      "Description": "",
@@ -1740,8 +1740,8 @@
      "CardID": 134,
      "CustomDeck": {
       "1": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=3",
        "NumWidth": 10,
        "NumHeight": 6,
        "BackIsHidden": true,
@@ -1752,7 +1752,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa023",
+     "GUID": "f10023",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -1761,9 +1761,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Vie 36",
      "Description": "",
@@ -1776,8 +1776,8 @@
      "CardID": 135,
      "CustomDeck": {
       "1": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=3",
        "NumWidth": 10,
        "NumHeight": 6,
        "BackIsHidden": true,
@@ -1788,7 +1788,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa024",
+     "GUID": "f10024",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -1797,9 +1797,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Vie 37",
      "Description": "",
@@ -1812,8 +1812,8 @@
      "CardID": 136,
      "CustomDeck": {
       "1": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=3",
        "NumWidth": 10,
        "NumHeight": 6,
        "BackIsHidden": true,
@@ -1824,7 +1824,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa025",
+     "GUID": "f10025",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -1833,9 +1833,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Vie 38",
      "Description": "",
@@ -1848,8 +1848,8 @@
      "CardID": 137,
      "CustomDeck": {
       "1": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=3",
        "NumWidth": 10,
        "NumHeight": 6,
        "BackIsHidden": true,
@@ -1860,7 +1860,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa026",
+     "GUID": "f10026",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -1869,9 +1869,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Vie 39",
      "Description": "",
@@ -1884,8 +1884,8 @@
      "CardID": 138,
      "CustomDeck": {
       "1": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=3",
        "NumWidth": 10,
        "NumHeight": 6,
        "BackIsHidden": true,
@@ -1896,7 +1896,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa027",
+     "GUID": "f10027",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -1905,9 +1905,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Vie 40",
      "Description": "",
@@ -1920,8 +1920,8 @@
      "CardID": 139,
      "CustomDeck": {
       "1": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=3",
        "NumWidth": 10,
        "NumHeight": 6,
        "BackIsHidden": true,
@@ -1932,7 +1932,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa028",
+     "GUID": "f10028",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -1941,9 +1941,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Vie 41",
      "Description": "",
@@ -1956,8 +1956,8 @@
      "CardID": 140,
      "CustomDeck": {
       "1": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=3",
        "NumWidth": 10,
        "NumHeight": 6,
        "BackIsHidden": true,
@@ -1968,7 +1968,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa029",
+     "GUID": "f10029",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -1977,9 +1977,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Vie 42",
      "Description": "",
@@ -1992,8 +1992,8 @@
      "CardID": 141,
      "CustomDeck": {
       "1": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=3",
        "NumWidth": 10,
        "NumHeight": 6,
        "BackIsHidden": true,
@@ -2004,7 +2004,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa02a",
+     "GUID": "f1002a",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -2013,9 +2013,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Vie 43",
      "Description": "",
@@ -2028,8 +2028,8 @@
      "CardID": 142,
      "CustomDeck": {
       "1": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=3",
        "NumWidth": 10,
        "NumHeight": 6,
        "BackIsHidden": true,
@@ -2040,7 +2040,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa02b",
+     "GUID": "f1002b",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -2049,9 +2049,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Vie 44",
      "Description": "",
@@ -2064,8 +2064,8 @@
      "CardID": 143,
      "CustomDeck": {
       "1": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=3",
        "NumWidth": 10,
        "NumHeight": 6,
        "BackIsHidden": true,
@@ -2076,7 +2076,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa02c",
+     "GUID": "f1002c",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -2085,9 +2085,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Vie 45",
      "Description": "",
@@ -2100,8 +2100,8 @@
      "CardID": 144,
      "CustomDeck": {
       "1": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=3",
        "NumWidth": 10,
        "NumHeight": 6,
        "BackIsHidden": true,
@@ -2112,7 +2112,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa02d",
+     "GUID": "f1002d",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -2121,9 +2121,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Vie 46",
      "Description": "",
@@ -2136,8 +2136,8 @@
      "CardID": 145,
      "CustomDeck": {
       "1": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=3",
        "NumWidth": 10,
        "NumHeight": 6,
        "BackIsHidden": true,
@@ -2148,7 +2148,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa02e",
+     "GUID": "f1002e",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -2157,9 +2157,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Vie 47",
      "Description": "",
@@ -2172,8 +2172,8 @@
      "CardID": 146,
      "CustomDeck": {
       "1": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=3",
        "NumWidth": 10,
        "NumHeight": 6,
        "BackIsHidden": true,
@@ -2184,7 +2184,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa02f",
+     "GUID": "f1002f",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -2193,9 +2193,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Vie 48",
      "Description": "",
@@ -2208,8 +2208,8 @@
      "CardID": 147,
      "CustomDeck": {
       "1": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=3",
        "NumWidth": 10,
        "NumHeight": 6,
        "BackIsHidden": true,
@@ -2220,7 +2220,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa030",
+     "GUID": "f10030",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -2229,9 +2229,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Vie 49",
      "Description": "",
@@ -2244,8 +2244,8 @@
      "CardID": 148,
      "CustomDeck": {
       "1": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=3",
        "NumWidth": 10,
        "NumHeight": 6,
        "BackIsHidden": true,
@@ -2256,7 +2256,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa031",
+     "GUID": "f10031",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -2265,9 +2265,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Vie 50",
      "Description": "",
@@ -2280,8 +2280,8 @@
      "CardID": 149,
      "CustomDeck": {
       "1": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=3",
        "NumWidth": 10,
        "NumHeight": 6,
        "BackIsHidden": true,
@@ -2292,7 +2292,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa032",
+     "GUID": "f10032",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -2301,9 +2301,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Vie 51",
      "Description": "",
@@ -2316,8 +2316,8 @@
      "CardID": 150,
      "CustomDeck": {
       "1": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=3",
        "NumWidth": 10,
        "NumHeight": 6,
        "BackIsHidden": true,
@@ -2328,7 +2328,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa033",
+     "GUID": "f10033",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -2337,9 +2337,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Vie 52",
      "Description": "",
@@ -2352,8 +2352,8 @@
      "CardID": 151,
      "CustomDeck": {
       "1": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=3",
        "NumWidth": 10,
        "NumHeight": 6,
        "BackIsHidden": true,
@@ -2364,7 +2364,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa034",
+     "GUID": "f10034",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -2373,9 +2373,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Vie 53",
      "Description": "",
@@ -2388,8 +2388,8 @@
      "CardID": 152,
      "CustomDeck": {
       "1": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/life.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/life_back.jpg?v=3",
        "NumWidth": 10,
        "NumHeight": 6,
        "BackIsHidden": true,
@@ -2412,9 +2412,9 @@
     "rotX": 0,
     "rotY": 180,
     "rotZ": 180,
-    "scaleX": 0.92,
-    "scaleY": 0.92,
-    "scaleZ": 0.6481818181818182
+    "scaleX": 1.4,
+    "scaleY": 1.4,
+    "scaleZ": 1.4
    },
    "Nickname": "Cartes Dévotion",
    "Description": "",
@@ -2457,8 +2457,8 @@
    ],
    "CustomDeck": {
     "2": {
-     "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=2",
-     "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=2",
+     "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=3",
+     "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=3",
      "NumWidth": 6,
      "NumHeight": 5,
      "BackIsHidden": true,
@@ -2468,7 +2468,7 @@
    },
    "ContainedObjects": [
     {
-     "GUID": "aaa000",
+     "GUID": "f20000",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -2477,9 +2477,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Dévotion 1",
      "Description": "",
@@ -2492,8 +2492,8 @@
      "CardID": 200,
      "CustomDeck": {
       "2": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=3",
        "NumWidth": 6,
        "NumHeight": 5,
        "BackIsHidden": true,
@@ -2504,7 +2504,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa001",
+     "GUID": "f20001",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -2513,9 +2513,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Dévotion 2",
      "Description": "",
@@ -2528,8 +2528,8 @@
      "CardID": 201,
      "CustomDeck": {
       "2": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=3",
        "NumWidth": 6,
        "NumHeight": 5,
        "BackIsHidden": true,
@@ -2540,7 +2540,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa002",
+     "GUID": "f20002",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -2549,9 +2549,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Dévotion 3",
      "Description": "",
@@ -2564,8 +2564,8 @@
      "CardID": 202,
      "CustomDeck": {
       "2": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=3",
        "NumWidth": 6,
        "NumHeight": 5,
        "BackIsHidden": true,
@@ -2576,7 +2576,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa003",
+     "GUID": "f20003",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -2585,9 +2585,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Dévotion 4",
      "Description": "",
@@ -2600,8 +2600,8 @@
      "CardID": 203,
      "CustomDeck": {
       "2": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=3",
        "NumWidth": 6,
        "NumHeight": 5,
        "BackIsHidden": true,
@@ -2612,7 +2612,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa004",
+     "GUID": "f20004",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -2621,9 +2621,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Dévotion 5",
      "Description": "",
@@ -2636,8 +2636,8 @@
      "CardID": 204,
      "CustomDeck": {
       "2": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=3",
        "NumWidth": 6,
        "NumHeight": 5,
        "BackIsHidden": true,
@@ -2648,7 +2648,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa005",
+     "GUID": "f20005",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -2657,9 +2657,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Dévotion 6",
      "Description": "",
@@ -2672,8 +2672,8 @@
      "CardID": 205,
      "CustomDeck": {
       "2": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=3",
        "NumWidth": 6,
        "NumHeight": 5,
        "BackIsHidden": true,
@@ -2684,7 +2684,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa006",
+     "GUID": "f20006",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -2693,9 +2693,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Dévotion 7",
      "Description": "",
@@ -2708,8 +2708,8 @@
      "CardID": 206,
      "CustomDeck": {
       "2": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=3",
        "NumWidth": 6,
        "NumHeight": 5,
        "BackIsHidden": true,
@@ -2720,7 +2720,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa007",
+     "GUID": "f20007",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -2729,9 +2729,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Dévotion 8",
      "Description": "",
@@ -2744,8 +2744,8 @@
      "CardID": 207,
      "CustomDeck": {
       "2": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=3",
        "NumWidth": 6,
        "NumHeight": 5,
        "BackIsHidden": true,
@@ -2756,7 +2756,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa008",
+     "GUID": "f20008",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -2765,9 +2765,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Dévotion 9",
      "Description": "",
@@ -2780,8 +2780,8 @@
      "CardID": 208,
      "CustomDeck": {
       "2": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=3",
        "NumWidth": 6,
        "NumHeight": 5,
        "BackIsHidden": true,
@@ -2792,7 +2792,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa009",
+     "GUID": "f20009",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -2801,9 +2801,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Dévotion 10",
      "Description": "",
@@ -2816,8 +2816,8 @@
      "CardID": 209,
      "CustomDeck": {
       "2": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=3",
        "NumWidth": 6,
        "NumHeight": 5,
        "BackIsHidden": true,
@@ -2828,7 +2828,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa00a",
+     "GUID": "f2000a",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -2837,9 +2837,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Dévotion 11",
      "Description": "",
@@ -2852,8 +2852,8 @@
      "CardID": 210,
      "CustomDeck": {
       "2": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=3",
        "NumWidth": 6,
        "NumHeight": 5,
        "BackIsHidden": true,
@@ -2864,7 +2864,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa00b",
+     "GUID": "f2000b",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -2873,9 +2873,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Dévotion 12",
      "Description": "",
@@ -2888,8 +2888,8 @@
      "CardID": 211,
      "CustomDeck": {
       "2": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=3",
        "NumWidth": 6,
        "NumHeight": 5,
        "BackIsHidden": true,
@@ -2900,7 +2900,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa00c",
+     "GUID": "f2000c",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -2909,9 +2909,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Dévotion 13",
      "Description": "",
@@ -2924,8 +2924,8 @@
      "CardID": 212,
      "CustomDeck": {
       "2": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=3",
        "NumWidth": 6,
        "NumHeight": 5,
        "BackIsHidden": true,
@@ -2936,7 +2936,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa00d",
+     "GUID": "f2000d",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -2945,9 +2945,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Dévotion 14",
      "Description": "",
@@ -2960,8 +2960,8 @@
      "CardID": 213,
      "CustomDeck": {
       "2": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=3",
        "NumWidth": 6,
        "NumHeight": 5,
        "BackIsHidden": true,
@@ -2972,7 +2972,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa00e",
+     "GUID": "f2000e",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -2981,9 +2981,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Dévotion 15",
      "Description": "",
@@ -2996,8 +2996,8 @@
      "CardID": 214,
      "CustomDeck": {
       "2": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=3",
        "NumWidth": 6,
        "NumHeight": 5,
        "BackIsHidden": true,
@@ -3008,7 +3008,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa00f",
+     "GUID": "f2000f",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -3017,9 +3017,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Dévotion 16",
      "Description": "",
@@ -3032,8 +3032,8 @@
      "CardID": 215,
      "CustomDeck": {
       "2": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=3",
        "NumWidth": 6,
        "NumHeight": 5,
        "BackIsHidden": true,
@@ -3044,7 +3044,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa010",
+     "GUID": "f20010",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -3053,9 +3053,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Dévotion 17",
      "Description": "",
@@ -3068,8 +3068,8 @@
      "CardID": 216,
      "CustomDeck": {
       "2": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=3",
        "NumWidth": 6,
        "NumHeight": 5,
        "BackIsHidden": true,
@@ -3080,7 +3080,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa011",
+     "GUID": "f20011",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -3089,9 +3089,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Dévotion 18",
      "Description": "",
@@ -3104,8 +3104,8 @@
      "CardID": 217,
      "CustomDeck": {
       "2": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=3",
        "NumWidth": 6,
        "NumHeight": 5,
        "BackIsHidden": true,
@@ -3116,7 +3116,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa012",
+     "GUID": "f20012",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -3125,9 +3125,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Dévotion 19",
      "Description": "",
@@ -3140,8 +3140,8 @@
      "CardID": 218,
      "CustomDeck": {
       "2": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=3",
        "NumWidth": 6,
        "NumHeight": 5,
        "BackIsHidden": true,
@@ -3152,7 +3152,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa013",
+     "GUID": "f20013",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -3161,9 +3161,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Dévotion 20",
      "Description": "",
@@ -3176,8 +3176,8 @@
      "CardID": 219,
      "CustomDeck": {
       "2": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=3",
        "NumWidth": 6,
        "NumHeight": 5,
        "BackIsHidden": true,
@@ -3188,7 +3188,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa014",
+     "GUID": "f20014",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -3197,9 +3197,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Dévotion 21",
      "Description": "",
@@ -3212,8 +3212,8 @@
      "CardID": 220,
      "CustomDeck": {
       "2": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=3",
        "NumWidth": 6,
        "NumHeight": 5,
        "BackIsHidden": true,
@@ -3224,7 +3224,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa015",
+     "GUID": "f20015",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -3233,9 +3233,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Dévotion 22",
      "Description": "",
@@ -3248,8 +3248,8 @@
      "CardID": 221,
      "CustomDeck": {
       "2": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=3",
        "NumWidth": 6,
        "NumHeight": 5,
        "BackIsHidden": true,
@@ -3260,7 +3260,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa016",
+     "GUID": "f20016",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -3269,9 +3269,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Dévotion 23",
      "Description": "",
@@ -3284,8 +3284,8 @@
      "CardID": 222,
      "CustomDeck": {
       "2": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=3",
        "NumWidth": 6,
        "NumHeight": 5,
        "BackIsHidden": true,
@@ -3296,7 +3296,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa017",
+     "GUID": "f20017",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -3305,9 +3305,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Dévotion 24",
      "Description": "",
@@ -3320,8 +3320,8 @@
      "CardID": 223,
      "CustomDeck": {
       "2": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=3",
        "NumWidth": 6,
        "NumHeight": 5,
        "BackIsHidden": true,
@@ -3332,7 +3332,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa018",
+     "GUID": "f20018",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -3341,9 +3341,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Dévotion 25",
      "Description": "",
@@ -3356,8 +3356,8 @@
      "CardID": 224,
      "CustomDeck": {
       "2": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=3",
        "NumWidth": 6,
        "NumHeight": 5,
        "BackIsHidden": true,
@@ -3368,7 +3368,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa019",
+     "GUID": "f20019",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -3377,9 +3377,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Dévotion 26",
      "Description": "",
@@ -3392,8 +3392,8 @@
      "CardID": 225,
      "CustomDeck": {
       "2": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=3",
        "NumWidth": 6,
        "NumHeight": 5,
        "BackIsHidden": true,
@@ -3404,7 +3404,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa01a",
+     "GUID": "f2001a",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -3413,9 +3413,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Dévotion 27",
      "Description": "",
@@ -3428,8 +3428,8 @@
      "CardID": 226,
      "CustomDeck": {
       "2": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=3",
        "NumWidth": 6,
        "NumHeight": 5,
        "BackIsHidden": true,
@@ -3440,7 +3440,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa01b",
+     "GUID": "f2001b",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -3449,9 +3449,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Dévotion 28",
      "Description": "",
@@ -3464,8 +3464,8 @@
      "CardID": 227,
      "CustomDeck": {
       "2": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=3",
        "NumWidth": 6,
        "NumHeight": 5,
        "BackIsHidden": true,
@@ -3476,7 +3476,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa01c",
+     "GUID": "f2001c",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -3485,9 +3485,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "scaleZ": 1.4
      },
      "Nickname": "Dévotion 29",
      "Description": "",
@@ -3500,8 +3500,8 @@
      "CardID": 228,
      "CustomDeck": {
       "2": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/devotion.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/devotion_back.jpg?v=3",
        "NumWidth": 6,
        "NumHeight": 5,
        "BackIsHidden": true,
@@ -3518,15 +3518,15 @@
    "GUID": "aaa003",
    "Name": "Deck",
    "Transform": {
-    "posX": 24.5,
+    "posX": 25,
     "posY": 4.5,
     "posZ": -0.5,
     "rotX": 0,
     "rotY": 180,
     "rotZ": 180,
-    "scaleX": 0.92,
-    "scaleY": 0.92,
-    "scaleZ": 0.6481818181818182
+    "scaleX": 1.8,
+    "scaleY": 1.8,
+    "scaleZ": 1.8
    },
    "Nickname": "Personnages",
    "Description": "",
@@ -3547,8 +3547,8 @@
    ],
    "CustomDeck": {
     "3": {
-     "FaceURL": "https://stfrantic82.github.io/Duat/tts/characters.jpg?v=2",
-     "BackURL": "https://stfrantic82.github.io/Duat/tts/characters_back.jpg?v=2",
+     "FaceURL": "https://stfrantic82.github.io/Duat/tts/characters.jpg?v=3",
+     "BackURL": "https://stfrantic82.github.io/Duat/tts/characters_back.jpg?v=3",
      "NumWidth": 4,
      "NumHeight": 2,
      "BackIsHidden": true,
@@ -3558,7 +3558,7 @@
    },
    "ContainedObjects": [
     {
-     "GUID": "aaa000",
+     "GUID": "f30000",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -3567,9 +3567,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.8,
+      "scaleY": 1.8,
+      "scaleZ": 1.8
      },
      "Nickname": "Sennedjem, l'Artisan",
      "Description": "",
@@ -3582,8 +3582,8 @@
      "CardID": 300,
      "CustomDeck": {
       "3": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/characters.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/characters_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/characters.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/characters_back.jpg?v=3",
        "NumWidth": 4,
        "NumHeight": 2,
        "BackIsHidden": true,
@@ -3594,7 +3594,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa001",
+     "GUID": "f30001",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -3603,9 +3603,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.8,
+      "scaleY": 1.8,
+      "scaleZ": 1.8
      },
      "Nickname": "Méryt, la Paysanne",
      "Description": "",
@@ -3618,8 +3618,8 @@
      "CardID": 301,
      "CustomDeck": {
       "3": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/characters.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/characters_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/characters.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/characters_back.jpg?v=3",
        "NumWidth": 4,
        "NumHeight": 2,
        "BackIsHidden": true,
@@ -3630,7 +3630,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa002",
+     "GUID": "f30002",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -3639,9 +3639,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.8,
+      "scaleY": 1.8,
+      "scaleZ": 1.8
      },
      "Nickname": "Ouserhat, le Prêtre",
      "Description": "",
@@ -3654,8 +3654,8 @@
      "CardID": 302,
      "CustomDeck": {
       "3": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/characters.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/characters_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/characters.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/characters_back.jpg?v=3",
        "NumWidth": 4,
        "NumHeight": 2,
        "BackIsHidden": true,
@@ -3666,7 +3666,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa003",
+     "GUID": "f30003",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -3675,9 +3675,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.8,
+      "scaleY": 1.8,
+      "scaleZ": 1.8
      },
      "Nickname": "Khéty, le Scribe",
      "Description": "",
@@ -3690,8 +3690,8 @@
      "CardID": 303,
      "CustomDeck": {
       "3": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/characters.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/characters_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/characters.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/characters_back.jpg?v=3",
        "NumWidth": 4,
        "NumHeight": 2,
        "BackIsHidden": true,
@@ -3702,7 +3702,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa004",
+     "GUID": "f30004",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -3711,9 +3711,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.8,
+      "scaleY": 1.8,
+      "scaleZ": 1.8
      },
      "Nickname": "Nébet, la Juge",
      "Description": "",
@@ -3726,8 +3726,8 @@
      "CardID": 304,
      "CustomDeck": {
       "3": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/characters.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/characters_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/characters.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/characters_back.jpg?v=3",
        "NumWidth": 4,
        "NumHeight": 2,
        "BackIsHidden": true,
@@ -3738,7 +3738,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa005",
+     "GUID": "f30005",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -3747,9 +3747,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.8,
+      "scaleY": 1.8,
+      "scaleZ": 1.8
      },
      "Nickname": "Isetnofret, l'Embaumeuse",
      "Description": "",
@@ -3762,8 +3762,8 @@
      "CardID": 305,
      "CustomDeck": {
       "3": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/characters.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/characters_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/characters.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/characters_back.jpg?v=3",
        "NumWidth": 4,
        "NumHeight": 2,
        "BackIsHidden": true,
@@ -3774,7 +3774,7 @@
      "SidewaysCard": false
     },
     {
-     "GUID": "aaa006",
+     "GUID": "f30006",
      "Name": "Card",
      "Transform": {
       "posX": 0,
@@ -3783,9 +3783,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 180,
-      "scaleX": 0.92,
-      "scaleY": 0.92,
-      "scaleZ": 0.6481818181818182
+      "scaleX": 1.8,
+      "scaleY": 1.8,
+      "scaleZ": 1.8
      },
      "Nickname": "Amenemhat, l'Intendant",
      "Description": "",
@@ -3798,8 +3798,8 @@
      "CardID": 306,
      "CustomDeck": {
       "3": {
-       "FaceURL": "https://stfrantic82.github.io/Duat/tts/characters.jpg?v=2",
-       "BackURL": "https://stfrantic82.github.io/Duat/tts/characters_back.jpg?v=2",
+       "FaceURL": "https://stfrantic82.github.io/Duat/tts/characters.jpg?v=3",
+       "BackURL": "https://stfrantic82.github.io/Duat/tts/characters_back.jpg?v=3",
        "NumWidth": 4,
        "NumHeight": 2,
        "BackIsHidden": true,
@@ -3822,9 +3822,9 @@
     "rotX": 0,
     "rotY": 180,
     "rotZ": 0,
-    "scaleX": 0.8,
-    "scaleY": 0.8,
-    "scaleZ": 0.8
+    "scaleX": 1.5,
+    "scaleY": 1.5,
+    "scaleZ": 1.5
    },
    "Nickname": "Scarabées",
    "Description": "Réserve de Scarabées",
@@ -3850,9 +3850,9 @@
       "rotX": 0,
       "rotY": 180,
       "rotZ": 0,
-      "scaleX": 0.22,
-      "scaleY": 0.22,
-      "scaleZ": 0.22
+      "scaleX": 0.45,
+      "scaleY": 0.45,
+      "scaleZ": 0.45
      },
      "Nickname": "Scarabée",
      "Description": "",
@@ -3863,7 +3863,7 @@
      "Sticky": true,
      "Tooltip": true,
      "CustomImage": {
-      "ImageURL": "https://stfrantic82.github.io/Duat/tts/scarab.png?v=2",
+      "ImageURL": "https://stfrantic82.github.io/Duat/tts/scarab.png?v=3",
       "ImageSecondaryURL": "",
       "ImageScalar": 1.0,
       "WidthScale": 0.0,
@@ -3887,9 +3887,9 @@
     "rotX": 0,
     "rotY": 180,
     "rotZ": 0,
-    "scaleX": 0.3,
-    "scaleY": 0.3,
-    "scaleZ": 0.3
+    "scaleX": 0.6,
+    "scaleY": 0.6,
+    "scaleZ": 0.6
    },
    "Nickname": "Marqueur Âme (Blue)",
    "Description": "",
@@ -3900,7 +3900,7 @@
    "Sticky": true,
    "Tooltip": true,
    "CustomImage": {
-    "ImageURL": "https://stfrantic82.github.io/Duat/tts/ba_blue.png?v=2",
+    "ImageURL": "https://stfrantic82.github.io/Duat/tts/ba_blue.png?v=3",
     "ImageSecondaryURL": "",
     "ImageScalar": 1.0,
     "WidthScale": 0.0,
@@ -3918,13 +3918,13 @@
    "Transform": {
     "posX": -27.0,
     "posY": 4.2,
-    "posZ": 11,
+    "posZ": 10.5,
     "rotX": 0,
     "rotY": 180,
     "rotZ": 0,
-    "scaleX": 0.22,
-    "scaleY": 0.22,
-    "scaleZ": 0.22
+    "scaleX": 0.45,
+    "scaleY": 0.45,
+    "scaleZ": 0.45
    },
    "Nickname": "Marqueur Gardien (Blue)",
    "Description": "",
@@ -3935,12 +3935,12 @@
    "Sticky": true,
    "Tooltip": true,
    "CustomImage": {
-    "ImageURL": "https://stfrantic82.github.io/Duat/tts/ba_blue.png?v=2",
+    "ImageURL": "https://stfrantic82.github.io/Duat/tts/ba_blue.png?v=3",
     "ImageSecondaryURL": "",
     "ImageScalar": 1.0,
     "WidthScale": 0.0,
     "CustomToken": {
-     "Thickness": 0.12,
+     "Thickness": 0.15,
      "MergeDistancePixels": 15.0,
      "StandUp": false,
      "Stackable": true
@@ -3953,13 +3953,13 @@
    "Transform": {
     "posX": -27.0,
     "posY": 4.5,
-    "posZ": 11,
+    "posZ": 10.5,
     "rotX": 0,
     "rotY": 180,
     "rotZ": 0,
-    "scaleX": 0.22,
-    "scaleY": 0.22,
-    "scaleZ": 0.22
+    "scaleX": 0.45,
+    "scaleY": 0.45,
+    "scaleZ": 0.45
    },
    "Nickname": "Marqueur Gardien (Blue)",
    "Description": "",
@@ -3970,12 +3970,12 @@
    "Sticky": true,
    "Tooltip": true,
    "CustomImage": {
-    "ImageURL": "https://stfrantic82.github.io/Duat/tts/ba_blue.png?v=2",
+    "ImageURL": "https://stfrantic82.github.io/Duat/tts/ba_blue.png?v=3",
     "ImageSecondaryURL": "",
     "ImageScalar": 1.0,
     "WidthScale": 0.0,
     "CustomToken": {
-     "Thickness": 0.12,
+     "Thickness": 0.15,
      "MergeDistancePixels": 15.0,
      "StandUp": false,
      "Stackable": true
@@ -3988,13 +3988,13 @@
    "Transform": {
     "posX": -27.0,
     "posY": 4.8,
-    "posZ": 11,
+    "posZ": 10.5,
     "rotX": 0,
     "rotY": 180,
     "rotZ": 0,
-    "scaleX": 0.22,
-    "scaleY": 0.22,
-    "scaleZ": 0.22
+    "scaleX": 0.45,
+    "scaleY": 0.45,
+    "scaleZ": 0.45
    },
    "Nickname": "Marqueur Gardien (Blue)",
    "Description": "",
@@ -4005,12 +4005,12 @@
    "Sticky": true,
    "Tooltip": true,
    "CustomImage": {
-    "ImageURL": "https://stfrantic82.github.io/Duat/tts/ba_blue.png?v=2",
+    "ImageURL": "https://stfrantic82.github.io/Duat/tts/ba_blue.png?v=3",
     "ImageSecondaryURL": "",
     "ImageScalar": 1.0,
     "WidthScale": 0.0,
     "CustomToken": {
-     "Thickness": 0.12,
+     "Thickness": 0.15,
      "MergeDistancePixels": 15.0,
      "StandUp": false,
      "Stackable": true
@@ -4023,13 +4023,13 @@
    "Transform": {
     "posX": -27.0,
     "posY": 5.1,
-    "posZ": 11,
+    "posZ": 10.5,
     "rotX": 0,
     "rotY": 180,
     "rotZ": 0,
-    "scaleX": 0.22,
-    "scaleY": 0.22,
-    "scaleZ": 0.22
+    "scaleX": 0.45,
+    "scaleY": 0.45,
+    "scaleZ": 0.45
    },
    "Nickname": "Marqueur Gardien (Blue)",
    "Description": "",
@@ -4040,12 +4040,12 @@
    "Sticky": true,
    "Tooltip": true,
    "CustomImage": {
-    "ImageURL": "https://stfrantic82.github.io/Duat/tts/ba_blue.png?v=2",
+    "ImageURL": "https://stfrantic82.github.io/Duat/tts/ba_blue.png?v=3",
     "ImageSecondaryURL": "",
     "ImageScalar": 1.0,
     "WidthScale": 0.0,
     "CustomToken": {
-     "Thickness": 0.12,
+     "Thickness": 0.15,
      "MergeDistancePixels": 15.0,
      "StandUp": false,
      "Stackable": true
@@ -4056,15 +4056,15 @@
    "GUID": "dd0201",
    "Name": "Custom_Token",
    "Transform": {
-    "posX": -25.7,
+    "posX": -24.6,
     "posY": 4.2,
     "posZ": 13,
     "rotX": 0,
     "rotY": 180,
     "rotZ": 0,
-    "scaleX": 0.3,
-    "scaleY": 0.3,
-    "scaleZ": 0.3
+    "scaleX": 0.6,
+    "scaleY": 0.6,
+    "scaleZ": 0.6
    },
    "Nickname": "Marqueur Âme (Yellow)",
    "Description": "",
@@ -4075,7 +4075,7 @@
    "Sticky": true,
    "Tooltip": true,
    "CustomImage": {
-    "ImageURL": "https://stfrantic82.github.io/Duat/tts/ba_gold.png?v=2",
+    "ImageURL": "https://stfrantic82.github.io/Duat/tts/ba_gold.png?v=3",
     "ImageSecondaryURL": "",
     "ImageScalar": 1.0,
     "WidthScale": 0.0,
@@ -4091,15 +4091,15 @@
    "GUID": "de0201",
    "Name": "Custom_Token",
    "Transform": {
-    "posX": -25.7,
+    "posX": -24.6,
     "posY": 4.2,
-    "posZ": 11,
+    "posZ": 10.5,
     "rotX": 0,
     "rotY": 180,
     "rotZ": 0,
-    "scaleX": 0.22,
-    "scaleY": 0.22,
-    "scaleZ": 0.22
+    "scaleX": 0.45,
+    "scaleY": 0.45,
+    "scaleZ": 0.45
    },
    "Nickname": "Marqueur Gardien (Yellow)",
    "Description": "",
@@ -4110,12 +4110,12 @@
    "Sticky": true,
    "Tooltip": true,
    "CustomImage": {
-    "ImageURL": "https://stfrantic82.github.io/Duat/tts/ba_gold.png?v=2",
+    "ImageURL": "https://stfrantic82.github.io/Duat/tts/ba_gold.png?v=3",
     "ImageSecondaryURL": "",
     "ImageScalar": 1.0,
     "WidthScale": 0.0,
     "CustomToken": {
-     "Thickness": 0.12,
+     "Thickness": 0.15,
      "MergeDistancePixels": 15.0,
      "StandUp": false,
      "Stackable": true
@@ -4126,15 +4126,15 @@
    "GUID": "de0202",
    "Name": "Custom_Token",
    "Transform": {
-    "posX": -25.7,
+    "posX": -24.6,
     "posY": 4.5,
-    "posZ": 11,
+    "posZ": 10.5,
     "rotX": 0,
     "rotY": 180,
     "rotZ": 0,
-    "scaleX": 0.22,
-    "scaleY": 0.22,
-    "scaleZ": 0.22
+    "scaleX": 0.45,
+    "scaleY": 0.45,
+    "scaleZ": 0.45
    },
    "Nickname": "Marqueur Gardien (Yellow)",
    "Description": "",
@@ -4145,12 +4145,12 @@
    "Sticky": true,
    "Tooltip": true,
    "CustomImage": {
-    "ImageURL": "https://stfrantic82.github.io/Duat/tts/ba_gold.png?v=2",
+    "ImageURL": "https://stfrantic82.github.io/Duat/tts/ba_gold.png?v=3",
     "ImageSecondaryURL": "",
     "ImageScalar": 1.0,
     "WidthScale": 0.0,
     "CustomToken": {
-     "Thickness": 0.12,
+     "Thickness": 0.15,
      "MergeDistancePixels": 15.0,
      "StandUp": false,
      "Stackable": true
@@ -4161,15 +4161,15 @@
    "GUID": "de0203",
    "Name": "Custom_Token",
    "Transform": {
-    "posX": -25.7,
+    "posX": -24.6,
     "posY": 4.8,
-    "posZ": 11,
+    "posZ": 10.5,
     "rotX": 0,
     "rotY": 180,
     "rotZ": 0,
-    "scaleX": 0.22,
-    "scaleY": 0.22,
-    "scaleZ": 0.22
+    "scaleX": 0.45,
+    "scaleY": 0.45,
+    "scaleZ": 0.45
    },
    "Nickname": "Marqueur Gardien (Yellow)",
    "Description": "",
@@ -4180,12 +4180,12 @@
    "Sticky": true,
    "Tooltip": true,
    "CustomImage": {
-    "ImageURL": "https://stfrantic82.github.io/Duat/tts/ba_gold.png?v=2",
+    "ImageURL": "https://stfrantic82.github.io/Duat/tts/ba_gold.png?v=3",
     "ImageSecondaryURL": "",
     "ImageScalar": 1.0,
     "WidthScale": 0.0,
     "CustomToken": {
-     "Thickness": 0.12,
+     "Thickness": 0.15,
      "MergeDistancePixels": 15.0,
      "StandUp": false,
      "Stackable": true
@@ -4196,15 +4196,15 @@
    "GUID": "de0204",
    "Name": "Custom_Token",
    "Transform": {
-    "posX": -25.7,
+    "posX": -24.6,
     "posY": 5.1,
-    "posZ": 11,
+    "posZ": 10.5,
     "rotX": 0,
     "rotY": 180,
     "rotZ": 0,
-    "scaleX": 0.22,
-    "scaleY": 0.22,
-    "scaleZ": 0.22
+    "scaleX": 0.45,
+    "scaleY": 0.45,
+    "scaleZ": 0.45
    },
    "Nickname": "Marqueur Gardien (Yellow)",
    "Description": "",
@@ -4215,12 +4215,12 @@
    "Sticky": true,
    "Tooltip": true,
    "CustomImage": {
-    "ImageURL": "https://stfrantic82.github.io/Duat/tts/ba_gold.png?v=2",
+    "ImageURL": "https://stfrantic82.github.io/Duat/tts/ba_gold.png?v=3",
     "ImageSecondaryURL": "",
     "ImageScalar": 1.0,
     "WidthScale": 0.0,
     "CustomToken": {
-     "Thickness": 0.12,
+     "Thickness": 0.15,
      "MergeDistancePixels": 15.0,
      "StandUp": false,
      "Stackable": true
@@ -4231,15 +4231,15 @@
    "GUID": "dd0301",
    "Name": "Custom_Token",
    "Transform": {
-    "posX": -24.4,
+    "posX": -22.2,
     "posY": 4.2,
     "posZ": 13,
     "rotX": 0,
     "rotY": 180,
     "rotZ": 0,
-    "scaleX": 0.3,
-    "scaleY": 0.3,
-    "scaleZ": 0.3
+    "scaleX": 0.6,
+    "scaleY": 0.6,
+    "scaleZ": 0.6
    },
    "Nickname": "Marqueur Âme (Purple)",
    "Description": "",
@@ -4250,7 +4250,7 @@
    "Sticky": true,
    "Tooltip": true,
    "CustomImage": {
-    "ImageURL": "https://stfrantic82.github.io/Duat/tts/ba_purple.png?v=2",
+    "ImageURL": "https://stfrantic82.github.io/Duat/tts/ba_purple.png?v=3",
     "ImageSecondaryURL": "",
     "ImageScalar": 1.0,
     "WidthScale": 0.0,
@@ -4266,15 +4266,15 @@
    "GUID": "de0301",
    "Name": "Custom_Token",
    "Transform": {
-    "posX": -24.4,
+    "posX": -22.2,
     "posY": 4.2,
-    "posZ": 11,
+    "posZ": 10.5,
     "rotX": 0,
     "rotY": 180,
     "rotZ": 0,
-    "scaleX": 0.22,
-    "scaleY": 0.22,
-    "scaleZ": 0.22
+    "scaleX": 0.45,
+    "scaleY": 0.45,
+    "scaleZ": 0.45
    },
    "Nickname": "Marqueur Gardien (Purple)",
    "Description": "",
@@ -4285,12 +4285,12 @@
    "Sticky": true,
    "Tooltip": true,
    "CustomImage": {
-    "ImageURL": "https://stfrantic82.github.io/Duat/tts/ba_purple.png?v=2",
+    "ImageURL": "https://stfrantic82.github.io/Duat/tts/ba_purple.png?v=3",
     "ImageSecondaryURL": "",
     "ImageScalar": 1.0,
     "WidthScale": 0.0,
     "CustomToken": {
-     "Thickness": 0.12,
+     "Thickness": 0.15,
      "MergeDistancePixels": 15.0,
      "StandUp": false,
      "Stackable": true
@@ -4301,15 +4301,15 @@
    "GUID": "de0302",
    "Name": "Custom_Token",
    "Transform": {
-    "posX": -24.4,
+    "posX": -22.2,
     "posY": 4.5,
-    "posZ": 11,
+    "posZ": 10.5,
     "rotX": 0,
     "rotY": 180,
     "rotZ": 0,
-    "scaleX": 0.22,
-    "scaleY": 0.22,
-    "scaleZ": 0.22
+    "scaleX": 0.45,
+    "scaleY": 0.45,
+    "scaleZ": 0.45
    },
    "Nickname": "Marqueur Gardien (Purple)",
    "Description": "",
@@ -4320,12 +4320,12 @@
    "Sticky": true,
    "Tooltip": true,
    "CustomImage": {
-    "ImageURL": "https://stfrantic82.github.io/Duat/tts/ba_purple.png?v=2",
+    "ImageURL": "https://stfrantic82.github.io/Duat/tts/ba_purple.png?v=3",
     "ImageSecondaryURL": "",
     "ImageScalar": 1.0,
     "WidthScale": 0.0,
     "CustomToken": {
-     "Thickness": 0.12,
+     "Thickness": 0.15,
      "MergeDistancePixels": 15.0,
      "StandUp": false,
      "Stackable": true
@@ -4336,15 +4336,15 @@
    "GUID": "de0303",
    "Name": "Custom_Token",
    "Transform": {
-    "posX": -24.4,
+    "posX": -22.2,
     "posY": 4.8,
-    "posZ": 11,
+    "posZ": 10.5,
     "rotX": 0,
     "rotY": 180,
     "rotZ": 0,
-    "scaleX": 0.22,
-    "scaleY": 0.22,
-    "scaleZ": 0.22
+    "scaleX": 0.45,
+    "scaleY": 0.45,
+    "scaleZ": 0.45
    },
    "Nickname": "Marqueur Gardien (Purple)",
    "Description": "",
@@ -4355,12 +4355,12 @@
    "Sticky": true,
    "Tooltip": true,
    "CustomImage": {
-    "ImageURL": "https://stfrantic82.github.io/Duat/tts/ba_purple.png?v=2",
+    "ImageURL": "https://stfrantic82.github.io/Duat/tts/ba_purple.png?v=3",
     "ImageSecondaryURL": "",
     "ImageScalar": 1.0,
     "WidthScale": 0.0,
     "CustomToken": {
-     "Thickness": 0.12,
+     "Thickness": 0.15,
      "MergeDistancePixels": 15.0,
      "StandUp": false,
      "Stackable": true
@@ -4371,15 +4371,15 @@
    "GUID": "de0304",
    "Name": "Custom_Token",
    "Transform": {
-    "posX": -24.4,
+    "posX": -22.2,
     "posY": 5.1,
-    "posZ": 11,
+    "posZ": 10.5,
     "rotX": 0,
     "rotY": 180,
     "rotZ": 0,
-    "scaleX": 0.22,
-    "scaleY": 0.22,
-    "scaleZ": 0.22
+    "scaleX": 0.45,
+    "scaleY": 0.45,
+    "scaleZ": 0.45
    },
    "Nickname": "Marqueur Gardien (Purple)",
    "Description": "",
@@ -4390,12 +4390,12 @@
    "Sticky": true,
    "Tooltip": true,
    "CustomImage": {
-    "ImageURL": "https://stfrantic82.github.io/Duat/tts/ba_purple.png?v=2",
+    "ImageURL": "https://stfrantic82.github.io/Duat/tts/ba_purple.png?v=3",
     "ImageSecondaryURL": "",
     "ImageScalar": 1.0,
     "WidthScale": 0.0,
     "CustomToken": {
-     "Thickness": 0.12,
+     "Thickness": 0.15,
      "MergeDistancePixels": 15.0,
      "StandUp": false,
      "Stackable": true
@@ -4406,15 +4406,15 @@
    "GUID": "dd0401",
    "Name": "Custom_Token",
    "Transform": {
-    "posX": -23.1,
+    "posX": -19.8,
     "posY": 4.2,
     "posZ": 13,
     "rotX": 0,
     "rotY": 180,
     "rotZ": 0,
-    "scaleX": 0.3,
-    "scaleY": 0.3,
-    "scaleZ": 0.3
+    "scaleX": 0.6,
+    "scaleY": 0.6,
+    "scaleZ": 0.6
    },
    "Nickname": "Marqueur Âme (Red)",
    "Description": "",
@@ -4425,7 +4425,7 @@
    "Sticky": true,
    "Tooltip": true,
    "CustomImage": {
-    "ImageURL": "https://stfrantic82.github.io/Duat/tts/ba_red.png?v=2",
+    "ImageURL": "https://stfrantic82.github.io/Duat/tts/ba_red.png?v=3",
     "ImageSecondaryURL": "",
     "ImageScalar": 1.0,
     "WidthScale": 0.0,
@@ -4441,15 +4441,15 @@
    "GUID": "de0401",
    "Name": "Custom_Token",
    "Transform": {
-    "posX": -23.1,
+    "posX": -19.8,
     "posY": 4.2,
-    "posZ": 11,
+    "posZ": 10.5,
     "rotX": 0,
     "rotY": 180,
     "rotZ": 0,
-    "scaleX": 0.22,
-    "scaleY": 0.22,
-    "scaleZ": 0.22
+    "scaleX": 0.45,
+    "scaleY": 0.45,
+    "scaleZ": 0.45
    },
    "Nickname": "Marqueur Gardien (Red)",
    "Description": "",
@@ -4460,12 +4460,12 @@
    "Sticky": true,
    "Tooltip": true,
    "CustomImage": {
-    "ImageURL": "https://stfrantic82.github.io/Duat/tts/ba_red.png?v=2",
+    "ImageURL": "https://stfrantic82.github.io/Duat/tts/ba_red.png?v=3",
     "ImageSecondaryURL": "",
     "ImageScalar": 1.0,
     "WidthScale": 0.0,
     "CustomToken": {
-     "Thickness": 0.12,
+     "Thickness": 0.15,
      "MergeDistancePixels": 15.0,
      "StandUp": false,
      "Stackable": true
@@ -4476,15 +4476,15 @@
    "GUID": "de0402",
    "Name": "Custom_Token",
    "Transform": {
-    "posX": -23.1,
+    "posX": -19.8,
     "posY": 4.5,
-    "posZ": 11,
+    "posZ": 10.5,
     "rotX": 0,
     "rotY": 180,
     "rotZ": 0,
-    "scaleX": 0.22,
-    "scaleY": 0.22,
-    "scaleZ": 0.22
+    "scaleX": 0.45,
+    "scaleY": 0.45,
+    "scaleZ": 0.45
    },
    "Nickname": "Marqueur Gardien (Red)",
    "Description": "",
@@ -4495,12 +4495,12 @@
    "Sticky": true,
    "Tooltip": true,
    "CustomImage": {
-    "ImageURL": "https://stfrantic82.github.io/Duat/tts/ba_red.png?v=2",
+    "ImageURL": "https://stfrantic82.github.io/Duat/tts/ba_red.png?v=3",
     "ImageSecondaryURL": "",
     "ImageScalar": 1.0,
     "WidthScale": 0.0,
     "CustomToken": {
-     "Thickness": 0.12,
+     "Thickness": 0.15,
      "MergeDistancePixels": 15.0,
      "StandUp": false,
      "Stackable": true
@@ -4511,15 +4511,15 @@
    "GUID": "de0403",
    "Name": "Custom_Token",
    "Transform": {
-    "posX": -23.1,
+    "posX": -19.8,
     "posY": 4.8,
-    "posZ": 11,
+    "posZ": 10.5,
     "rotX": 0,
     "rotY": 180,
     "rotZ": 0,
-    "scaleX": 0.22,
-    "scaleY": 0.22,
-    "scaleZ": 0.22
+    "scaleX": 0.45,
+    "scaleY": 0.45,
+    "scaleZ": 0.45
    },
    "Nickname": "Marqueur Gardien (Red)",
    "Description": "",
@@ -4530,12 +4530,12 @@
    "Sticky": true,
    "Tooltip": true,
    "CustomImage": {
-    "ImageURL": "https://stfrantic82.github.io/Duat/tts/ba_red.png?v=2",
+    "ImageURL": "https://stfrantic82.github.io/Duat/tts/ba_red.png?v=3",
     "ImageSecondaryURL": "",
     "ImageScalar": 1.0,
     "WidthScale": 0.0,
     "CustomToken": {
-     "Thickness": 0.12,
+     "Thickness": 0.15,
      "MergeDistancePixels": 15.0,
      "StandUp": false,
      "Stackable": true
@@ -4546,15 +4546,15 @@
    "GUID": "de0404",
    "Name": "Custom_Token",
    "Transform": {
-    "posX": -23.1,
+    "posX": -19.8,
     "posY": 5.1,
-    "posZ": 11,
+    "posZ": 10.5,
     "rotX": 0,
     "rotY": 180,
     "rotZ": 0,
-    "scaleX": 0.22,
-    "scaleY": 0.22,
-    "scaleZ": 0.22
+    "scaleX": 0.45,
+    "scaleY": 0.45,
+    "scaleZ": 0.45
    },
    "Nickname": "Marqueur Gardien (Red)",
    "Description": "",
@@ -4565,12 +4565,12 @@
    "Sticky": true,
    "Tooltip": true,
    "CustomImage": {
-    "ImageURL": "https://stfrantic82.github.io/Duat/tts/ba_red.png?v=2",
+    "ImageURL": "https://stfrantic82.github.io/Duat/tts/ba_red.png?v=3",
     "ImageSecondaryURL": "",
     "ImageScalar": 1.0,
     "WidthScale": 0.0,
     "CustomToken": {
-     "Thickness": 0.12,
+     "Thickness": 0.15,
      "MergeDistancePixels": 15.0,
      "StandUp": false,
      "Stackable": true
@@ -4581,15 +4581,15 @@
    "GUID": "dd0501",
    "Name": "Custom_Token",
    "Transform": {
-    "posX": -21.8,
+    "posX": -17.4,
     "posY": 4.2,
     "posZ": 13,
     "rotX": 0,
     "rotY": 180,
     "rotZ": 0,
-    "scaleX": 0.3,
-    "scaleY": 0.3,
-    "scaleZ": 0.3
+    "scaleX": 0.6,
+    "scaleY": 0.6,
+    "scaleZ": 0.6
    },
    "Nickname": "Marqueur Âme (Teal)",
    "Description": "",
@@ -4600,7 +4600,7 @@
    "Sticky": true,
    "Tooltip": true,
    "CustomImage": {
-    "ImageURL": "https://stfrantic82.github.io/Duat/tts/ba_teal.png?v=2",
+    "ImageURL": "https://stfrantic82.github.io/Duat/tts/ba_teal.png?v=3",
     "ImageSecondaryURL": "",
     "ImageScalar": 1.0,
     "WidthScale": 0.0,
@@ -4616,15 +4616,15 @@
    "GUID": "de0501",
    "Name": "Custom_Token",
    "Transform": {
-    "posX": -21.8,
+    "posX": -17.4,
     "posY": 4.2,
-    "posZ": 11,
+    "posZ": 10.5,
     "rotX": 0,
     "rotY": 180,
     "rotZ": 0,
-    "scaleX": 0.22,
-    "scaleY": 0.22,
-    "scaleZ": 0.22
+    "scaleX": 0.45,
+    "scaleY": 0.45,
+    "scaleZ": 0.45
    },
    "Nickname": "Marqueur Gardien (Teal)",
    "Description": "",
@@ -4635,12 +4635,12 @@
    "Sticky": true,
    "Tooltip": true,
    "CustomImage": {
-    "ImageURL": "https://stfrantic82.github.io/Duat/tts/ba_teal.png?v=2",
+    "ImageURL": "https://stfrantic82.github.io/Duat/tts/ba_teal.png?v=3",
     "ImageSecondaryURL": "",
     "ImageScalar": 1.0,
     "WidthScale": 0.0,
     "CustomToken": {
-     "Thickness": 0.12,
+     "Thickness": 0.15,
      "MergeDistancePixels": 15.0,
      "StandUp": false,
      "Stackable": true
@@ -4651,15 +4651,15 @@
    "GUID": "de0502",
    "Name": "Custom_Token",
    "Transform": {
-    "posX": -21.8,
+    "posX": -17.4,
     "posY": 4.5,
-    "posZ": 11,
+    "posZ": 10.5,
     "rotX": 0,
     "rotY": 180,
     "rotZ": 0,
-    "scaleX": 0.22,
-    "scaleY": 0.22,
-    "scaleZ": 0.22
+    "scaleX": 0.45,
+    "scaleY": 0.45,
+    "scaleZ": 0.45
    },
    "Nickname": "Marqueur Gardien (Teal)",
    "Description": "",
@@ -4670,12 +4670,12 @@
    "Sticky": true,
    "Tooltip": true,
    "CustomImage": {
-    "ImageURL": "https://stfrantic82.github.io/Duat/tts/ba_teal.png?v=2",
+    "ImageURL": "https://stfrantic82.github.io/Duat/tts/ba_teal.png?v=3",
     "ImageSecondaryURL": "",
     "ImageScalar": 1.0,
     "WidthScale": 0.0,
     "CustomToken": {
-     "Thickness": 0.12,
+     "Thickness": 0.15,
      "MergeDistancePixels": 15.0,
      "StandUp": false,
      "Stackable": true
@@ -4686,15 +4686,15 @@
    "GUID": "de0503",
    "Name": "Custom_Token",
    "Transform": {
-    "posX": -21.8,
+    "posX": -17.4,
     "posY": 4.8,
-    "posZ": 11,
+    "posZ": 10.5,
     "rotX": 0,
     "rotY": 180,
     "rotZ": 0,
-    "scaleX": 0.22,
-    "scaleY": 0.22,
-    "scaleZ": 0.22
+    "scaleX": 0.45,
+    "scaleY": 0.45,
+    "scaleZ": 0.45
    },
    "Nickname": "Marqueur Gardien (Teal)",
    "Description": "",
@@ -4705,12 +4705,12 @@
    "Sticky": true,
    "Tooltip": true,
    "CustomImage": {
-    "ImageURL": "https://stfrantic82.github.io/Duat/tts/ba_teal.png?v=2",
+    "ImageURL": "https://stfrantic82.github.io/Duat/tts/ba_teal.png?v=3",
     "ImageSecondaryURL": "",
     "ImageScalar": 1.0,
     "WidthScale": 0.0,
     "CustomToken": {
-     "Thickness": 0.12,
+     "Thickness": 0.15,
      "MergeDistancePixels": 15.0,
      "StandUp": false,
      "Stackable": true
@@ -4721,15 +4721,15 @@
    "GUID": "de0504",
    "Name": "Custom_Token",
    "Transform": {
-    "posX": -21.8,
+    "posX": -17.4,
     "posY": 5.1,
-    "posZ": 11,
+    "posZ": 10.5,
     "rotX": 0,
     "rotY": 180,
     "rotZ": 0,
-    "scaleX": 0.22,
-    "scaleY": 0.22,
-    "scaleZ": 0.22
+    "scaleX": 0.45,
+    "scaleY": 0.45,
+    "scaleZ": 0.45
    },
    "Nickname": "Marqueur Gardien (Teal)",
    "Description": "",
@@ -4740,12 +4740,12 @@
    "Sticky": true,
    "Tooltip": true,
    "CustomImage": {
-    "ImageURL": "https://stfrantic82.github.io/Duat/tts/ba_teal.png?v=2",
+    "ImageURL": "https://stfrantic82.github.io/Duat/tts/ba_teal.png?v=3",
     "ImageSecondaryURL": "",
     "ImageScalar": 1.0,
     "WidthScale": 0.0,
     "CustomToken": {
-     "Thickness": 0.12,
+     "Thickness": 0.15,
      "MergeDistancePixels": 15.0,
      "StandUp": false,
      "Stackable": true
@@ -4758,13 +4758,13 @@
    "Transform": {
     "posX": 0,
     "posY": 3.9,
-    "posZ": 17,
+    "posZ": 16.5,
     "rotX": 0,
     "rotY": 180,
     "rotZ": 0,
-    "scaleX": 0.6,
-    "scaleY": 0.6,
-    "scaleZ": 0.6
+    "scaleX": 1.0,
+    "scaleY": 1.0,
+    "scaleZ": 1.0
    },
    "Nickname": "Mise en place",
    "Description": "Choisissez le nombre de joueurs",
@@ -4775,7 +4775,7 @@
    "Sticky": true,
    "Tooltip": true,
    "CustomImage": {
-    "ImageURL": "https://stfrantic82.github.io/Duat/tts/scarab.png?v=2",
+    "ImageURL": "https://stfrantic82.github.io/Duat/tts/scarab.png?v=3",
     "ImageSecondaryURL": "",
     "ImageScalar": 1.0,
     "WidthScale": 0.0,
