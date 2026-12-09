@@ -111,7 +111,7 @@ function setupColor(c, k, n, P, chars, names)
           local nm = card.getName()
           local extra = (string.find(nm, 'Isetnofret') or string.find(nm, 'Amenemhat')) and 1 or 0
           local bag = getObjectFromGUID(SCBAG)
-          for j = 1, nsc + extra do bag.takeObject({position = area(a, 4.6, 0, 4.5 + 0.4 * j), smooth = false}) end
+          for j = 1, nsc + extra do bag.takeObject({position = area(a, 4.6, 2.2 - 1.45 * j, 4.6), smooth = false}) end
         end})
       table.insert(names, k .. '. ' .. CNAMES[COLORS[c]])
     end

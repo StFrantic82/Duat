@@ -53,7 +53,7 @@ for k, (col, img, rgb) in enumerate(COLORS):
 st = tile("aaa005", "Mise en place", U("scarab_disc.jpg"), U("scarab_disc.jpg"), T(0, 3.9, 16.5, 180, 0, 1.2), 0.2, locked=True, shape=2)
 st["Description"] = "Choisissez le nombre de joueurs"
 O.append(st)
-note = base("aaa006", "Notecard", T(-28, 3.9, -18, 180, 0, 1.0), "Duat — mise en place", "")
+note = base("aaa006", "Notecard", T(-27.5, 3.9, 17, 0, 0, 1.0), "Duat — mise en place", "")
 note["Description"] = ("1. Cliquez sur « 2 / 3 / 4 / 5 joueurs » (jeton Scarabée en bas).\n"
     "2. Le script choisit le plateau, place 7 Gardiens face cachée, l'offre de cartes Vie, distribue les Personnages, "
     "tire l'ordre du tour (marqueurs Âme sur le pilier S, 1er joueur en haut) et donne les Scarabées : 1, 2, 2, 3, 3 selon la place "
