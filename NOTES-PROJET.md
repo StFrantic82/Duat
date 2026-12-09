@@ -143,4 +143,4 @@ Vérifier chaque fois qu'il n'y a aucune erreur JavaScript (`pageerror`).
 - Dossier `tts/` (servi par GitHub Pages) : images des decks/plateaux/Gardiens, `Duat.json` (sauvegarde à copier dans `~/Library/Tabletop Simulator/Saves`), `objects.json` + `dev.lua` (rechargement de développement).
 - Générés par `tools/tts_build.py <version>` à partir de `tools/tts_global.lua` (script Global : boutons 2-5 joueurs → mise en place automatique : plateau, 7 Gardiens face cachée, offre de cartes Vie, ordre du tour aléatoire, personnages, Scarabées 1/2/2/3/3, 4 marqueurs Gardien).
 - Cartes : CustomDeck Type 0, cartes carrées (scaleZ = scaleX × 2.17/3.08). Plateaux Custom_Tile scale 3.
-- Reste à valider en jeu : positions de la mise en place pour 2 à 5 joueurs (test à distance bloqué : vue floue dans les captures).
+- Validé en jeu à 4 joueurs (09/12, v5). Pièges TTS : GUID uniques obligatoires (cartes incluses), cartes carrées = taille du grand côté (3,08 u à l'échelle 1), Custom_Token tombent sur la tranche → marqueurs et Scarabées en Custom_Tile ronds (Type 2).
