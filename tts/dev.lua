@@ -71,13 +71,13 @@ function place(n, board, big)
   local life = getObjectFromGUID(LIFE); life.shuffle()
   local slots = big and OFFER45 or OFFER23
   local ns = (n == 4) and 5 or #slots
-  local oz = cz - H / 2 - 1.4
+  local oz = cz - H / 2 - 2.1
   for k = 1, ns do
     life.takeObject({position = {cx + (slots[k] / BW - 0.5) * W, top + 0.5, oz}, rotation = {0, 180, 0}, smooth = false})
   end
   local rx = cx + W / 2
-  life.setPosition({rx + 3, top + 0.5, oz})
-  local dev = getObjectFromGUID(DEV); dev.shuffle(); dev.setPosition({rx + 6.5, top + 0.5, oz})
+  life.setPosition({rx + 2.6, top + 0.5, oz})
+  local dev = getObjectFromGUID(DEV); dev.shuffle(); dev.setPosition({rx + 6.2, top + 0.5, oz})
   getObjectFromGUID(SCBAG).setPosition({cx - W / 2 - 3, top + 0.5, oz})
   -- Joueurs : couleurs, personnages, ordre du tour, Scarabées, marqueurs
   local chars = getObjectFromGUID(CHAR); chars.shuffle()
@@ -103,7 +103,7 @@ function setupColor(c, k, n, P, chars, names)
       soul.setRotation({0, 180, 0}); soul.setPosition(P(100 / BW, 0.80, 0.4 + 0.3 * (n - k))); soul.setLock(false)
       for j = 1, 4 do
         local m = getObjectFromGUID(string.format('de%02x%02x', c, j))
-        m.setRotation({0, a[3], 0}); m.setPosition(area(a, -4.8, 3 - 1.2 * j, 4.5))
+        m.setRotation({0, a[3], 0}); m.setPosition(area(a, -4.6, 3.6 - 1.45 * j, 4.5))
       end
       local nsc = START_SC[k]
       chars.takeObject({position = area(a, 0, 0, 4.6), rotation = {0, a[3], 0}, smooth = false,
@@ -111,14 +111,14 @@ function setupColor(c, k, n, P, chars, names)
           local nm = card.getName()
           local extra = (string.find(nm, 'Isetnofret') or string.find(nm, 'Amenemhat')) and 1 or 0
           local bag = getObjectFromGUID(SCBAG)
-          for j = 1, nsc + extra do bag.takeObject({position = area(a, 4.8, 0, 4.5 + 0.4 * j), smooth = false}) end
+          for j = 1, nsc + extra do bag.takeObject({position = area(a, 4.6, 0, 4.5 + 0.4 * j), smooth = false}) end
         end})
       table.insert(names, k .. '. ' .. CNAMES[COLORS[c]])
     end
 end
 
 function finishSetup(n, rx, top, oz, names)
-  local s = getObjectFromGUID(CHAR); if s then s.setPosition({rx + 10.5, top + 0.5, oz}) end
+  local s = getObjectFromGUID(CHAR); if s then s.setPosition({rx + 10.4, top + 0.5, oz}) end
   table.sort(names)
   broadcastToAll('Duat · ' .. n .. ' joueurs. Ordre du tour : ' .. table.concat(names, ', '), {0.95, 0.8, 0.4})
   broadcastToAll('Scarabées de départ : 1, 2, 2, 3, 3 selon la place (+1 pour Isetnofret et Amenemhat).', {0.8, 0.8, 0.8})
