@@ -154,7 +154,6 @@ Source : texte de règles + visuels envoyés par l'auteur le 03/12 (relevé comp
 - Dévotion : 8–17 et 24–25 respectent cœur noir à gauche / blanc à droite ; 13/17 2 PV par Gardien ; 24/25 3 PV ; 27 1 PV / série ; 28 « / | 1 PV / ⚖ | Scarabée ».
 - Simulation (20 000 parties, IA Facile) : sd persos 0,04 (0,95–1,08), sd cartes Vie 0,13 (0,78–1,40), stats duat_stats_v9.
 - Volumes de ressources des cartes Vie : Agriculture > Artisanat > Connaissance, comme le veut l'auteur (cible du tableur 29/24/19) → 28 (14/14), 24 (12/12), 20 (10/10) ; Ankh 20 (10/10). Ajouts sur 26, 34, 43, 45, 46, 53. sd cartes Vie 0,115.
-- Dévotion aussi : Agriculture 12 (6/6) > Artisanat 10 (5/5) > Connaissance 8 (4/4) ; cartes 9 (Agriculture | 1 PV / 2 ressources | cœur blanc) et 19 (Agriculture | ⚖ | Agriculture).
 
 ## Print & Play et visuels mis à jour (10/12/2026)
 - PDF Print & Play sans dos de cartes : print/duat-print-and-play.pdf (tools/pnp_build.py) — couverture, 2 plateaux en 2 moitiés, Gardiens recto + dos, 12 Personnages, 53 Vie, 28 Dévotion (63 × 63 mm, traits de coupe), marqueurs et Scarabées, feuilles de score (print/feuilles-de-score.pdf, barème à 6 ⚖), règles FR. Bouton « Print & Play » dans l'app.
