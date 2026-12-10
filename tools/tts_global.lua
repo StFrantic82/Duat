@@ -36,7 +36,7 @@ function onLoad(saved)
   if done then broadcastToAll('Duat : il manque des Gardiens dans cette sauvegarde. Rechargez le fichier Duat.json d\'origine.', {1, 0.6, 0.4}) return end
   for n = 2, 5 do
     s.createButton({click_function = 'setup' .. n, function_owner = Global, label = n .. ' joueurs',
-      position = {(n - 3.5) * 4.4, 0.3, 2.6}, rotation = {0, 180, 0}, width = 1800, height = 700, font_size = 360,
+      position = {(n - 3.5) * 4.4, 0.3, 2.6}, rotation = {0, 0, 0}, width = 1800, height = 700, font_size = 360,
       color = {0.95, 0.88, 0.7}, font_color = {0.3, 0.18, 0.05}})
   end
 end
@@ -118,7 +118,7 @@ function setupColor(c, k, n, P, chars, names)
       soul.setRotation({0, 180, 0}); soul.setPosition(P(100 / BW, 0.80, 0.4 + 0.3 * (n - k))); soul.setLock(false)
       for j = 1, 4 do
         local m = getObjectFromGUID(string.format('de%02x%02x', c, j))
-        m.setRotation({0, a[3], 0}); m.setPosition(area(a, -4.6, 3.6 - 1.45 * j, 4.5))
+        m.setLock(false); m.setRotation({0, a[3], 0}); m.setPosition(area(a, -4.6, 3.6 - 1.45 * j, 4.5))
       end
       local nsc = START_SC[k]
       chars.takeObject({position = area(a, 0, 0, 4.6), rotation = {0, a[3], 0}, smooth = false,

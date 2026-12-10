@@ -37,7 +37,7 @@ O.append(tile("b45001", "Plateau 4-5 joueurs", U("board45.jpg"), U("board45.jpg"
 O.append(tile("b23001", "Plateau 2-3 joueurs", U("board23.jpg"), U("board23.jpg"), T(0, 3.8, 12, 180, 0, 3.0, 1.0), 0.2))
 for i in range(9):
     O.append(tile("cc00%02x" % (i + 1), "Gardien", U("guardian%d.jpg" % (i + 1)), U("guardian_back%d.jpg" % (i // 3 + 1)),
-                  T(-26 + (i % 3) * 1.6, 4 + 0.2 * (i // 3), 17, 180, 180, 0.8), 0.06))
+                  T(18 + i * 1.2, 3.9, 19, 180, 180, 0.8), 0.06, locked=True))
 O.append(deck("aaa001", "Cartes Vie", 1, U("life.jpg"), U("life_back.jpg"), 10, 6, ["Vie %d" % (i + 1) for i in range(53)], TC(17.5, 4.5, -0.5)))
 O.append(deck("aaa002", "Cartes Dévotion", 2, U("devotion.jpg"), U("devotion_back.jpg"), 6, 5, ["Dévotion %d" % (i + 1) for i in range(29)], TC(21, 4.5, -0.5)))
 O.append(deck("aaa003", "Personnages", 3, U("characters.jpg"), U("characters_back.jpg"), 4, 2, CHAR_NAMES, TC(26, 4.5, -0.5, 1.25)))
@@ -47,13 +47,13 @@ bag["ContainedObjects"] = [tile("aab001", "Scarabée", U("scarab_disc.jpg"), U("
 O.append(bag)
 for k, (col, img, rgb) in enumerate(COLORS):
     x = -28 + k * 2.2
-    O.append(tile("dd%02x01" % (k + 1), "Marqueur Âme (%s)" % col, U("ba_%s.png" % img), U("ba_%s.png" % img), T(x, 4.2, 14, 180, 0, 0.6), 0.2, shape=2))
+    O.append(tile("dd%02x01" % (k + 1), "Marqueur Âme (%s)" % col, U("ba_%s.png" % img), U("ba_%s.png" % img), T(x, 3.9, 14, 180, 0, 0.6), 0.2, locked=True, shape=2))
     for j in range(4):
-        O.append(tile("de%02x%02x" % (k + 1, j + 1), "Marqueur Gardien (%s)" % col, U("ba_%s.png" % img), U("ba_%s.png" % img), T(x, 4.2, 12 - 1.6 * j, 180, 0, 0.5), 0.15, shape=2))
+        O.append(tile("de%02x%02x" % (k + 1, j + 1), "Marqueur Gardien (%s)" % col, U("ba_%s.png" % img), U("ba_%s.png" % img), T(x, 3.9, 12 - 1.6 * j, 180, 0, 0.5), 0.15, locked=True, shape=2))
 st = tile("aaa005", "Mise en place", U("scarab_disc.jpg"), U("scarab_disc.jpg"), T(0, 3.9, 16.5, 180, 0, 1.2), 0.2, locked=True, shape=2)
 st["Description"] = "Choisissez le nombre de joueurs"
 O.append(st)
-note = base("aaa006", "Notecard", T(-27.5, 3.9, 17, 0, 0, 1.0), "Duat — mise en place", "")
+note = base("aaa006", "Notecard", T(28.5, 3.9, 7, 0, 0, 1.0), "Duat — mise en place", "")
 note["Description"] = ("1. Cliquez sur « 2 / 3 / 4 / 5 joueurs » (jeton Scarabée en bas).\n"
     "2. Le script choisit le plateau, place 7 Gardiens face cachée, l'offre de cartes Vie, distribue les Personnages, "
     "tire l'ordre du tour (marqueurs Âme sur le pilier S, 1er joueur en haut) et donne les Scarabées : 1, 2, 2, 3, 3 selon la place "
