@@ -20,6 +20,7 @@ Méthode suivie :
 3. Copier les mêmes fichiers dans le clone du dépôt, faire un commit (auteur `StFrantic82 <StFrantic82@users.noreply.github.com>`) et un push sur `main`.
 4. Vérifier que les fichiers sont identiques des deux côtés.
 5. Augmenter le paramètre anti-cache `?v=N` dans `index.html` (et sur les images remplacées sans changer de nom) à chaque version (actuellement **v=51**, style.css v=54 : titres des cartes en Papyrus si installée, fond de carte texturé papyrus).
+6. **Google Sheet « Duat – données du jeu »** (https://docs.google.com/spreadsheets/d/1eOYpk2vKfcOk8CMg1I21EQ8ZiTEGzQifGEVsCq5wpus) : demande permanente de l'auteur (10/12/2026), il doit **toujours refléter l'état actuel du jeu dans l'app**. À chaque changement de données (cartes, Personnages, Gardiens, Balance) ou de rapport, lancer `python3 tools/sheet_rows.py` et réécrire les plages : 'Cartes Vie'!C2:I54, 'Personnages'!C2:I11, 'Cartes Dévotion'!B2:D30, 'Gardiens'!C2:G10, 'Balance'!A1:B5 (titres et noms en colonne B inchangés ; colonnes de puissance issues du dernier rapport report-v8.js).
 
 ## Structure de l'app (site statique)
 
