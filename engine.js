@@ -9,16 +9,16 @@
     "13|/|9PV (Balance)|R2", "14|AK|8PV (Balance)|/", "15|/|10PV (Balance)|/",
     "16|SC SC|4PV/ R1R1 (Balance)|R1 CB", "17|R2 CN|5PV/ R2R2 (Balance)|SC SC",
     "18|SC SC|6PV/ R3R3 (Balance)|R3 CB", "19|CN SC|7PV/ AKAK (Balance)|CB SC",
-    "20|R1 AK|1 / R|/", "21|/|1 / R|R3 SC", "22|CN|3 / RR|CB",
-    "23|CN SC AK|1PV/ R1|R1 R1", "24|R1|2PV/ R1|CB AK", "25|R2 AK|2PV/ R1|R1", "26|SC|3PV/ R1|/",
-    "27|R2 SC|2PV/ R2|CB SC AK", "28|R3 CN AK|2PV/ R2|R1 R2", "29|R2|3PV/ R2|CB SC", "30|R1 CN|3PV/ R2|AK",
-    "31|R3 SC|2PV/ R3|R1 CB AK", "32|CN AK|3PV/ R3|R3", "33|R3|3PV/ R3|R2 CB", "34|/|4PV/ R3|SC",
-    "35|R2 CN SC|2PV / CN|/", "36|CN AK|3PV / CN|/", "37|CN|4PV/ CN|/",
-    "38|/|2PV / CB|R3 CB SC", "39|/|3PV / CB|CB AK", "40|/|4PV / CB|CB",
-    "41|R1 AK|2PV / AK|R2 SC", "42|SC|3PV / AK|AK", "43|CN|4PV / AK|CB",
-    "44|CN CN|7PV/R1R1|AK", "45|R1|12PV/R1R1R1|SC SC", "46|R3|7PV/R2R2|CB CB", "47|R1 R2|12PV/R2R2R2|R3",
-    "48|CN CN|10PV/R3R3|AK", "49|R3|16PV/R3R3R3|CB CB", "50|R1 R1 R1|9PV/CNCN|/", "51|CN AK|15PV/CNCNCN|/",
-    "52|/|9PV/CBCB|R2 R2", "53|/|15PV/CBCBCB|R1 R1"
+    "20|R1 AK|2 / RRR|/", "21|/|1 / R|R3 SC", "22|CN|2 / RR|CB",
+    "23|CN SC AK|1PV/ R1R1|R1 R1", "24|R1|1PV/ R1|CB AK", "25|R2 AK|1PV/ R1|R1", "26|SC|2PV/ R1|/",
+    "27|R2 SC|1PV/ R2|CB SC AK", "28|R3 CN AK|1PV/ R2|R1 R2", "29|R2|2PV/ R2|CB SC", "30|R1 CN|2PV/ R2|AK",
+    "31|R3 SC|1PV/ R3|R1 CB AK", "32|CN AK|2PV/ R3|R3", "33|R3|2PV/ R3|R2 CB", "34|/|5PV/ R3R3|SC",
+    "35|R2 CN SC|3PV / CNCN|/", "36|CN AK|3PV / CNCN|/", "37|CN|5PV/ CNCN|/",
+    "38|/|3PV / CBCB|R3 CB SC", "39|/|3PV / CBCB|CB AK", "40|/|5PV/ CBCB|CB",
+    "41|R1 AK|3PV / AKAK|R2 SC", "42|SC|2PV / AK|AK", "43|CN|5PV / AKAK|CB",
+    "44|CN CN|4PV/R1R1|AK", "45|R1|7PV/R1R1R1|SC SC", "46|R3|4PV/R2R2|CB CB", "47|R1 R2|7PV/R2R2R2|R3",
+    "48|CN CN|5PV/R3R3|AK", "49|R3|9PV/R3R3R3|CB CB", "50|R1 R1 R1|4PV/CNCN|/", "51|CN AK|7PV/CNCNCN|/",
+    "52|/|5PV/CBCB|R2 R2", "53|/|8PV/CBCBCB|R1 R1"
   ];
   // 24 cartes Dévotion (101–124) : une seule icône, pas de scoring. Ordre des visuels envoyés par l'auteur.
   // 29 cartes Dévotion (07/12/2026) : "gauche|droite" ; un SC hors cartouche donne 1 Scarabée quand il est visible
@@ -49,8 +49,8 @@
   const CHARS = [
     { id: 1, img: "p01", name: "Sennedjem", L: ["CN", "CN"], R: ["R1"], C: { t: "per", v: 1, icon: "R2", n: 1 } },
     { id: 2, img: "p02", name: "Méryt", L: ["R2"], R: ["CB", "CB"], C: { t: "per", v: 1, icon: "R1", n: 1 } },
-    { id: 3, img: "p03", name: "Ouserhat", L: ["CN"], R: ["R3"], C: { t: "per", v: 2, icon: "AK", n: 1 } },
-    { id: 4, img: "p04", name: "Khéty", L: ["R1"], R: ["CB"], C: { t: "per", v: 1, icon: "R3", n: 1 } },
+    { id: 3, img: "p03", name: "Ouserhat", L: ["CN"], R: ["R3"], C: { t: "per", v: 3, icon: "AK", n: 2 } },
+    { id: 4, img: "p04", name: "Khéty", L: ["R1"], R: ["CB"], C: { t: "per", v: 2, icon: "R3", n: 1 } },
     { id: 5, img: "p05", name: "Nébet", L: ["R3"], R: ["R2"], C: { t: "bal" } },
     { id: 6, img: "p06", name: "Isetnofret", L: ["CN"], R: ["SC"], C: { t: "per", v: 2, icon: "CB", n: 1 } },
     { id: 7, img: "p07", name: "Amenemhat", L: ["SC"], R: ["CB"], C: { t: "per", v: 2, icon: "CN", n: 1 } }
@@ -63,15 +63,15 @@
   // 9 Gardiens : deux exigences (toutes deux à remplir, 1 scarabée dépensé = 1 symbole manquant), PV pour le 1er / le 2e joueur.
   // key = ressource du dos (1–3 Agriculture, 4–6 Artisanat, 7–9 Connaissance), comptée pour l'ordre du tour.
   const GUARDIANS = [
-    { id: 1, name: "Sobek", key: "R1", req: [["R2", 5], ["R3", 4]], pv: [10, 5] },
-    { id: 2, name: "Ouadjet", key: "R1", req: [["R3", 3], ["CN", 4]], pv: [8, 4] },
-    { id: 3, name: "Taouret", key: "R1", req: [["R2", 3], ["CN", 3]], pv: [6, 3] },
-    { id: 4, name: "Horus", key: "R2", req: [["R1", 6], ["CN", 5]], pv: [10, 5] },
-    { id: 5, name: "Sekhmet", key: "R2", req: [["R1", 5], ["R3", 3]], pv: [8, 4] },
-    { id: 6, name: "Khnoum", key: "R2", req: [["R3", 2], ["CB", 3]], pv: [6, 3] },
-    { id: 7, name: "Thot", key: "R3", req: [["R2", 5], ["CB", 5]], pv: [10, 5] },
-    { id: 8, name: "Anubis", key: "R3", req: [["R1", 5], ["CB", 4]], pv: [8, 4] },
-    { id: 9, name: "Heqet", key: "R3", req: [["R1", 4], ["R2", 3]], pv: [6, 3] }
+    { id: 1, name: "Sobek", key: "R1", req: [["R2", 5], ["R3", 4]], pv: [5, 2] },
+    { id: 2, name: "Ouadjet", key: "R1", req: [["R3", 3], ["CN", 4]], pv: [4, 2] },
+    { id: 3, name: "Taouret", key: "R1", req: [["R2", 3], ["CN", 3]], pv: [3, 1] },
+    { id: 4, name: "Horus", key: "R2", req: [["R1", 6], ["CN", 5]], pv: [5, 2] },
+    { id: 5, name: "Sekhmet", key: "R2", req: [["R1", 5], ["R3", 3]], pv: [4, 2] },
+    { id: 6, name: "Khnoum", key: "R2", req: [["R3", 2], ["CB", 3]], pv: [3, 1] },
+    { id: 7, name: "Thot", key: "R3", req: [["R2", 5], ["CB", 5]], pv: [5, 2] },
+    { id: 8, name: "Anubis", key: "R3", req: [["R1", 5], ["CB", 4]], pv: [4, 2] },
+    { id: 9, name: "Heqet", key: "R3", req: [["R1", 4], ["R2", 3]], pv: [3, 1] }
   ];
   // le Gardien de la porte gi (manche gi + 1) est révélé au début de sa manche (le premier dès la mise en place)
   // Un Gardien est révélé à la fin de sa manche : pendant la manche, son dos indique la ressource qui classe les joueurs
@@ -243,9 +243,10 @@
   }
 
   // Balance : PV selon l'écart de cœurs (0, 1 ou 2) et le nombre de ⚖ visibles (1 à 5+) ; écart 3+ = dévoré
-  const BAL_TABLE = { 0: [0, 4, 9, 16, 25, 36], 1: [0, 2, 5, 9, 14, 20], 2: [0, 1, 2, 3, 4, 5] }; // plateau du 07/12, 5 ⚖ au plus
+  const BAL_TABLE = { 0: [0, 1, 4, 9, 16, 25, 36], 1: [0, 1, 3, 6, 10, 15, 21], 2: [0, 1, 2, 3, 4, 5, 6] }; // 10/12 : 6 ⚖ au plus
+  const BAL_MAX = 6;
   const BAL_PV = BAL_TABLE[0];
-  const balPV = (diff, n) => BAL_TABLE[diff] ? BAL_TABLE[diff][Math.min(n, 5)] : 0;
+  const balPV = (diff, n) => BAL_TABLE[diff] ? BAL_TABLE[diff][Math.min(n, BAL_MAX)] : 0;
   const SC_PV = 1;
   const HORUS_PV = [0, 0, 0, 0, 0, 0]; const horusPV = () => 0; // Horus retiré (v2)
   function cardPV(id, side, p, balanced) {
@@ -280,6 +281,9 @@
   const setWeights = (w, set = "classic") => { WS[set] = Object.assign({}, DEF[set], w || {}); };
   const getWeights = (set = "classic") => Object.assign({}, WS[set]);
   const defaultWeights = (set = "classic") => Object.assign({}, DEF[set]);
+  // IA : une ⚖ de plus vaut le gain marginal de la table (croissant), à l'écart de cœurs visé
+  const BALW = 1.3;
+  const balGain = (c, n, left) => { const d = n.diff; if (!BAL_TABLE[d]) return 0; const e = Math.min(BAL_MAX, c.BAL + Math.round(left * 0.3)); return BAL_TABLE[d][Math.min(BAL_MAX, e + 1)] - BAL_TABLE[d][e]; };
   const wOf = (G, p) => p.w || WS[G.set || "classic"];
   function evalPlace(G, p, id, side, w = wOf(G, p)) {
     const c = counts(p), cd = card(id), icons = visIcons(id, side), left = ROUNDS - G.round;
@@ -307,13 +311,13 @@
     const pb = n.diff === 0 ? 0.75 : n.diff === 1 ? 0.55 : n.diff === 2 ? 0.25 : 0;
     const C = cd.C;
     if (C && side !== "U") {
-      if (C.t === "bal") v += w.balIcon * pb;
+      if (C.t === "bal") v += BALW * balGain(c, n, left);
       else if (C.t === "pv") v += C.v * w.flatPV;
       else { let now;
         if (C.icon === "SET" || C.icon === "BAL") { p.t[side].push(id); now = side === "D" ? counts(p)[C.icon] : halfCounts(p, side)[C.icon]; p.t[side].pop(); }
         else now = side === "D" ? counts(p)[C.icon] : halfCounts(p, side)[C.icon] + icons.filter(k => k === C.icon || (C.icon === "R" && /R[123]/.test(k))).length;
         const exp = now + left * w.future * (C.icon === "R" ? 2 : C.icon === "SET" ? 0.4 : C.icon === "BAL" ? 0.5 : 1); v += (Math.floor(exp / C.n) * C.v * 0.7 + Math.floor(now / C.n) * C.v * 0.3) * w.perPV; }
-      if (C.bal) v += w.balIcon * pb; // icône Balance en plus du scoring
+      if (C.bal) v += BALW * balGain(c, n, left); // icône Balance : gain marginal selon la table
     }
     return v;
   }

@@ -128,6 +128,16 @@ Source : texte de règles + visuels envoyés par l'auteur le 03/12 (relevé comp
   - X PV par Gardien non revendiqué.
 - Depuis le 03/12, les cartes Vie du jeu et du catalogue utilisent les visuels complets de l'auteur (`assets/cards/c1–c53.jpg`) ; les parties qui ne comptent pas sont voilées (`.dz`). Les 24 cartes Dévotion aussi (`assets/cards/d101–d124.jpg`, même ordre que `RAW_DEV`), nouveau dos `devback.jpg`. Zoom au survol : ~280 px max.
 
+## Rééquilibrage Balance (10/12/2026) — appliqué
+- Tables ⚖ (6 au plus) : écart 0 = 1/4/9/16/25/36, écart 1 = 1/3/6/10/15/21, écart 2 = 1/2/3/4/5/6.
+- Gardiens : 10/5 → 5/2, 8/4 → 4/2, 6/3 → 3/1.
+- Scorings des cartes 20–53 environ divisés par 2 (voir RAW_CARDS) ; plusieurs « X PV / symbole » deviennent « X PV / paire ». Cartes 1–19 (Balance) inchangées.
+- Khéty : 2 PV / Connaissance ; Ouserhat : 3 PV / paire d'Ankh.
+- IA : une ⚖ vaut le gain marginal de la table (balGain, BALW = 1,3) au lieu d'un poids fixe.
+- Simulation (IA Facile, 16 000 parties) : score moyen 59 / gagnant 70 ; sd persos 0,075, sd cartes 0,17 ; taux de victoire plat selon le nombre de ⚖.
+- Restent : cartes 1–3 trop fortes (1,4–1,6), 4/5/9/12 faibles (~0,8). Visuels (cartes, Gardiens, plateau) à mettre à jour par l'auteur.
+- Stats : clé duat_stats_v8.
+
 ## Tests (scripts recréables)
 
 Tests Playwright sur `http://localhost:8765/index.html` :
