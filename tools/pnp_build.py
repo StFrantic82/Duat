@@ -66,6 +66,7 @@ lines = [
     '  • %d cartes Dévotion' % D['d'],
     '  • Marqueurs : 1 marqueur Âme + 4 marqueurs Gardien par couleur (5 couleurs), 25 jetons Scarabée',
     '  • Feuilles de score (6 par page)',
+    '  • Couvercle (20 × 13 cm) et fond (19,4 × 12,4 cm) d’une boîte télescopique',
     '  • Règles du jeu',
     '',
     'Les visuels des cartes sont provisoires : leurs valeurs suivent l’équilibrage de l’app (10/12/2026).',
@@ -73,6 +74,17 @@ lines = [
 y = H - 90 * mm
 for l in lines:
     c.setFont('Helvetica-Bold' if l.endswith(':') else 'Helvetica', 10.5); c.drawString(30 * mm, y, l); y -= 6.5 * mm
+c.showPage()
+
+# Boîte télescopique : couvercle 20 x 13 cm et fond 19,4 x 12,4 cm (tools/box_build.py)
+subprocess.check_call(['python3', P('tools', 'box_build.py')], stdout=subprocess.DEVNULL)
+header(c, 'Boîte : couvercle (20 × 13 cm) et fond (19,4 × 12,4 cm)', W, H)
+y = H - 18 * mm - 130 * mm
+for f, w_, h_, lab in [('box_cover.jpg', 200, 130, 'Couvercle'), ('box_back.jpg', 194, 124, 'Fond (3 mm de moins de chaque côté)')]:
+    x = (W - w_ * mm) / 2
+    c.drawImage(img(P('print', f)), x, y, w_ * mm, h_ * mm); crop_marks(c, x, y, w_ * mm, h_ * mm, 3 * mm)
+    c.setFont('Helvetica', 7.5); c.setFillColorRGB(*INK); c.drawString(x, y - 4.5 * mm, lab)
+    y -= 124 * mm + 9 * mm
 c.showPage()
 
 # Plateaux : 60 cm × 12 cm, coupés en 3 parties de 20 cm ; 2 parties par page A4
