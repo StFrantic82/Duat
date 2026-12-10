@@ -144,6 +144,7 @@ Source : texte de règles + visuels envoyés par l'auteur le 03/12 (relevé comp
 - 28 cartes Dévotion "gauche|centre|droite" : le centre est un scoring (ou une ⚖) qui compte à gauche/droite/en bas, comme une carte Vie. Visuels provisoires générés (/home/claude/ana/dev/gen.py). « ? » gris = n'importe quelle ressource.
 - Simulation (IA Facile, 12 000 parties) : sd persos 0,05 (0,92–1,09) ; poses Dévotion L 31 % / R 24 % / haut 38 % / bas 7 %, chaque carte a au moins 2 poses fréquentes (sauf 1–6 : côté ou haut).
 - Moteur : icône GUARD (Gardiens revendiqués) utilisable dans les scorings ; halfCounts compte GUARD.
+- Google Sheet des données du jeu (Vie, Dévotion, Personnages, Gardiens, Balance) : https://docs.google.com/spreadsheets/d/1eOYpk2vKfcOk8CMg1I21EQ8ZiTEGzQifGEVsCq5wpus (dossier Drive 1Ajw25NNrRBy1_u7v2ztNNypZV9-bPn5C), écrit à partir du moteur le 10/12.
 
 ## Tests (scripts recréables)
 
