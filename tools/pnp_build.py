@@ -60,7 +60,7 @@ lines = [
     '',
     'Contenu :',
     '  • 2 plateaux Duat (4-5 et 2-3 joueurs) de 60 × 12 cm, chacun en 3 parties de 20 cm',
-    '  • 9 tuiles Gardien (recto) et leurs 9 dos, à coller au verso',
+    '  • 9 tuiles Gardien de 4 × 10 cm avec leur dos (7 par page, à plier et coller)',
     '  • %d cartes Personnage de départ' % len(D['p']),
     '  • %d cartes Vie' % D['c'],
     '  • %d cartes Dévotion' % D['d'],
@@ -93,16 +93,29 @@ for p0 in range(0, len(parts), 2):
         c.setFont('Helvetica', 8.5); c.setFillColorRGB(*INK); c.drawString(x, yy + ph + 3 * mm, label)
     c.showPage()
 
-# Gardiens : 9 recto, puis 9 dos aux mêmes places (36,6 × 91,5 mm, à l'échelle du plateau)
-gw = 165 / 2600 * 600 * 0.96 * mm; gh = gw * 1181 / 472  # à l'échelle du plateau de 60 cm
-for title, files in (('Tuiles Gardien (recto)', [P('tts', 'guardian%d.jpg' % i) for i in range(1, 10)]),
-                     ('Dos des tuiles Gardien (à coller au verso, même position)', [P('tts', 'guardian_back%d.jpg' % ((i - 1) // 3 + 1)) for i in range(1, 10)])):
-    header(c, title, W, H)
-    ox = (W - 5 * gw) / 2; oy = H - 25 * mm - gh
-    for i, f in enumerate(files):
-        x = ox + (i % 5) * gw; yy = oy - (i // 5) * (gh + 8 * mm)
-        c.drawImage(img(f), x, yy, gw, gh); crop_marks(c, x, yy, gw, gh, 3 * mm)
+# Gardiens : tuiles de 4 × 10 cm, 7 par page A4 paysage ; chaque recto a son dos juste en dessous,
+# tourné de 180°, pour plier le long du trait pointillé et coller.
+gw, gh = 40 * mm, 100 * mm
+LW, LH = landscape(A4)
+for p0 in (0, 7):
+    ids = list(range(1, 10))[p0:p0 + 7]
+    c.setPageSize((LW, LH))
+    ox = (LW - len(ids) * gw) / 2 if p0 == 0 else (LW - 7 * gw) / 2; oy = (LH - 2 * gh) / 2
+    for k, gid in enumerate(ids):
+        x = ox + k * gw
+        c.drawImage(img(P('tts', 'guardian%d.jpg' % gid)), x, oy + gh, gw, gh)
+        back = Image.open(P('tts', 'guardian_back%d.jpg' % ((gid - 1) // 3 + 1))).convert('RGB').rotate(180)
+        b = io.BytesIO(); back.save(b, 'JPEG', quality=92); b.seek(0)
+        c.drawImage(ImageReader(b), x, oy, gw, gh)
+    tw = len(ids) * gw
+    c.setStrokeColorRGB(0.45, 0.4, 0.35); c.setLineWidth(0.3)
+    c.rect(ox, oy, tw, 2 * gh)
+    for k in range(1, len(ids)): c.line(ox + k * gw, oy, ox + k * gw, oy + 2 * gh)
+    c.setDash(3, 2); c.line(ox, oy + gh, ox + tw, oy + gh); c.setDash()
+    c.setFont('Helvetica', 7.5); c.setFillColorRGB(*INK)
+    c.drawString(ox, oy + 2 * gh + 1.5 * mm, 'DUAT · Gardiens (4 × 10 cm) – découpez, pliez sur le pointillé et collez recto contre dos')
     c.showPage()
+c.setPageSize(A4)
 
 # Cartes
 card_pages(c, [P('assets', '%s.jpg' % p) for p in D['p']], 'Personnages de départ', upscale=1)
