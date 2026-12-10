@@ -10,15 +10,15 @@
     "16|SC SC|4PV/ R1R1 (Balance)|R1 CB", "17|R2 CN|5PV/ R2R2 (Balance)|SC SC",
     "18|SC SC|6PV/ R3R3 (Balance)|R3 CB", "19|CN SC|7PV/ AKAK (Balance)|CB SC",
     "20|R1 AK|2 / RRR|/", "21|/|1 / R|R3 SC", "22|CN|2 / RR|CB",
-    "23|CN SC AK|1PV/ R1R1|R1 R1", "24|R1|1PV/ R1|CB AK", "25|CN AK|1PV/ R1|R1", "26|SC CN|2PV/ R1|/",
+    "23|CN SC AK|1PV/ R1R1|R1 R1", "24|R1|1PV/ R1|CB AK", "25|CN AK|1PV/ R1|R1", "26|SC CN R2|2PV/ R1|/",
     "27|R2 SC|1PV/ R2|CB AK", "28|R3 CN AK|1PV/ R2|R1", "29|R2|3PV/ R2|CB SC", "30|R1 CN|2PV/ R2|AK",
-    "31|R3 SC|1PV/ R3|CB AK", "32|CN AK|2PV/ R3|R3", "33|R3|3PV/ R3|R2 CB", "34|/|7PV/ R3R3|SC",
+    "31|R3 SC|1PV/ R3|CB AK", "32|CN AK|2PV/ R3|R3", "33|R3|3PV/ R3|R2 CB", "34|R2|7PV/ R3R3|SC",
     "35|R2 CN SC|4PV / CNCN|/", "36|CN AK|3PV / CNCN|/", "37|CN|6PV/ CNCN|/",
     "38|/|4PV / CBCB|R3 CB SC", "39|/|3PV / CBCB|CB AK", "40|/|6PV/ CBCB|CB",
-    "41|R1 AK|3PV / AKAK|R2 SC", "42|SC|2PV / AK|AK", "43|CN|6PV / AKAK|CB",
-    "44|CN CN|4PV/R1R1|AK", "45|R1|8PV/R1R1R1|SC SC", "46|R3|4PV/R2R2|CB CB", "47|R1 R2|7PV/R2R2R2|R3",
+    "41|R1 AK|3PV / AKAK|R2 SC", "42|SC|2PV / AK|AK", "43|CN|6PV / AKAK|CB R2",
+    "44|CN CN|4PV/R1R1|AK", "45|R1 R3|8PV/R1R1R1|SC SC", "46|R3|4PV/R2R2|CB CB R3", "47|R1 R2|7PV/R2R2R2|R3",
     "48|CN CN|5PV/R3R3|AK", "49|R3|9PV/R3R3R3|CB CB", "50|R1 R1 R1|5PV/CNCN|/", "51|CN AK|7PV/CNCNCN|/",
-    "52|/|5PV/CBCB|R2 R2", "53|/|7PV/CBCBCB|R1 R1"
+    "52|/|5PV/CBCB|R2 R2", "53|/|7PV/CBCBCB|R1 R1 R2"
   ];
   // 24 cartes Dévotion (101–124) : une seule icône, pas de scoring. Ordre des visuels envoyés par l'auteur.
   // 29 cartes Dévotion (07/12/2026) : "gauche|droite" ; un SC hors cartouche donne 1 Scarabée quand il est visible
