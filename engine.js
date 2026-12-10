@@ -22,9 +22,12 @@
   ];
   // 24 cartes Dévotion (101–124) : une seule icône, pas de scoring. Ordre des visuels envoyés par l'auteur.
   // 29 cartes Dévotion (07/12/2026) : "gauche|droite" ; un SC hors cartouche donne 1 Scarabée quand il est visible
-  const RAW_DEV = ["CN|R1", "CN|R2", "CN|R3", "CN|SC", "R1|CB", "R2|CB", "R3|CB", "SC|CB",
-    "R1 CN|", "R2 CN|", "R3 CN|", "CN SC|", "|R1 CB", "|R2 CB", "|R3 CB", "|CB SC",
-    "R1|R2", "R1|R3", "R1|SC", "R2|R1", "R2|R3", "R2|SC", "R3|R1", "R3|R2", "R3|SC", "SC|R1", "SC|R2", "SC|R3", "CN|CB"];
+  // 28 cartes Dévotion (10/12/2026) : "gauche|centre|droite" ; le centre est un scoring (comme une carte Vie) ou "/"
+  const RAW_DEV = ["CN|/|R1", "CN|/|R2", "CN|/|R3", "R1|/|CB", "R2|/|CB", "R3|/|CB", "CN|Balance|CB",
+    "CN|1 / RR|CN", "CB|1 / RR|CB", "R1|1PV/ AK|CN", "R2|1PV/ AK|CN", "R3|1PV/ AK|CN", "SC|1PV/ GUARD|CN",
+    "CB|1PV/ AK|R1", "CB|1PV/ AK|R2", "CB|1PV/ AK|R3", "CB|1PV/ GUARD|SC",
+    "R1|Balance|R2", "R1|Balance|R3", "R2|Balance|R1", "R2|Balance|R3", "R3|Balance|R1", "R3|Balance|R2",
+    "SC|2PV|CN", "CB|2PV|SC", "SC|4PV|R2", "R1 R2|2PV/ SET|R3", "AK|1PV/ BAL|/"];
   const tok = s => (s.match(/R[123]|CN|CB|SC|AK/g) || []);
   function parseCenter(s) {
     s = s.trim();
@@ -35,25 +38,30 @@
     const m = s.match(/^(\d+)\s*(?:PV)?\s*(?:\/\s*(.*))?$/);
     const v = +m[1];
     if (!m[2]) return { t: "pv", v, bal };
-    const icons = m[2].match(/BAL|SET|AK|R[123]|CN|CB|R/g);
+    const icons = m[2].match(/GUARD|BAL|SET|AK|R[123]|CN|CB|R/g);
     return { t: "per", v, icon: icons[0], n: icons.length, bal };
   }
   const CARDS = RAW_CARDS.map(l => {
     const [id, L, C, R] = l.split("|");
     return { id: +id, L: tok(L), C: parseCenter(C), R: tok(R) };
   });
-  const DEVOTION = RAW_DEV.map((d, i) => { const [l, r] = d.split("|"); return { id: 101 + i, dev: true, L: tok(l), C: null, R: tok(r) }; });
+  const DEVOTION = RAW_DEV.map((d, i) => { const [l, c, r] = d.split("|"); return { id: 101 + i, dev: true, L: tok(l), C: parseCenter(c), R: tok(r) }; });
   // 7 Personnages de départ (07/12/2026), sans numéro : distribués au hasard.
   // L/R : symboles des cartouches gauche/droit (un Scarabée « SC » à côté du cartouche = 1 jeton Scarabée de plus au départ).
   // C : scoring du Personnage, toujours actif, compté sur tout le jeu (comme une carte posée en bas) ; { t: "bal" } = une Balance ⚖.
   const CHARS = [
-    { id: 1, img: "p01", name: "Sennedjem", L: ["CN", "CN"], R: ["R1"], C: { t: "per", v: 1, icon: "R2", n: 1 } },
+    { id: 1, img: "p01", name: "Sennedjem", L: ["CN", "CN"], R: ["R1"], C: { t: "per", v: 3, icon: "R2", n: 2 } },
     { id: 2, img: "p02", name: "Méryt", L: ["R2"], R: ["CB", "CB"], C: { t: "per", v: 1, icon: "R1", n: 1 } },
     { id: 3, img: "p03", name: "Ouserhat", L: ["CN"], R: ["R3"], C: { t: "per", v: 3, icon: "AK", n: 2 } },
     { id: 4, img: "p04", name: "Khéty", L: ["R1"], R: ["CB"], C: { t: "per", v: 2, icon: "R3", n: 1 } },
     { id: 5, img: "p05", name: "Nébet", L: ["R3"], R: ["R2"], C: { t: "bal" } },
-    { id: 6, img: "p06", name: "Isetnofret", L: ["CN"], R: ["SC"], C: { t: "per", v: 2, icon: "CB", n: 1 } },
-    { id: 7, img: "p07", name: "Amenemhat", L: ["SC"], R: ["CB"], C: { t: "per", v: 2, icon: "CN", n: 1 } }
+    { id: 6, img: "p06", name: "Isetnofret", L: ["CN"], R: ["SC"], C: { t: "per", v: 5, icon: "CB", n: 2 } },
+    { id: 7, img: "p07", name: "Amenemhat", L: ["SC", "SC"], R: [], C: { t: "per", v: 3, icon: "R", n: 4 } },
+    { id: 8, img: "p08", name: "Nakht", L: ["R1", "CN"], R: ["R2", "SC"], C: { t: "pv", v: 5 } },
+    { id: 9, img: "p09", name: "Henouttaouy", L: ["R1"], R: ["R2"], C: { t: "per", v: 2, icon: "SET", n: 1 } },
+    { id: 10, img: "p10", name: "Rekhmirê", L: ["CN"], R: ["R2"], C: { t: "per", v: 3, icon: "GUARD", n: 1 } },
+    { id: 11, img: "p11", name: "Néferet", L: ["R3"], R: ["R1", "CB"], C: { t: "per", v: 1, icon: "BAL", n: 1 } },
+    { id: 12, img: "p12", name: "Tiy", L: ["CN", "SC"], R: ["R1", "SC"], C: { t: "per", v: 1, icon: "AK", n: 1 } }
   ];
   const CHARS_NEW = []; // ancien set « recommandés » retiré
   // Ordre du 1re manche tiré au hasard ; scarabées de départ selon la place : 1, 2, 2, 3, 3
@@ -63,15 +71,15 @@
   // 9 Gardiens : deux exigences (toutes deux à remplir, 1 scarabée dépensé = 1 symbole manquant), PV pour le 1er / le 2e joueur.
   // key = ressource du dos (1–3 Agriculture, 4–6 Artisanat, 7–9 Connaissance), comptée pour l'ordre du tour.
   const GUARDIANS = [
-    { id: 1, name: "Sobek", key: "R1", req: [["R2", 5], ["R3", 4]], pv: [5, 2] },
-    { id: 2, name: "Ouadjet", key: "R1", req: [["R3", 3], ["CN", 4]], pv: [4, 2] },
-    { id: 3, name: "Taouret", key: "R1", req: [["R2", 3], ["CN", 3]], pv: [3, 1] },
-    { id: 4, name: "Horus", key: "R2", req: [["R1", 6], ["CN", 5]], pv: [5, 2] },
-    { id: 5, name: "Sekhmet", key: "R2", req: [["R1", 5], ["R3", 3]], pv: [4, 2] },
-    { id: 6, name: "Khnoum", key: "R2", req: [["R3", 2], ["CB", 3]], pv: [3, 1] },
-    { id: 7, name: "Thot", key: "R3", req: [["R2", 5], ["CB", 5]], pv: [5, 2] },
-    { id: 8, name: "Anubis", key: "R3", req: [["R1", 5], ["CB", 4]], pv: [4, 2] },
-    { id: 9, name: "Heqet", key: "R3", req: [["R1", 4], ["R2", 3]], pv: [3, 1] }
+    { id: 1, name: "Sobek", key: "R1", req: [["R2", 5], ["R3", 4]], pv: [8, 4] },
+    { id: 2, name: "Ouadjet", key: "R1", req: [["R3", 3], ["CN", 4]], pv: [6, 3] },
+    { id: 3, name: "Taouret", key: "R1", req: [["R2", 3], ["CN", 3]], pv: [4, 2] },
+    { id: 4, name: "Horus", key: "R2", req: [["R1", 6], ["CN", 5]], pv: [8, 4] },
+    { id: 5, name: "Sekhmet", key: "R2", req: [["R1", 5], ["R3", 3]], pv: [6, 3] },
+    { id: 6, name: "Khnoum", key: "R2", req: [["R3", 2], ["CB", 3]], pv: [4, 2] },
+    { id: 7, name: "Thot", key: "R3", req: [["R2", 5], ["CB", 5]], pv: [8, 4] },
+    { id: 8, name: "Anubis", key: "R3", req: [["R1", 5], ["CB", 4]], pv: [6, 3] },
+    { id: 9, name: "Heqet", key: "R3", req: [["R1", 4], ["R2", 3]], pv: [4, 2] }
   ];
   // le Gardien de la porte gi (manche gi + 1) est révélé au début de sa manche (le premier dès la mise en place)
   // Un Gardien est révélé à la fin de sa manche : pendant la manche, son dos indique la ressource qui classe les joueurs
@@ -119,6 +127,7 @@
     const add = arr => arr.forEach(k => { if (c[k] !== undefined) c[k]++; });
     add(charOf(p)[h]); p.t[h].forEach(id => add(card(id)[h])); p.t.U.forEach(id => add(card(id)[h])); add(p.tokens.filter(t => t.h === h).map(t => t.k));
     c.R = c.R1 + c.R2 + c.R3; c.SET = Math.min(c.R1, c.R2, c.R3);
+    c.GUARD = p.guardians.length;
     c.BAL = p.t[h].filter(id => { const K = card(id).C; return K && (K.t === "bal" || K.bal); }).length + p.tokens.filter(t => t.k === "BAL" && t.h === h).length;
     return c;
   }

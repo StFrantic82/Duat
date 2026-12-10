@@ -3,7 +3,7 @@ import json, sys
 BASE = "https://stfrantic82.github.io/Duat/tts/"
 V = sys.argv[1] if len(sys.argv) > 1 else "1"
 U = lambda f: BASE + f + "?v=" + V
-CHAR_NAMES = ["Sennedjem, the Craftsman", "Meryt, the Peasant", "Ouserhat, the Priest", "Khety, the Scribe", "Nebet, the Judge", "Isetnofret, the Embalmer", "Amenemhat, the Steward"]
+CHAR_NAMES = ["Sennedjem, the Craftsman", "Meryt, the Peasant", "Ouserhat, the Priest", "Khety, the Scribe", "Nebet, the Judge", "Isetnofret, the Embalmer", "Amenemhat, the Steward", "Nakht, the Boatman", "Henouttaouy, the Merchant", "Rekhmire, the Vizier", "Neferet, the Weaver", "Tiy, the Amulet Maker"]
 GNAMES = ["Sobek", "Ouadjet", "Taouret", "Horus", "Sekhmet", "Khnoum", "Thot", "Anubis", "Heqet"]
 COLORS = [("Blue", "blue", [0.12, 0.34, 0.75]), ("Yellow", "gold", [0.9, 0.7, 0.1]), ("Purple", "purple", [0.5, 0.25, 0.7]), ("Red", "red", [0.8, 0.15, 0.15]), ("Teal", "teal", [0.1, 0.6, 0.6])]
 def T(x, y, z, ry=180, rz=0, s=1.0, sy=None):
@@ -39,8 +39,8 @@ for i in range(9):
     O.append(tile("cc00%02x" % (i + 1), "Guardian", U("guardian%d.jpg" % (i + 1)), U("guardian_back%d.jpg" % (i // 3 + 1)),
                   T(18 + i * 1.2, 3.9, 19, 180, 180, 0.8), 0.06, locked=True))
 O.append(deck("aaa001", "Life cards", 1, U("life.jpg"), U("life_back.jpg"), 10, 6, ["Life %d" % (i + 1) for i in range(53)], TC(17.5, 4.5, -0.5)))
-O.append(deck("aaa002", "Devotion cards", 2, U("devotion.jpg"), U("devotion_back.jpg"), 6, 5, ["Devotion %d" % (i + 1) for i in range(29)], TC(21, 4.5, -0.5)))
-O.append(deck("aaa003", "Characters", 3, U("characters.jpg"), U("characters_back.jpg"), 4, 2, CHAR_NAMES, TC(26, 4.5, -0.5, 1.25)))
+O.append(deck("aaa002", "Devotion cards", 2, U("devotion.jpg"), U("devotion_back.jpg"), 6, 5, ["Devotion %d" % (i + 1) for i in range(28)], TC(21, 4.5, -0.5)))
+O.append(deck("aaa003", "Characters", 3, U("characters.jpg"), U("characters_back.jpg"), 4, 3, CHAR_NAMES, TC(26, 4.5, -0.5, 1.25)))
 bag = base("aaa004", "Infinite_Bag", T(-18, 4.5, -0.5, 180, 0, 1.5), "Scarabs", "Scarab supply")
 bag["ColorDiffuse"] = {"r": 0.1, "g": 0.55, "b": 0.5}
 bag["ContainedObjects"] = [tile("aab001", "Scarab", U("scarab_disc.jpg"), U("scarab_disc.jpg"), T(0, 0, 0, 180, 0, 0.45), 0.15, shape=2)]
@@ -57,7 +57,7 @@ note = base("aaa006", "Notecard", T(28.5, 3.9, 7, 0, 0, 1.0), "Duat — setup", 
 note["Description"] = ("1. Click “2 / 3 / 4 / 5 players” (Scarab token at the top of the table).\n"
     "2. The script picks the board, places 7 face-down Guardians and the Life card offer, deals the Characters, "
     "draws the turn order (Ba markers on the left pillar, first player on top) and gives Scarabs: 1, 2, 2, 3, 3 by turn order "
-    "(+1 for Isetnofret and Amenemhat).\n3. Each player gets 4 Guardian markers. A marker may be spent as a Scarab (it is lost).\n"
+    "(+ the scarabs drawn on the Character).\n3. Each player gets 4 Guardian markers. A marker may be spent as a Scarab (it is lost).\n"
     "4. At the end of each round, click “End of round”: the Guardian of that round is revealed, the remaining card slides to the left with +1 Scarab and the offer is refilled. Then place the Ba markers for the new turn order.\n"
     "To restart: reload the save. To keep a game in progress, use “Save As” with another name (do not overwrite Duat).")
 O.append(note)

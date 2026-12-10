@@ -16,6 +16,7 @@ local AREAS = {
   [4] = {{-11,-12,180},{11,-12,180},{-19,14,0},{19,14,0}},
   [5] = {{-21,-12,180},{0,-12,180},{21,-12,180},{-19,14,0},{19,14,0}},
 }
+EXTRA_SC = {Isetnofret = 1, Amenemhat = 2, Nakht = 1, Tiy = 2}
 done = false
 STATE = {}   -- n, big, board, gates (GUID des Gardiens, porte 1 à 7), round
 
@@ -130,7 +131,8 @@ function setupColor(c, k, n, P, chars, names)
       chars.takeObject({position = area(a, 0, 0, 4.6), rotation = {0, a[3], 0}, smooth = false,
         callback_function = function(card)
           local nm = card.getName()
-          local extra = (string.find(nm, 'Isetnofret') or string.find(nm, 'Amenemhat')) and 1 or 0
+          local extra = 0
+          for key, v in pairs(EXTRA_SC) do if string.find(nm, key) then extra = v end end
           local bag = getObjectFromGUID(SCBAG)
           for j = 1, nsc + extra do bag.takeObject({position = area(a, 4.6, 2.2 - 1.45 * j, 4.6), smooth = false}) end
         end})
@@ -143,7 +145,7 @@ function finishSetup(n, rx, top, oz, names)
   table.sort(names)
   addRoundButton()
   broadcastToAll('Duat · ' .. n .. ' players. Turn order: ' .. table.concat(names, ', '), {0.95, 0.8, 0.4})
-  broadcastToAll('Starting Scarabs: 1, 2, 2, 3, 3 by turn order (+1 for Isetnofret and Amenemhat).', {0.8, 0.8, 0.8})
+  broadcastToAll('Starting Scarabs: 1, 2, 2, 3, 3 by turn order (+ the scarabs drawn on your Character).', {0.8, 0.8, 0.8})
 end
 
 -- ===== Fin de manche =====

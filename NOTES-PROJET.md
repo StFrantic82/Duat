@@ -138,6 +138,13 @@ Source : texte de règles + visuels envoyés par l'auteur le 03/12 (relevé comp
 - Restent : cartes 1–3 trop fortes (1,4–1,6), 4/5/9/12 faibles (~0,8). Visuels (cartes, Gardiens, plateau) à mettre à jour par l'auteur.
 - Stats : clé duat_stats_v8.
 
+## 12 Personnages, 28 cartes Dévotion, Gardiens remontés (10/12/2026)
+- Gardiens : 8/4, 6/3, 4/2 (l'auteur veut qu'on se batte pour eux).
+- 12 Personnages (remplacent les 7) : Sennedjem 3 PV/paire d'Artisanat · Méryt 1 PV/Agriculture · Ouserhat 3 PV/paire d'Ankh · Khéty 2 PV/Connaissance · Nébet ⚖ · Isetnofret 5 PV/paire de cœurs blancs · Amenemhat 3 PV/4 ressources (+2 Scarabées) · Nakht 5 PV · Henouttaouy 2 PV/série · Rekhmirê 3 PV/Gardien · Néferet 1 PV/⚖ · Tiy 1 PV/Ankh (+2 Scarabées). Visuels provisoires (anciennes illustrations retouchées, tools : /home/claude/ana/chars/gen.py).
+- 28 cartes Dévotion "gauche|centre|droite" : le centre est un scoring (ou une ⚖) qui compte à gauche/droite/en bas, comme une carte Vie. Visuels provisoires générés (/home/claude/ana/dev/gen.py). « ? » gris = n'importe quelle ressource.
+- Simulation (IA Facile, 12 000 parties) : sd persos 0,05 (0,92–1,09) ; poses Dévotion L 31 % / R 24 % / haut 38 % / bas 7 %, chaque carte a au moins 2 poses fréquentes (sauf 1–6 : côté ou haut).
+- Moteur : icône GUARD (Gardiens revendiqués) utilisable dans les scorings ; halfCounts compte GUARD.
+
 ## Tests (scripts recréables)
 
 Tests Playwright sur `http://localhost:8765/index.html` :
