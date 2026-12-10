@@ -156,7 +156,7 @@ function compute(f) {
     return { d, all: avg(P, p => p.dirs[d]), win: avg(W, p => p.dirs[d]), lose: avg(Lo, p => p.dirs[d]), share: pct(tk.length, tot), pv: avg(tkS, t => t.pv) }; });
   // économie des scarabées
   const E = k => ({ all: avg(P, p => p.eco[k]), win: avg(W, p => p.eco[k]), lose: avg(Lo, p => p.eco[k]) });
-  r.eco = [["gRiver", L("Ramassés sur la rivière", "Collected from the river"), 1], ["gCard", L("Symboles Scarabée des cartes", "Scarab symbols on cards"), 1], ["gAnubis", L("Anubis", "Anubis"), 1], ["gSc2", L("Jeton Râ « 1 Scarabée »", "Ra token “1 scarab”"), 1],
+  r.eco = [["gRiver", L("Ramassés sur la rivière", "Collected from the river"), 1], ["gCard", L("Symboles Scarabée des cartes", "Scarab symbols on cards"), 1], ["gSc2", L("Jeton Râ « 1 Scarabée »", "Ra token “1 scarab”"), 1],
     ["cardCost", L("Dépensés : cartes", "Spent: cards"), 0], ["dirCost", L("Dépensés : changement de direction", "Spent: direction change"), 0], ["guardCost", L("Dépensés : Gardiens", "Spent: Guardians"), 0]].map(([k, l, g]) => Object.assign({ k, l, g }, E(k)));
   r.eco.push({ k: "left", l: L("Restants en fin de partie", "Left at game end"), all: avg(P, p => p.scLeft), win: avg(W, p => p.scLeft), lose: avg(Lo, p => p.scLeft) });
   // répartition des scarabées restants
@@ -274,6 +274,73 @@ function body(r) {
     <td><span class="dirbar">${["L", "R", "U", "D"].map(d => c.dir[d] ? `<i class="d${d}" style="width:${100 * c.dir[d] / tot}%" title="${DL[d]} ${pct(c.dir[d], tot)}%"></i>` : "").join("")}</span><small>${["L", "R", "U", "D"].filter(d => c.dir[d]).map(d => DL[d].replace(/[^▲▼◀▶]/g, "") + pct(c.dir[d], tot)).join(" ")}</small></td><td>${f1(c.roundA)}</td></tr>`; }).join("")}</table></div>
   <p class="snote">${L("« Prise par » : part des joueurs ayant posé la carte. « Victoires » : taux de victoire de ces joueurs ; « Écart » : en points de % par rapport à la référence. « PV produits » : points rapportés en moyenne par son scoring. Une carte peut gagner souvent parce qu'elle arrive chez un joueur déjà en tête : à lire comme une tendance.", "“Taken by”: share of players who placed the card. “Wins”: win rate of those players; “Gap”: in % points vs the reference. “VP produced”: average points from its scoring. A card may win often because it lands with a player already ahead: read it as a trend.")}</p>`;
 }
+
+/* ---------- Rapport V8 (simulations hors ligne) ---------- */
+function reportHTML() {
+  const R = window.DUAT_REPORT; if (!R) return `<div class="sempty">${L("Rapport indisponible.", "Report unavailable.")}</div>`;
+  const P = v => Math.round(v * 1000) / 10 + "%", ic = U.ic;
+  const cname = id => { const c = D.CHARS.find(x => x.id === id); return c ? c.name : "#" + id; };
+  const wcol = (w, b) => w - b > 0.03 ? "#2e8b3e" : w - b < -0.03 ? "#c0392b" : "";
+  const one = r => { const b = 1 / r.n, ord = ["1er", "2e", "3e", "4e", "5e"];
+    const life = r.life.slice().sort((x, y) => y.wr - x.wr);
+    return `<section class="rsec"><h3>${r.n} ${L("joueurs", "players")} · ${r.games.toLocaleString("fr-FR")} ${L("parties", "games")}</h3>
+    <div class="statgrid">
+      <div class="stat"><b>${f1(r.score)}</b>${L("PV moyens / joueur", "avg VP / player")}</div>
+      <div class="stat"><b>${f1(r.winScore)}</b>${L("PV du gagnant", "winner VP")}</div>
+      <div class="stat"><b>${f1(r.sc.spent)}</b>${L("Scarabées dépensés / joueur", "scarabs spent / player")}</div>
+      <div class="stat"><b>${f1(r.bal.pv)}</b>${L("PV de Balance / joueur", "Balance VP / player")}</div>
+      <div class="stat"><b>${f1(r.gd.tot)}</b>${L("Gardiens revendiqués / joueur", "Guardians claimed / player")}</div></div>
+    <h4>${L("Victoires selon l'ordre de départ", "Wins by starting order")}</h4>
+    <table class="stab"><tr><th>${L("Place au 1er tour", "Seat in round 1")}</th><th>${L("Victoires", "Wins")}</th><th>${L("Attendu", "Expected")}</th></tr>
+      ${r.seat.map((w, k) => `<tr><td>${ord[k]}</td><td><b style="color:${wcol(w, b)}">${P(w)}</b></td><td>${P(b)}</td></tr>`).join("")}</table>
+    <h4>${L("Scarabées (moyenne par joueur)", "Scarabs (average per player)")}</h4>
+    <table class="stab"><tr><th></th><th>${L("Nombre", "Count")}</th></tr>
+      <tr><td>${L("Au départ (ordre + personnage)", "At start (seat + character)")}</td><td>${f1(r.sc.start)}</td></tr>
+      <tr><td>${L("Gagnés (symboles des cartes + rivière)", "Gained (card symbols + river)")}</td><td>${f1(r.sc.gain)}</td></tr>
+      <tr><td><b>${L("Utilisés", "Used")}</b></td><td><b>${f1(r.sc.spent)}</b></td></tr>
+      <tr><td>&nbsp;· ${L("pour prendre les cartes", "to take cards")}</td><td>${f1(r.sc.card)}</td></tr>
+      <tr><td>&nbsp;· ${L("pour changer de direction", "to change direction")}</td><td>${f1(r.sc.dir)}</td></tr>
+      <tr><td>&nbsp;· ${L("pour les Gardiens", "for Guardians")}</td><td>${f1(r.sc.guard)}</td></tr>
+      <tr><td>${L("dont payés avec un marqueur Gardien", "of which paid with a Guardian marker")}</td><td>${f1(r.sc.mk)}</td></tr>
+      <tr><td>${L("Restants en fin de partie (1 PV chacun)", "Left at game end (1 VP each)")}</td><td>${f1(r.sc.left)}</td></tr></table>
+    <h4>${L("Balance et équilibre du cœur", "Balance and heart balance")}</h4>
+    <table class="stab"><tr><th>${L("Écart de cœurs en fin de partie", "Heart gap at game end")}</th><th>${L("Joueurs", "Players")}</th><th>${L("Gagnants", "Winners")}</th></tr>
+      ${["0", "1", "2", L("3+ (dévoré)", "3+ (devoured)")].map((l, k) => `<tr><td>${l}</td><td>${P(r.bal.diff[k])}</td><td>${P(r.bal.diffW[k])}</td></tr>`).join("")}</table>
+    <p class="snote">${L("PV de Balance", "Balance VP")} : <b>${f1(r.bal.pv)}</b> ${L("par joueur", "per player")} (${L("gagnants", "winners")} ${f1(r.bal.pvW)}) · ${L("icônes ⚖ visibles", "visible ⚖ icons")} : ${f1(r.bal.nbal)} ${L("par joueur", "per player")}.</p>
+    <h4>${L("Gardiens", "Guardians")}</h4>
+    <p class="snote">${L("Revendiqués par joueur", "Claimed per player")} : <b>${f1(r.gd.tot)}</b> — ${L("en 1re place", "1st place")} ${f1(r.gd.first)}, ${L("en 2e place", "2nd place")} ${f1(r.gd.second)} · ${L("gagnants", "winners")} ${f1(r.gd.totW)} · ${f1(r.gd.pv)} PV ${L("par joueur", "per player")}.</p>
+    <p class="snote">${L("Origine des PV (par joueur)", "Where VP come from (per player)")} : ${L("cartes", "cards")} ${f1(r.parts.cards)} · ${L("personnage", "character")} ${f1(r.parts.chr)} · Balance ${f1(r.parts.bal)} · ${L("Gardiens", "Guardians")} ${f1(r.parts.guard)} · ${L("scarabées", "scarabs")} ${f1(r.parts.scar)} · ${L("cartes Dévotion posées", "Devotion cards placed")} ${f1(r.dev)}.</p>
+    <h4>${L("Personnages", "Characters")}</h4>
+    <table class="stab"><tr><th>${L("Personnage", "Character")}</th><th>${L("Parties", "Games")}</th><th>${L("Victoires", "Wins")}</th><th>${L("PV du personnage", "Character VP")}</th><th>${L("Score moyen", "Avg score")}</th></tr>
+      ${r.chr.slice().sort((x, y) => y.wr - x.wr).map(c => `<tr><td><img class="sthumb" src="assets/p${String(c.id).padStart(2, "0")}.jpg?v=93" alt=""> ${c.id}. ${esc(cname(c.id))}</td><td>${c.g}</td><td><b style="color:${wcol(c.wr, b)}">${P(c.wr)}</b></td><td>${f1(c.pv)}</td><td>${f1(c.score)}</td></tr>`).join("")}</table>
+    <h4>${L("Cartes Vie", "Life cards")}</h4>
+    <table class="stab cardsT"><tr><th>${L("Carte", "Card")}</th><th>${L("Jouée (parties)", "Played (games)")}</th><th>${L("Victoires quand jouée", "Wins when played")}</th><th>${L("PV produits", "VP produced")}</th><th>${L("Manche", "Round")}</th><th>◀ / ▶ / ▲ / ▼</th></tr>
+      ${life.map(c => `<tr><td><div class="cthumb"><img class="cimg" src="assets/cards/c${c.id}.jpg?v=93" alt="${c.id}" loading="lazy"><b>${c.id}</b></div></td><td>${P(c.take)}</td><td><b style="color:${wcol(c.wr, b)}">${P(c.wr)}</b></td><td>${f1(c.pv)}</td><td>${f1(c.round)}</td><td><small>${["L", "R", "U", "D"].map(d => Math.round(100 * c.sides[d])).join(" / ")} %</small></td></tr>`).join("")}</table></section>`; };
+  return `<div class="simbox"><b>${L("Rapport", "Report")} ${R.version} · ${R.date}</b> <span class="simhint">${L("Toutes les IA jouent au mieux (règles entraînées) et cherchent à bloquer leurs adversaires : elles prennent plus volontiers la carte qui servirait le plus à un adversaire, surtout au meneur.", "All AIs play their best (trained rules) and try to block opponents: they favour taking the card that would help an opponent most, especially the leader.")}</span>
+    <button type="button" data-view="stats">${L("◀ Retour aux statistiques", "◀ Back to statistics")}</button><button type="button" class="primary" data-act="pdf">📄 ${L("Exporter en PDF", "Export as PDF")}</button> <span class="simprog" id="pdfMsg"></span></div>
+    <p class="snote">${L("« Victoires » : part des parties gagnées (victoire partagée comptée en fraction). Référence équilibrée : 50 % à 2 joueurs, 25 % à 4. En vert : au moins 3 points au-dessus ; en rouge : 3 points en dessous. « Jouée » : part des parties où un joueur a posé la carte. Cliquez sur un en-tête pour trier.", "“Wins”: share of games won (shared wins count as a fraction). Balanced reference: 50% at 2 players, 25% at 4. Green: at least 3 points above; red: 3 points below. “Played”: share of games where a player placed the card. Click a header to sort.")}</p>
+    <div class="rcols">${R.r.map(one).join("")}</div>`;
+}
+/* ---------- Export PDF de l'onglet ---------- */
+const loadJS = src => new Promise((ok, ko) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
+async function exportPDF() {
+  const el = $("#statsBody"), m = $("#pdfMsg"), say = t => { const e = $("#pdfMsg"); if (e) e.textContent = t; };
+  say(L("Préparation du PDF…", "Preparing PDF…"));
+  try {
+    await loadJS("vendor/html2canvas.min.js");
+    await loadJS("vendor/jspdf.umd.min.js");
+    el.classList.add("pdfmode");
+    const cv = await window.html2canvas(el, { scale: 1.6, backgroundColor: "#fbf6ea", useCORS: true, windowWidth: 1100, ignoreElements: n => n.classList && (n.classList.contains("noprint") || n.tagName === "BUTTON" || n.tagName === "INPUT") });
+    el.classList.remove("pdfmode");
+    const pdf = new window.jspdf.jsPDF({ unit: "mm", format: "a4" }), W = 190, pageH = 277, pxPerMm = cv.width / W, sliceH = Math.floor(pageH * pxPerMm);
+    for (let y = 0, k = 0; y < cv.height; y += sliceH, k++) {
+      const c = document.createElement("canvas"); c.width = cv.width; c.height = Math.min(sliceH, cv.height - y);
+      c.getContext("2d").drawImage(cv, 0, y, cv.width, c.height, 0, 0, cv.width, c.height);
+      if (k) pdf.addPage(); pdf.addImage(c.toDataURL("image/jpeg", 0.9), "JPEG", 10, 10, W, c.height / pxPerMm);
+    }
+    pdf.save(view === "report" ? "duat-rapport-v8.pdf" : "duat-statistiques.pdf"); say(L("PDF téléchargé", "PDF downloaded"));
+  } catch (e) { el.classList.remove("pdfmode"); console.warn(e); say(L("Export direct impossible ici : utilisez la fenêtre d'impression (« Enregistrer en PDF »).", "Direct export not possible here: use the print window (“Save as PDF”).")); try { document.body.classList.add("printstats"); window.print(); } finally { document.body.classList.remove("printstats"); } }
+}
 let view = "stats";
 // Tri des tableaux : clic sur un en-tête (2e clic = ordre inverse). L'état est gardé entre deux rendus.
 const sortSt = {};
@@ -300,6 +367,7 @@ function sortable(B) {
 function render() {
   const B = $("#statsBody"); if (!B) return;
   if (view === "train") { B.innerHTML = trainHTML(); sortable(B); return; }
+  if (view === "report") { B.innerHTML = reportHTML(); sortable(B); return; }
   const r = compute(filt);
   const me = r.me || compute({ src: "all", n: "all" }).me || { n: 0 };
   const hdr = `<div class="simbox"><b>${L("Simuler des parties entre IA", "Simulate AI games")}</b>
@@ -308,6 +376,7 @@ function render() {
      <span class="simset">${L("IA", "AI")} <span class="sseg">${[[1, L("Facile", "Easy")], [2, L("Avancé", "Advanced")], [3, L("Expert", "Expert")]].map(([v, l]) => `<button type="button" data-sl="${v}" aria-pressed="${simL === v}">${l}</button>`).join("")}</span> <span class="simhint">· ${simL === 1 ? L("instantané", "instant") : simL === 2 ? L("environ 1 s par partie", "about 1 s per game") : L("plusieurs secondes par partie", "several seconds per game")}</span></span>
      <button type="button" class="primary" id="simGo" ${running || training ? "disabled" : ""}>${L("Lancer", "Run")}</button><button type="button" id="simStop" ${running ? "" : "disabled"}>${L("Arrêter", "Stop")}</button>
      <span class="simprog" id="simProg">${msg}</span>
+     <button type="button" data-view="report" class="primary">📊 ${L("Rapport V8 (20 000 parties)", "V8 report (20,000 games)")}</button><button type="button" data-act="pdf">📄 ${L("Exporter en PDF", "Export as PDF")}</button><span class="simprog" id="pdfMsg"></span>
      <button type="button" data-act="clear" class="clearTop ${confirmClear ? "danger" : ""}">${confirmClear ? L("Confirmer l'effacement", "Confirm reset") : "🗑 " + L("Effacer les statistiques", "Reset statistics")}</button></div>
    ${me && me.n ? `<p class="snote">${L("Vos parties", "Your games")} : <b>${me.n}</b> · ${L("victoires", "wins")} <b>${me.w}</b> (${pct(me.w, me.n)}%) · ${L("meilleur score", "best score")} <b>${me.best}</b> · ${L("moyenne", "average")} <b>${f1(me.avg)}</b> · ${L("dévoré", "devoured")} ${me.dev}×</p>` : ""}
    <div class="sfilters"><span>${L("Parties", "Games")} :</span>${seg("src", [["all", L("Toutes", "All")], ["human", L("Avec vous", "With you")], ["sim", L("Simulations IA", "AI simulations")]])}
@@ -321,6 +390,8 @@ function render() {
 }
 function onClick(e) {
   const b = e.target.closest("button"); if (!b || !$("#statsBody") || !$("#statsBody").contains(b)) return;
+  if (b.dataset.view) { view = b.dataset.view; render(); const B = $("#statsBody"); if (B && B.parentNode) B.parentNode.scrollTop = 0; return; }
+  if (b.dataset.act === "pdf") { exportPDF(); return; }
   if (b.dataset.f) { const k = b.dataset.f; filt[k] = k === "minG" ? +b.dataset.v : b.dataset.v; confirmClear = false; render(); return; }
   if (b.dataset.sp) { simP = b.dataset.sp; render(); return; }
   if (b.dataset.sl) { simL = +b.dataset.sl; render(); return; }

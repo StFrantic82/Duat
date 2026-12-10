@@ -449,3 +449,10 @@ th.sortable[data-sdir="desc"]::after{content:"▼";opacity:.9}
 /* Gardiens : 3e revendicateur et suivants, empilés sur le 2e cercle */
 .gslot img.gown.kx1{transform:translate(-22%,-30%)}.gslot img.gown.kx2{transform:translate(22%,-30%)}.gslot img.gown.kx3{transform:translate(0,-60%)}
 .chip img.mkic{height:20px;width:auto}
+
+.rcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:18px;align-items:start}
+.rsec h3{font-family:"Marcellus SC",serif;margin:8px 0}.rsec h4{margin:16px 0 6px}
+.rsec .stat b{font-size:26px}
+#statsBody.pdfmode{width:1100px;background:#fbf6ea}
+#statsBody.pdfmode .rcols{grid-template-columns:1fr 1fr}
+@media print{body.printstats *{visibility:hidden}body.printstats #statsBody,body.printstats #statsBody *{visibility:visible}body.printstats #statsBody{position:absolute;left:0;top:0;width:100%}body.printstats #statsBody button{display:none}}
