@@ -49,7 +49,7 @@ for k, (col, img, rgb) in enumerate(COLORS):
     x = -28 + k * 2.2
     O.append(tile("dd%02x01" % (k + 1), "Ba marker (%s)" % col, U("ba_%s.png" % img), U("ba_%s.png" % img), T(x, 3.9, 14, 180, 0, 0.32), 0.2, locked=True, shape=2))
     for j in range(4):
-        O.append(tile("de%02x%02x" % (k + 1, j + 1), "Guardian marker (%s)" % col, U("ba_%s.png" % img), U("ba_%s.png" % img), T(x, 3.9, 12 - 1.6 * j, 180, 0, 0.5), 0.15, locked=True, shape=2))
+        O.append(tile("de%02x%02x" % (k + 1, j + 1), "Guardian marker (%s)" % col, U("ba_%s.png" % img), U("ba_%s.png" % img), T(x, 3.9, 12 - 1.6 * j, 180, 0, 0.4), 0.15, locked=True, shape=2))
 st = tile("aaa005", "Setup", U("scarab_disc.jpg"), U("scarab_disc.jpg"), T(0, 3.9, 16.5, 180, 0, 1.2), 0.2, locked=True, shape=2)
 st["Description"] = "Choose the number of players"
 O.append(st)
