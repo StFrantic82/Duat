@@ -364,11 +364,23 @@
     }
     return v;
   }
+  // Blocage : valeur d'une carte pour l'adversaire qui en profiterait le plus (le meneur compte davantage)
+  function denyMap(G, p) {
+    const opp = G.players.filter(q => q !== p); if (!opp.length) return null;
+    const tot = q => { const r = score(G).rows[q.i]; return r.total; }, lead = Math.max(...opp.map(tot)), me = tot(p);
+    const m = {}; let sum = 0, k = 0;
+    G.offer.forEach(o => { if (!o) return; let best = 0;
+      opp.forEach(q => { const wq = wOf(G, q); let b = -1e9; SIDES.forEach(s => { const v = evalPlace(G, q, o.card, s, wq); if (v > b) b = v; }); b *= tot(q) >= lead && lead >= me ? 1.25 : 1; if (b > best) best = b; });
+      m[o.card] = best; sum += best; k++; });
+    Object.keys(m).forEach(id => m[id] -= sum / k); // relatif à l'offre : on ne paie que l'écart
+    return m;
+  }
   function botChoose(G, p) {
     const w = wOf(G, p); let best = null;
+    const dm = p.block ? denyMap(G, p) : null;
     options(G, p).forEach(({ slot, side, cost, mk }) => {
       const o = G.offer[slot];
-      const v = evalPlace(G, p, o.card, side, w) - cost * w.cost - mkPen(G, mk, w) + o.sc * w.river + G.r() * 0.3;
+      const v = evalPlace(G, p, o.card, side, w) - cost * w.cost - mkPen(G, mk, w) + o.sc * w.river + G.r() * 0.3 + (dm ? p.block * dm[o.card] : 0);
       if (!best || v > best.v) best = { slot, side, v };
     });
     return best;
@@ -490,8 +502,9 @@
       })
     };
   }
-  async function simGame(n, seed, ws, set, lv) {
+  async function simGame(n, seed, ws, set, lv, block) {
     const G = newGame({ seed, set, players: Array.from({ length: n }, (_, i) => ({ name: "IA " + (i + 1), bot: true })) });
+    if (block) G.players.forEach((p, i) => { p.block = Array.isArray(block) ? block[i] : block; });
     if (ws) G.players.forEach((p, i) => { if (ws[i]) p.w = ws[i]; });
     if (lv) { G.players.forEach((p, i) => { p.lvl = Array.isArray(lv) ? lv[i] : lv; }); G.lvl = Array.isArray(lv) ? Math.max(...lv) : lv; }
     let k = 0;
@@ -499,6 +512,6 @@
     while (!G.over && k++ < 200) await playTurn(G, await chooseMove(G, curPlayer(G)), H);
     return G;
   }
-  const API = { BAL_PV, BAL_TABLE, balPV, SC_PV, DEVOTION, MAX_CLAIMS, MARKERS, freeMk, guardCost, claimersOf, botDev, isRev, HORUS_PV, horusPV, LEVELS, chooseMove, hooksFor, mcClaim, finishTurn, mcChoose, cloneG, DEFAULT_W, DEFAULT_W_NEW, defaultWeights, CHARS_NEW, START_SC, ALL_CHARS, charPV, charSC, setWeights, getWeights, summary, simGame, HALF_TOKENS, SIDES, OPP, halfCounts, cardsPV, cardPV, visIcons, scoringCards, CARDS, CHARS, GUARDIANS, RA_TOKENS, DEVOUR, ROUNDS, newGame, counts, metric, card, charOf, claimable, sideCost, options, curPlayer, playTurn, score, botChoose, botRa, botClaim, botHooks, evalPlace };
+  const API = { denyMap, BAL_PV, BAL_TABLE, balPV, SC_PV, DEVOTION, MAX_CLAIMS, MARKERS, freeMk, guardCost, claimersOf, botDev, isRev, HORUS_PV, horusPV, LEVELS, chooseMove, hooksFor, mcClaim, finishTurn, mcChoose, cloneG, DEFAULT_W, DEFAULT_W_NEW, defaultWeights, CHARS_NEW, START_SC, ALL_CHARS, charPV, charSC, setWeights, getWeights, summary, simGame, HALF_TOKENS, SIDES, OPP, halfCounts, cardsPV, cardPV, visIcons, scoringCards, CARDS, CHARS, GUARDIANS, RA_TOKENS, DEVOUR, ROUNDS, newGame, counts, metric, card, charOf, claimable, sideCost, options, curPlayer, playTurn, score, botChoose, botRa, botClaim, botHooks, evalPlace };
   if (typeof module !== "undefined") module.exports = API; else root.DUAT = API;
 })(this);

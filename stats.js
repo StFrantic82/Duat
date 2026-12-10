@@ -190,7 +190,7 @@ function compute(f) {
 }
 
 /* ---------- affichage ---------- */
-let filt = { src: "all", n: "all", set: "all", lvl: "3", sort: "wr", minG: 10 }, simN = 50, simP = "mix", confirmClear = false, msg = "";
+let filt = { src: "all", n: "all", set: "all", lvl: "all", sort: "wr", minG: 10 }, simN = 50, simP = "mix", confirmClear = false, msg = "";
 const seg = (key, opts) => `<div class="sseg">${opts.map(([v, l]) => `<button type="button" data-f="${key}" data-v="${v}" aria-pressed="${String(filt[key]) === String(v)}">${l}</button>`).join("")}</div>`;
 const DIRL = () => ({ L: L("◀ Gauche", "◀ Left"), R: L("Droite ▶", "Right ▶"), U: L("▲ Haut", "▲ Top"), D: L("▼ Bas", "▼ Bottom") });
 const th3 = () => `<th>${L("Tous", "All")}</th><th>${L("Gagnants", "Winners")}</th><th>${L("Perdants", "Losers")}</th>`;
@@ -325,7 +325,7 @@ function onClick(e) {
   if (b.dataset.sp) { simP = b.dataset.sp; render(); return; }
   if (b.dataset.sl) { simL = +b.dataset.sl; render(); return; }
   if (b.id === "simGo") {
-    simN = Math.max(1, Math.min(5000, +$("#simN").value || 100)); msg = L("Démarrage…", "Starting…"); render();
+    simN = Math.max(1, Math.min(5000, +$("#simN").value || 100)); msg = L("Démarrage…", "Starting…"); if (filt.lvl !== "all") filt.lvl = String(simL); if (filt.src === "human") filt.src = "all"; render();
     simulate(simN, simP, (k, n, done) => { msg = done ? L("Terminé", "Done") + ` · ${n}` : `${k} / ${n}`; if (done) render(); else { const el = $("#simProg"); if (el) el.innerHTML = `${bar(k, n)} ${msg}`; } });
     setTimeout(render, 30); return;
   }
