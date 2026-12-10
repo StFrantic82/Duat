@@ -128,6 +128,16 @@ Source : texte de règles + visuels envoyés par l'auteur le 03/12 (relevé comp
   - X PV par Gardien non revendiqué.
 - Depuis le 03/12, les cartes Vie du jeu et du catalogue utilisent les visuels complets de l'auteur (`assets/cards/c1–c53.jpg`) ; les parties qui ne comptent pas sont voilées (`.dz`). Les 24 cartes Dévotion aussi (`assets/cards/d101–d124.jpg`, même ordre que `RAW_DEV`), nouveau dos `devback.jpg`. Zoom au survol : ~280 px max.
 
+## V8 du jeu (10/12/2026) — RÉFÉRENCE ACTUELLE
+- Source de vérité : tableur de l'auteur « DUAT-V8 » (Google Sheet 1B2ISOG2I2k2F83M8xnXMBCAccxFzJMPcCAlt2N1DEFo). Les sections « Rééquilibrage », « 12 Personnages » et « Passe d'équilibrage » plus bas sont remplacées par la V8 (historique seulement).
+- Cartes Vie : onglet « Cartes Vie - V3 » repris tel quel (D1 → AK, DD → AK AK) ; visuels régénérés provisoirement par /home/claude/ana/life/gen.py.
+- 29 cartes Dévotion sans scoring (ressources seules, centre vide) : visuels originaux de l'auteur (d101–d129, restaurés depuis le commit 6480308~1).
+- 10 Personnages : Sennedjem, Méryt, Ouserhat, Khéty, Nébet, Isetnofret, Amenemhat (visuels d'origine, Méryt/Khéty retouchés) + 3 sans nom dans le tableur, nommés provisoirement Nakht (Batelier), Henouttaouy (Marchande), Tiy (Faiseuse d'amulettes) avec d'anciennes illustrations.
+- Gardiens 10/5, 8/4, 6/3. Balance (5 ⚖ au plus) : écart 0 = 3/7/12/18/25 ; écart 1 = 2/5/8/11/15 ; écart 2 = 1/2/3/4/5 (onglet « Plateau », pas le texte MECA qui a encore les anciennes valeurs).
+- Non repris : MECA parle de 8 Personnages, 1 Scarabée chacun et ordre par numéros — l'app garde l'ordre aléatoire et les Scarabées de départ 1/2/2/3/3 (à confirmer avec l'auteur).
+- Simulation de référence V8 (20 000 parties, IA Facile) : moyenne 88,7, gagnant 106,3 ; sd persos 0,164 (Khéty 1,40 fort, Nébet 0,77 faible) ; sd cartes Vie 0,244 (fortes 1, 2, 3, 6, 22, 36, 39 ; faibles 12, 13, 15, 16) ; Dévotion posée en haut 91 %. Équilibrage à faire plus tard.
+- Google Sheet « Duat – données du jeu » réécrit avec la V8 + colonnes de puissance. Stats : duat_stats_v10. TTS v23. Print & Play et feuilles de score régénérés.
+
 ## Rééquilibrage Balance (10/12/2026) — appliqué
 - Tables ⚖ (6 au plus) : écart 0 = 1/4/9/16/25/36, écart 1 = 1/3/6/10/15/21, écart 2 = 1/2/3/4/5/6.
 - Gardiens : 10/5 → 5/2, 8/4 → 4/2, 6/3 → 3/1.

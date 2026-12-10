@@ -1,33 +1,68 @@
 /* DUAT — moteur de règles + bots (données issues de l'Excel de l'auteur) */
 (function (root) {
   // Cartes Vie v2 (visuels du 03/12/2026). Icônes : R1 Agriculture, R2 Artisanat, R3 Connaissance, CN/CB cœurs, SC scarabée, AK Ankh
+  // Cartes Vie : tableur de l'auteur DUAT V8 (« Cartes Vie - V3 »), référence du 10/12/2026
   const RAW_CARDS = [
-    "1|R1 R2 CN CN|Balance|R3 SC", "2|R2|Balance|R3 CB CB SC R2", "3|R3 CN SC|Balance|R1 R1 CB",
-    "4|R1 R1 CN CN SC|Balance|SC SC", "5|SC SC|Balance|R2 R2 CB CB R1", "6|R3 SC|Balance|R1 R2 AK",
-    "7|R3|2PV (Balance)|R1 R1 R1", "8|R2 R2|3PV (Balance)|R3 R2", "9|R1 R1|6PV (Balance)|CB SC",
-    "10|AK|5PV (Balance)|R3 CB", "11|R2 CN|6PV (Balance)|AK", "12|R3|9PV (Balance)|SC",
-    "13|/|9PV (Balance)|R2", "14|AK|6PV (Balance)|/", "15|/|10PV (Balance)|/",
-    "16|SC SC|4PV/ R1R1 (Balance)|R1 CB", "17|R2 CN|5PV/ R2R2 (Balance)|SC SC",
-    "18|SC SC|6PV/ R3R3 (Balance)|R3 CB", "19|CN SC|7PV/ AKAK (Balance)|CB SC",
-    "20|R1 AK|2 / RRR|/", "21|/|1 / R|R3 SC", "22|CN|2 / RR|CB",
-    "23|CN SC AK|1PV/ R1R1|R1 R1", "24|R1|1PV/ R1|CB AK", "25|CN AK|1PV/ R1|R1", "26|SC CN R2|2PV/ R1|/",
-    "27|R2 SC|1PV/ R2|CB AK", "28|R3 CN AK|1PV/ R2|R1", "29|R2|3PV/ R2|CB SC", "30|R1 CN|2PV/ R2|AK",
-    "31|R3 SC|1PV/ R3|CB AK", "32|CN AK|2PV/ R3|R3", "33|R3|3PV/ R3|R2 CB", "34|R2|7PV/ R3R3|SC",
-    "35|R2 CN SC|4PV / CNCN|/", "36|CN AK|3PV / CNCN|/", "37|CN|6PV/ CNCN|/",
-    "38|/|4PV / CBCB|R3 CB SC", "39|/|3PV / CBCB|CB AK", "40|/|6PV/ CBCB|CB",
-    "41|R1 AK|3PV / AKAK|R2 SC", "42|SC|2PV / AK|AK", "43|CN|6PV / AKAK|CB R2",
-    "44|CN CN|4PV/R1R1|AK", "45|R1 R3|8PV/R1R1R1|SC SC", "46|R3|4PV/R2R2|CB CB R3", "47|R1 R2|7PV/R2R2R2|R3",
-    "48|CN CN|5PV/R3R3|AK", "49|R3|9PV/R3R3R3|CB CB", "50|R1 R1 R1|5PV/CNCN|/", "51|CN AK|7PV/CNCNCN|/",
-    "52|/|5PV/CBCB|R2 R2", "53|/|7PV/CBCBCB|R1 R1 R2"
+    "1|CN CN R2 R1|Balance|AK SC R3",
+    "2|AK R2 R2|Balance|CB CB SC R3",
+    "3|CN SC R3|Balance|CB AK R1 R1",
+    "4|CN CN R1 R1|Balance|SC SC",
+    "5|SC SC|Balance|CB CB R2 R2",
+    "6|R3 R3 SC|1PV (Balance)|AK R1 R2",
+    "7|R3|2PV (Balance)|R1 R1 R1",
+    "8|R2 R2 R2|3PV (Balance)|R3",
+    "9|R1 R1|4PV (Balance)|CB SC",
+    "10|AK|5PV (Balance)|R3 CB",
+    "11|CN R2|6PV (Balance)|AK",
+    "12|R3|7PV (Balance)|SC",
+    "13|/|9PV (Balance)|R2",
+    "14|AK|8PV (Balance)|/",
+    "15|/|10PV (Balance)|/",
+    "16|SC SC|3PV/ R1R1 (Balance)|R1 CB",
+    "17|R2 CN|4PV/ R2R2 (Balance)|SC SC",
+    "18|SC SC|5PV/ R3R3 (Balance)|R3 CB",
+    "19|CN SC|6PV / AKAK (Balance)|CB SC",
+    "20|R1 AK|1 / R|/",
+    "21|/|1 / R|R3 SC",
+    "22|CN|2 / R|CB",
+    "23|CN AK SC|1PV/ R1|R1 R1",
+    "24|R1|2PV/ R1|CB AK",
+    "25|CN AK|2PV/ R1|R1",
+    "26|SC|3PV/ R1|/",
+    "27|R2 SC|2PV/ R2|CB AK SC",
+    "28|CN AK R3|2PV/ R2|R2 R1",
+    "29|R2|3PV/ R2|CB SC",
+    "30|CN R1|3PV/ R2|AK",
+    "31|R3 SC|2PV/ R3|CB AK R1",
+    "32|CN AK|3PV/ R3|R3",
+    "33|R3|3PV/ R3|CB R2",
+    "34|/|4PV/ R3|SC",
+    "35|CN SC R2|2PV / CN|/",
+    "36|CN AK|3PV / CN|/",
+    "37|CN|4PV / CN|/",
+    "38|/|2PV / CB|CB SC R3",
+    "39|/|3PV / CB|CB AK",
+    "40|/|4PV / CB|CB",
+    "41|AK R1|2PV / AK|SC R2",
+    "42|SC|3PV / AK|AK",
+    "43|CN|4PV / AK|CB",
+    "44|CN CN|4PV/R1R1|AK",
+    "45|R1|8PV/R1R1R1|SC SC",
+    "46|R3|5PV/R2R2|CB CB",
+    "47|R2 R1|10PV/R2R2R2|R3",
+    "48|CN CN|6PV/R3R3|AK",
+    "49|R3|12PV/R3R3R3|CB CB",
+    "50|R1 R1 R1|5PV/CNCN|/",
+    "51|CN AK|9PV/CNCNCN|/",
+    "52|/|6PV/CBCB|R2 R2",
+    "53|/|10PV/CBCBCB|R1 R1"
   ];
   // 24 cartes Dévotion (101–124) : une seule icône, pas de scoring. Ordre des visuels envoyés par l'auteur.
   // 29 cartes Dévotion (07/12/2026) : "gauche|droite" ; un SC hors cartouche donne 1 Scarabée quand il est visible
   // 28 cartes Dévotion (10/12/2026) : "gauche|centre|droite" ; le centre est un scoring (comme une carte Vie) ou "/"
-  const RAW_DEV = ["CN|/|R1", "CN|/|R2", "CN|/|R3", "R1|/|CB", "R2|/|CB", "R3|/|CB", "CN|Balance|CB",
-    "CN|1 / RR|R1", "R3|1 / RR|CB", "CN|1PV/ AK|R1", "CN|1PV/ AK|R2", "CN|1PV/ AK|R3", "CN|2PV/ GUARD|SC",
-    "R1|1PV/ AK|CB", "R2|1PV/ AK|CB", "R3|1PV/ AK|CB", "SC|2PV/ GUARD|CB",
-    "R1|Balance|R2", "R1|Balance|R3", "R2|Balance|R1", "R2|Balance|R3", "R3|Balance|R1", "R3|Balance|R2",
-    "CN|3PV|SC", "SC|3PV|CB", "SC|4PV|R2", "R1 R2|1PV/ SET|R3", "/|1PV/ BAL|SC"]; // cœur noir toujours à gauche, cœur blanc à droite ; chaque type d'icône aussi souvent à gauche qu'à droite
+  const RAW_DEV = ["CN|/|R1", "CN|/|R2", "CN|/|R3", "CN|/|SC", "R1|/|CB", "R2|/|CB", "R3|/|CB", "SC|/|CB",
+    "R1 CN|/|", "R2 CN|/|", "R3 CN|/|", "CN SC|/|", "|/|R1 CB", "|/|R2 CB", "|/|R3 CB", "|/|CB SC",
+    "R1|/|R2", "R1|/|R3", "R1|/|SC", "R2|/|R1", "R2|/|R3", "R2|/|SC", "R3|/|R1", "R3|/|R2", "R3|/|SC", "SC|/|R1", "SC|/|R2", "SC|/|R3", "CN|/|CB"]; // 29 cartes Dévotion (V8), sans scoring // cœur noir toujours à gauche, cœur blanc à droite ; chaque type d'icône aussi souvent à gauche qu'à droite
   const tok = s => (s.match(/R[123]|CN|CB|SC|AK/g) || []);
   function parseCenter(s) {
     s = s.trim();
@@ -49,19 +84,18 @@
   // 7 Personnages de départ (07/12/2026), sans numéro : distribués au hasard.
   // L/R : symboles des cartouches gauche/droit (un Scarabée « SC » à côté du cartouche = 1 jeton Scarabée de plus au départ).
   // C : scoring du Personnage, toujours actif, compté sur tout le jeu (comme une carte posée en bas) ; { t: "bal" } = une Balance ⚖.
+  // Personnages de départ : tableur DUAT V8 (7 nommés + 3 sans scoring, noms provisoires)
   const CHARS = [
-    { id: 1, img: "p01", name: "Sennedjem", L: ["CN", "CN"], R: ["R1"], C: { t: "per", v: 3, icon: "R2", n: 2 } },
-    { id: 2, img: "p02", name: "Méryt", L: ["SC"], R: ["CB", "CB"], C: { t: "per", v: 1, icon: "R1", n: 1 } },
-    { id: 3, img: "p03", name: "Ouserhat", L: ["CN"], R: ["R3"], C: { t: "per", v: 4, icon: "AK", n: 2 } },
-    { id: 4, img: "p04", name: "Khéty", L: ["R1"], R: ["CB"], C: { t: "per", v: 2, icon: "R3", n: 1 } },
-    { id: 5, img: "p05", name: "Nébet", L: ["R3"], R: ["R2", "SC"], C: { t: "bal" } },
-    { id: 6, img: "p06", name: "Isetnofret", L: ["CN"], R: ["SC"], C: { t: "per", v: 5, icon: "CB", n: 2 } },
-    { id: 7, img: "p07", name: "Amenemhat", L: ["SC"], R: [], C: { t: "per", v: 1, icon: "R", n: 1 } },
-    { id: 8, img: "p08", name: "Nakht", L: ["SC"], R: ["CB"], C: { t: "per", v: 5, icon: "CN", n: 2 } },
-    { id: 9, img: "p09", name: "Henouttaouy", L: ["R1"], R: ["R2"], C: { t: "per", v: 2, icon: "SET", n: 1 } },
-    { id: 10, img: "p10", name: "Rekhmirê", L: ["CN"], R: ["R2"], C: { t: "per", v: 3, icon: "GUARD", n: 1 } },
-    { id: 11, img: "p11", name: "Néferet", L: ["R3"], R: ["R1", "CB"], C: { t: "per", v: 1, icon: "BAL", n: 1 } },
-    { id: 12, img: "p12", name: "Tiy", L: ["CN", "SC"], R: ["R1", "SC"], C: { t: "per", v: 1, icon: "AK", n: 1 } }
+    { id: 1, img: "p01", name: "Sennedjem", L: ["CN", "CN"], R: ["R1"], C: { t: "per", v: 1, icon: "R2", n: 1 } },
+    { id: 2, img: "p02", name: "Méryt", L: ["R2"], R: ["CB", "CB"], C: { t: "per", v: 1, icon: "R3", n: 1 } },
+    { id: 3, img: "p03", name: "Ouserhat", L: ["CN"], R: ["R3"], C: { t: "per", v: 2, icon: "AK", n: 1 } },
+    { id: 4, img: "p04", name: "Khéty", L: ["R1"], R: ["CB"], C: { t: "per", v: 2, icon: "R1", n: 1 } },
+    { id: 5, img: "p05", name: "Nébet", L: ["R3"], R: ["R2"], C: { t: "bal" } },
+    { id: 6, img: "p06", name: "Isetnofret", L: ["CN"], R: ["SC"], C: { t: "per", v: 2, icon: "CB", n: 1 } },
+    { id: 7, img: "p07", name: "Amenemhat", L: ["SC"], R: ["CB"], C: { t: "per", v: 2, icon: "CN", n: 1 } },
+    { id: 8, img: "p08", name: "Nakht", L: ["R1", "R2"], R: ["CB", "SC"], C: null },
+    { id: 9, img: "p09", name: "Henouttaouy", L: ["CN", "SC"], R: ["R1", "R3"], C: null },
+    { id: 10, img: "p10", name: "Tiy", L: ["R3"], R: ["R3", "R2"], C: null }
   ];
   const CHARS_NEW = []; // ancien set « recommandés » retiré
   // Ordre du 1re manche tiré au hasard ; scarabées de départ selon la place : 1, 2, 2, 3, 3
@@ -71,15 +105,15 @@
   // 9 Gardiens : deux exigences (toutes deux à remplir, 1 scarabée dépensé = 1 symbole manquant), PV pour le 1er / le 2e joueur.
   // key = ressource du dos (1–3 Agriculture, 4–6 Artisanat, 7–9 Connaissance), comptée pour l'ordre du tour.
   const GUARDIANS = [
-    { id: 1, name: "Sobek", key: "R1", req: [["R2", 5], ["R3", 4]], pv: [8, 4] },
-    { id: 2, name: "Ouadjet", key: "R1", req: [["R3", 3], ["CN", 4]], pv: [6, 3] },
-    { id: 3, name: "Taouret", key: "R1", req: [["R2", 3], ["CN", 3]], pv: [4, 2] },
-    { id: 4, name: "Horus", key: "R2", req: [["R1", 6], ["CN", 5]], pv: [8, 4] },
-    { id: 5, name: "Sekhmet", key: "R2", req: [["R1", 5], ["R3", 3]], pv: [6, 3] },
-    { id: 6, name: "Khnoum", key: "R2", req: [["R3", 2], ["CB", 3]], pv: [4, 2] },
-    { id: 7, name: "Thot", key: "R3", req: [["R2", 5], ["CB", 5]], pv: [8, 4] },
-    { id: 8, name: "Anubis", key: "R3", req: [["R1", 5], ["CB", 4]], pv: [6, 3] },
-    { id: 9, name: "Heqet", key: "R3", req: [["R1", 4], ["R2", 3]], pv: [4, 2] }
+    { id: 1, name: "Sobek", key: "R1", req: [["R2", 5], ["R3", 4]], pv: [10, 5] },
+    { id: 2, name: "Ouadjet", key: "R1", req: [["R3", 3], ["CN", 4]], pv: [8, 4] },
+    { id: 3, name: "Taouret", key: "R1", req: [["R2", 3], ["CN", 3]], pv: [6, 3] },
+    { id: 4, name: "Horus", key: "R2", req: [["R1", 6], ["CN", 5]], pv: [10, 5] },
+    { id: 5, name: "Sekhmet", key: "R2", req: [["R1", 5], ["R3", 3]], pv: [8, 4] },
+    { id: 6, name: "Khnoum", key: "R2", req: [["R3", 2], ["CB", 3]], pv: [6, 3] },
+    { id: 7, name: "Thot", key: "R3", req: [["R2", 5], ["CB", 5]], pv: [10, 5] },
+    { id: 8, name: "Anubis", key: "R3", req: [["R1", 5], ["CB", 4]], pv: [8, 4] },
+    { id: 9, name: "Heqet", key: "R3", req: [["R1", 4], ["R2", 3]], pv: [6, 3] }
   ];
   // le Gardien de la porte gi (manche gi + 1) est révélé au début de sa manche (le premier dès la mise en place)
   // Un Gardien est révélé à la fin de sa manche : pendant la manche, son dos indique la ressource qui classe les joueurs
@@ -252,8 +286,8 @@
   }
 
   // Balance : PV selon l'écart de cœurs (0, 1 ou 2) et le nombre de ⚖ visibles (1 à 5+) ; écart 3+ = dévoré
-  const BAL_TABLE = { 0: [0, 1, 4, 9, 16, 25, 36], 1: [0, 1, 3, 6, 10, 15, 21], 2: [0, 1, 2, 3, 4, 5, 6] }; // 10/12 : 6 ⚖ au plus
-  const BAL_MAX = 6;
+  const BAL_TABLE = { 0: [0, 3, 7, 12, 18, 25], 1: [0, 2, 5, 8, 11, 15], 2: [0, 1, 2, 3, 4, 5] }; // V8 : 5 ⚖ au plus
+  const BAL_MAX = 5;
   const BAL_PV = BAL_TABLE[0];
   const balPV = (diff, n) => BAL_TABLE[diff] ? BAL_TABLE[diff][Math.min(n, BAL_MAX)] : 0;
   const SC_PV = 1;
