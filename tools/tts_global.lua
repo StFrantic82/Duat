@@ -4,7 +4,7 @@ local BOARD45, BOARD23 = 'b45001', 'b23001'
 local LIFE, DEV, CHAR, SCBAG, SETUP = 'aaa001', 'aaa002', 'aaa003', 'aaa004', 'aaa005'
 local GUARDS = {'cc0001','cc0002','cc0003','cc0004','cc0005','cc0006','cc0007','cc0008','cc0009'}
 local COLORS = {'Blue','Yellow','Purple','Red','Teal'}
-local CNAMES = {Blue='Bleu', Yellow='Jaune', Purple='Violet', Red='Rouge', Teal='Turquoise'}
+local CNAMES = {Blue='Blue', Yellow='Yellow', Purple='Purple', Red='Red', Teal='Teal'}
 local START_SC = {1, 2, 2, 3, 3}
 local BW = 7087
 local OFFER45 = {906, 1786, 2666, 3546, 4426, 5306}
@@ -29,13 +29,13 @@ function onLoad(saved)
   -- une partie déjà mise en place (sauvegarde écrasée) : pas de boutons
   if not (getObjectFromGUID(BOARD45) and getObjectFromGUID(BOARD23)) then
     done = true
-    broadcastToAll('Duat : cette sauvegarde contient une partie déjà mise en place. Rechargez le fichier Duat.json d\'origine pour recommencer.', {1, 0.6, 0.4})
+    broadcastToAll('Duat: this save already contains a game in progress. Load the original Duat.json to start a new game.', {1, 0.6, 0.4})
     return
   end
   for _, g in ipairs(GUARDS) do if not getObjectFromGUID(g) then done = true end end
-  if done then broadcastToAll('Duat : il manque des Gardiens dans cette sauvegarde. Rechargez le fichier Duat.json d\'origine.', {1, 0.6, 0.4}) return end
+  if done then broadcastToAll('Duat: some Guardians are missing from this save. Load the original Duat.json.', {1, 0.6, 0.4}) return end
   for n = 2, 5 do
-    s.createButton({click_function = 'setup' .. n, function_owner = Global, label = n .. ' joueurs',
+    s.createButton({click_function = 'setup' .. n, function_owner = Global, label = n .. ' players',
       position = {(n - 3.5) * 4.4, 0.3, 2.6}, rotation = {0, 0, 0}, width = 1800, height = 700, font_size = 360,
       color = {0.95, 0.88, 0.7}, font_color = {0.3, 0.18, 0.05}})
   end
@@ -102,7 +102,7 @@ function place(n, board, big)
   local names = {}
   for c = 1, 5 do
     local ok, err = pcall(function() setupColor(c, used[c], n, P, chars, names) end)
-    if not ok then print('Duat : erreur couleur ' .. c .. ' : ' .. tostring(err)) end
+    if not ok then print('Duat: error for colour ' .. c .. ' : ' .. tostring(err)) end
   end
   finishSetup(n, rx, top, oz, names)
 end
@@ -135,6 +135,6 @@ end
 function finishSetup(n, rx, top, oz, names)
   local s = getObjectFromGUID(CHAR); if s then s.setPosition({rx + 10.4, top + 0.5, oz}) end
   table.sort(names)
-  broadcastToAll('Duat · ' .. n .. ' joueurs. Ordre du tour : ' .. table.concat(names, ', '), {0.95, 0.8, 0.4})
-  broadcastToAll('Scarabées de départ : 1, 2, 2, 3, 3 selon la place (+1 pour Isetnofret et Amenemhat).', {0.8, 0.8, 0.8})
+  broadcastToAll('Duat · ' .. n .. ' players. Turn order: ' .. table.concat(names, ', '), {0.95, 0.8, 0.4})
+  broadcastToAll('Starting Scarabs: 1, 2, 2, 3, 3 by turn order (+1 for Isetnofret and Amenemhat).', {0.8, 0.8, 0.8})
 end

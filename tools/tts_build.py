@@ -3,7 +3,7 @@ import json, sys
 BASE = "https://stfrantic82.github.io/Duat/tts/"
 V = sys.argv[1] if len(sys.argv) > 1 else "1"
 U = lambda f: BASE + f + "?v=" + V
-CHAR_NAMES = ["Sennedjem, l'Artisan", "Méryt, la Paysanne", "Ouserhat, le Prêtre", "Khéty, le Scribe", "Nébet, la Juge", "Isetnofret, l'Embaumeuse", "Amenemhat, l'Intendant"]
+CHAR_NAMES = ["Sennedjem, the Craftsman", "Meryt, the Peasant", "Ouserhat, the Priest", "Khety, the Scribe", "Nebet, the Judge", "Isetnofret, the Embalmer", "Amenemhat, the Steward"]
 GNAMES = ["Sobek", "Ouadjet", "Taouret", "Horus", "Sekhmet", "Khnoum", "Thot", "Anubis", "Heqet"]
 COLORS = [("Blue", "blue", [0.12, 0.34, 0.75]), ("Yellow", "gold", [0.9, 0.7, 0.1]), ("Purple", "purple", [0.5, 0.25, 0.7]), ("Red", "red", [0.8, 0.15, 0.15]), ("Teal", "teal", [0.1, 0.6, 0.6])]
 def T(x, y, z, ry=180, rz=0, s=1.0, sy=None):
@@ -33,32 +33,32 @@ def deck(guid, nick, did, face, back, cols, rows, names, tr):
 O = []
 CS = 1.0  # carte carrée : TTS prend le grand côté (3,08 unités à l'échelle 1)
 def TC(x, y, z, s=CS): return T(x, y, z, 180, 180, s)
-O.append(tile("b45001", "Plateau 4-5 joueurs", U("board45.jpg"), U("board45.jpg"), T(0, 3.8, 4, 180, 0, 3.0, 1.0), 0.2))
-O.append(tile("b23001", "Plateau 2-3 joueurs", U("board23.jpg"), U("board23.jpg"), T(0, 3.8, 12, 180, 0, 3.0, 1.0), 0.2))
+O.append(tile("b45001", "Board (4-5 players)", U("board45.jpg"), U("board45.jpg"), T(0, 3.8, 4, 180, 0, 3.0, 1.0), 0.2))
+O.append(tile("b23001", "Board (2-3 players)", U("board23.jpg"), U("board23.jpg"), T(0, 3.8, 12, 180, 0, 3.0, 1.0), 0.2))
 for i in range(9):
-    O.append(tile("cc00%02x" % (i + 1), "Gardien", U("guardian%d.jpg" % (i + 1)), U("guardian_back%d.jpg" % (i // 3 + 1)),
+    O.append(tile("cc00%02x" % (i + 1), "Guardian", U("guardian%d.jpg" % (i + 1)), U("guardian_back%d.jpg" % (i // 3 + 1)),
                   T(18 + i * 1.2, 3.9, 19, 180, 180, 0.8), 0.06, locked=True))
-O.append(deck("aaa001", "Cartes Vie", 1, U("life.jpg"), U("life_back.jpg"), 10, 6, ["Vie %d" % (i + 1) for i in range(53)], TC(17.5, 4.5, -0.5)))
-O.append(deck("aaa002", "Cartes Dévotion", 2, U("devotion.jpg"), U("devotion_back.jpg"), 6, 5, ["Dévotion %d" % (i + 1) for i in range(29)], TC(21, 4.5, -0.5)))
-O.append(deck("aaa003", "Personnages", 3, U("characters.jpg"), U("characters_back.jpg"), 4, 2, CHAR_NAMES, TC(26, 4.5, -0.5, 1.25)))
-bag = base("aaa004", "Infinite_Bag", T(-18, 4.5, -0.5, 180, 0, 1.5), "Scarabées", "Réserve de Scarabées")
+O.append(deck("aaa001", "Life cards", 1, U("life.jpg"), U("life_back.jpg"), 10, 6, ["Life %d" % (i + 1) for i in range(53)], TC(17.5, 4.5, -0.5)))
+O.append(deck("aaa002", "Devotion cards", 2, U("devotion.jpg"), U("devotion_back.jpg"), 6, 5, ["Devotion %d" % (i + 1) for i in range(29)], TC(21, 4.5, -0.5)))
+O.append(deck("aaa003", "Characters", 3, U("characters.jpg"), U("characters_back.jpg"), 4, 2, CHAR_NAMES, TC(26, 4.5, -0.5, 1.25)))
+bag = base("aaa004", "Infinite_Bag", T(-18, 4.5, -0.5, 180, 0, 1.5), "Scarabs", "Scarab supply")
 bag["ColorDiffuse"] = {"r": 0.1, "g": 0.55, "b": 0.5}
-bag["ContainedObjects"] = [tile("aab001", "Scarabée", U("scarab_disc.jpg"), U("scarab_disc.jpg"), T(0, 0, 0, 180, 0, 0.45), 0.15, shape=2)]
+bag["ContainedObjects"] = [tile("aab001", "Scarab", U("scarab_disc.jpg"), U("scarab_disc.jpg"), T(0, 0, 0, 180, 0, 0.45), 0.15, shape=2)]
 O.append(bag)
 for k, (col, img, rgb) in enumerate(COLORS):
     x = -28 + k * 2.2
-    O.append(tile("dd%02x01" % (k + 1), "Marqueur Âme (%s)" % col, U("ba_%s.png" % img), U("ba_%s.png" % img), T(x, 3.9, 14, 180, 0, 0.6), 0.2, locked=True, shape=2))
+    O.append(tile("dd%02x01" % (k + 1), "Ba marker (%s)" % col, U("ba_%s.png" % img), U("ba_%s.png" % img), T(x, 3.9, 14, 180, 0, 0.6), 0.2, locked=True, shape=2))
     for j in range(4):
-        O.append(tile("de%02x%02x" % (k + 1, j + 1), "Marqueur Gardien (%s)" % col, U("ba_%s.png" % img), U("ba_%s.png" % img), T(x, 3.9, 12 - 1.6 * j, 180, 0, 0.5), 0.15, locked=True, shape=2))
-st = tile("aaa005", "Mise en place", U("scarab_disc.jpg"), U("scarab_disc.jpg"), T(0, 3.9, 16.5, 180, 0, 1.2), 0.2, locked=True, shape=2)
-st["Description"] = "Choisissez le nombre de joueurs"
+        O.append(tile("de%02x%02x" % (k + 1, j + 1), "Guardian marker (%s)" % col, U("ba_%s.png" % img), U("ba_%s.png" % img), T(x, 3.9, 12 - 1.6 * j, 180, 0, 0.5), 0.15, locked=True, shape=2))
+st = tile("aaa005", "Setup", U("scarab_disc.jpg"), U("scarab_disc.jpg"), T(0, 3.9, 16.5, 180, 0, 1.2), 0.2, locked=True, shape=2)
+st["Description"] = "Choose the number of players"
 O.append(st)
-note = base("aaa006", "Notecard", T(28.5, 3.9, 7, 0, 0, 1.0), "Duat — mise en place", "")
-note["Description"] = ("1. Cliquez sur « 2 / 3 / 4 / 5 joueurs » (jeton Scarabée en bas).\n"
-    "2. Le script choisit le plateau, place 7 Gardiens face cachée, l'offre de cartes Vie, distribue les Personnages, "
-    "tire l'ordre du tour (marqueurs Âme sur le pilier S, 1er joueur en haut) et donne les Scarabées : 1, 2, 2, 3, 3 selon la place "
-    "(+1 pour Isetnofret et Amenemhat).\n3. Chaque joueur reçoit 4 marqueurs Gardien. Un marqueur peut être dépensé comme un Scarabée (perdu).\n"
-    "Pour recommencer : rechargez la sauvegarde. Pour garder une partie en cours, utilisez « Enregistrer sous » avec un autre nom (ne pas écraser Duat).")
+note = base("aaa006", "Notecard", T(28.5, 3.9, 7, 0, 0, 1.0), "Duat — setup", "")
+note["Description"] = ("1. Click “2 / 3 / 4 / 5 players” (Scarab token at the top of the table).\n"
+    "2. The script picks the board, places 7 face-down Guardians and the Life card offer, deals the Characters, "
+    "draws the turn order (Ba markers on the left pillar, first player on top) and gives Scarabs: 1, 2, 2, 3, 3 by turn order "
+    "(+1 for Isetnofret and Amenemhat).\n3. Each player gets 4 Guardian markers. A marker may be spent as a Scarab (it is lost).\n"
+    "To restart: reload the save. To keep a game in progress, use “Save As” with another name (do not overwrite Duat).")
 O.append(note)
 lua = open(sys.argv[2] if len(sys.argv) > 2 else "/home/claude/duat/tools/tts_global.lua", encoding="utf8").read()
 save = {"SaveName": "Duat", "EpochTime": 0, "Date": "", "VersionNumber": "v13.2.2", "GameMode": "Duat", "GameType": "", "GameComplexity": "",
@@ -74,7 +74,7 @@ done = false
 WebRequest.get(DEV_BASE .. 'objects.json', function(r)
   local list = JSON.decode(r.text)
   for _, o in ipairs(list) do spawnObjectJSON({json = JSON.encode(o)}) end
-  Wait.time(function() onLoad() print('Duat rechargé : ' .. #list .. ' objets') end, 3)
+  Wait.time(function() onLoad() print('Duat reloaded: ' .. #list .. ' objects') end, 3)
 end)
 """)
 print("objets", len(O))
