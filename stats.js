@@ -330,13 +330,27 @@ async function exportPDF() {
     await loadJS("vendor/html2canvas.min.js");
     await loadJS("vendor/jspdf.umd.min.js");
     el.classList.add("pdfmode");
-    const cv = await window.html2canvas(el, { scale: 1.6, backgroundColor: "#fbf6ea", useCORS: true, windowWidth: 1100, ignoreElements: n => n.classList && (n.classList.contains("noprint") || n.tagName === "BUTTON" || n.tagName === "INPUT") });
+    const PW = 820, SC = 2.2;
+    // points de coupe possibles : bas de chaque ligne de tableau, titre ou paragraphe (pour ne pas couper une ligne en deux)
+    const top0 = el.getBoundingClientRect().top;
+    const cuts = [...el.querySelectorAll("tr, h3, h4, p, .statgrid, .simbox, section")].map(n => Math.round((n.getBoundingClientRect().bottom - top0) * SC)).sort((x, y) => x - y);
+    const heads = [...el.querySelectorAll("h3, h4")].map(n => Math.round((n.getBoundingClientRect().top - top0) * SC));
+    const cv = await window.html2canvas(el, { scale: SC, backgroundColor: "#ffffff", useCORS: true, windowWidth: PW, ignoreElements: n => n.classList && (n.classList.contains("noprint") || n.tagName === "BUTTON" || n.tagName === "INPUT") });
     el.classList.remove("pdfmode");
-    const pdf = new window.jspdf.jsPDF({ unit: "mm", format: "a4" }), W = 190, pageH = 277, pxPerMm = cv.width / W, sliceH = Math.floor(pageH * pxPerMm);
-    for (let y = 0, k = 0; y < cv.height; y += sliceH, k++) {
-      const c = document.createElement("canvas"); c.width = cv.width; c.height = Math.min(sliceH, cv.height - y);
-      c.getContext("2d").drawImage(cv, 0, y, cv.width, c.height, 0, 0, cv.width, c.height);
-      if (k) pdf.addPage(); pdf.addImage(c.toDataURL("image/jpeg", 0.9), "JPEG", 10, 10, W, c.height / pxPerMm);
+    const pdf = new window.jspdf.jsPDF({ unit: "mm", format: "a4" }), W = 190, pageH = 272, pxPerMm = cv.width / W, maxH = Math.floor(pageH * pxPerMm);
+    let y = 0, k = 0;
+    while (y < cv.height - 2) {
+      let end = Math.min(cv.height, y + maxH);
+      if (end < cv.height) {
+        const ok = cuts.filter(c => c > y + maxH * 0.5 && c <= end); if (ok.length) end = ok[ok.length - 1];
+        const h = heads.filter(c => c > y + maxH * 0.5 && c < end && end - c < 160 * SC); if (h.length) end = h[0] - 4; // pas de titre orphelin en bas de page
+      }
+      const c = document.createElement("canvas"); c.width = cv.width; c.height = end - y;
+      const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(cv, 0, y, cv.width, c.height, 0, 0, cv.width, c.height);
+      if (k) pdf.addPage();
+      pdf.addImage(c.toDataURL("image/jpeg", 0.92), "JPEG", 10, 12, W, c.height / pxPerMm);
+      pdf.setFontSize(8); pdf.setTextColor(60); pdf.text("Duat · " + (view === "report" ? L("Rapport V8", "V8 report") : L("Statistiques", "Statistics")) + " · " + (k + 1), 105, 291, { align: "center" });
+      y = end; k++;
     }
     pdf.save(view === "report" ? "duat-rapport-v8.pdf" : "duat-statistiques.pdf"); say(L("PDF téléchargé", "PDF downloaded"));
   } catch (e) { el.classList.remove("pdfmode"); console.warn(e); say(L("Export direct impossible ici : utilisez la fenêtre d'impression (« Enregistrer en PDF »).", "Direct export not possible here: use the print window (“Save as PDF”).")); try { document.body.classList.add("printstats"); window.print(); } finally { document.body.classList.remove("printstats"); } }

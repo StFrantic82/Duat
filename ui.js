@@ -225,7 +225,7 @@ function applyLang() {
   document.querySelectorAll(".lang").forEach(box => box.innerHTML = ["fr", "en", "it"].map(l => `<button type="button" data-l="${l}" aria-pressed="${l === lang}" title="${({ fr: "Français", en: "English", it: "Italiano" })[l]}">${FLAGS[l]}<span>${l.toUpperCase()}</span></button>`).join(""));
   $("#nhint").textContent = t("nhint", nPlayers);
   $("#pdfBtn").href = "https://stfrantic82.github.io/Duat/rules/" + { fr: "regles-duat-fr.pdf", en: "duat-rules-en.pdf", it: "regole-duat-it.pdf" }[lang] + "?v=56";
-  renderSetSeg(); renderLvlSeg(); renderHomeCards();
+  renderSetSeg(); renderLvlSeg();
   if (G && !$("#game").hidden) render();
 }
 document.addEventListener("click", e => { const b = e.target.closest(".lang button"); if (b) { lang = b.dataset.l; store.set("lang", lang); applyLang(); } });
@@ -505,13 +505,6 @@ function showCatalog(tab) {
   const tabs = CAT_TABS, body = catalogBody(tab);
   openSheet(`<div class="sheet-head"><h2>${t("cards")}</h2><button data-close>${t("close")}</button></div><div class="tabs">${tabs.map(([k, l]) => `<button type="button" data-tab="${k}" aria-pressed="${k === tab}">${t(l)}</button>`).join("")}</div>${body}`);
   $("#sheet").querySelectorAll("[data-tab]").forEach(b => b.onclick = () => showCatalog(b.dataset.tab));
-}
-// Liste des cartes affichée directement sur l'accueil
-let homeTab = "life";
-function renderHomeCards() {
-  const el = $("#homeCards"); if (!el) return;
-  el.innerHTML = `<h2 class="hc-title">${t("cards")}</h2><div class="tabs">${CAT_TABS.map(([k, l]) => `<button type="button" data-htab="${k}" aria-pressed="${k === homeTab}">${t(l)}</button>`).join("")}</div>${catalogBody(homeTab)}`;
-  el.querySelectorAll("[data-htab]").forEach(b => b.onclick = () => { homeTab = b.dataset.htab; renderHomeCards(); });
 }
 function showStats() {
   const s = store.get("stats", { played: 0, wins: 0, best: 0, total: 0, dev: 0 });
