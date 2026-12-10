@@ -138,6 +138,13 @@ Source : texte de règles + visuels envoyés par l'auteur le 03/12 (relevé comp
 - Simulation de référence V8 (20 000 parties, IA Facile) : moyenne 88,7, gagnant 106,3 ; sd persos 0,164 (Khéty 1,40 fort, Nébet 0,77 faible) ; sd cartes Vie 0,244 (fortes 1, 2, 3, 6, 22, 36, 39 ; faibles 12, 13, 15, 16) ; Dévotion posée en haut 91 %. Équilibrage à faire plus tard.
 - Google Sheet « Duat – données du jeu » réécrit avec la V8 + colonnes de puissance. Stats : duat_stats_v10. TTS v23. Print & Play et feuilles de score régénérés.
 
+## Rapport V8 dans l'onglet Stats (10/12/2026)
+- Bouton « Rapport V8 (20 000 parties) » : 10 000 parties à 2 et 10 000 à 4 joueurs, toutes les IA en mode blocage (engine.js : p.block = 0,6 → denyMap, valeur de la carte pour l'adversaire qui en profiterait le plus, meneur ×1,25). Données figées dans report-v8.js, produites par /home/claude/ana/rep/sim.js + merge.py.
+- Export PDF de l'onglet (Stats ou Rapport) : html2canvas + jsPDF embarqués dans vendor/ (pas de CDN), repli sur la fenêtre d'impression.
+- Filtre « Niveau des IA » par défaut sur « Tous » (les simulations Facile n'apparaissaient plus).
+- Cartouches des cartes Vie et des nouveaux Personnages d'un seul tenant (rangée étirée, plus de rebord entre deux icônes).
+- D1 du tableur = Ankh (Anubis ne fait plus partie du jeu, la légende « ANUBIS D1 » du tableur est un reste).
+
 ## Rééquilibrage Balance (10/12/2026) — appliqué
 - Tables ⚖ (6 au plus) : écart 0 = 1/4/9/16/25/36, écart 1 = 1/3/6/10/15/21, écart 2 = 1/2/3/4/5/6.
 - Gardiens : 10/5 → 5/2, 8/4 → 4/2, 6/3 → 3/1.
