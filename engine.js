@@ -24,9 +24,9 @@
   // 29 cartes Dévotion (07/12/2026) : "gauche|droite" ; un SC hors cartouche donne 1 Scarabée quand il est visible
   // 28 cartes Dévotion (10/12/2026) : "gauche|centre|droite" ; le centre est un scoring (comme une carte Vie) ou "/"
   const RAW_DEV = ["CN|/|R1", "CN|/|R2", "CN|/|R3", "R1|/|CB", "R2|/|CB", "R3|/|CB", "CN|Balance|CB",
-    "CN|1 / RR|R1", "R3|1 / RR|CB", "CN|1PV/ AK|R1", "CN|1PV/ AK|R2", "CN|1PV/ AK|R3", "CN|2PV/ GUARD|SC",
+    "CN|1 / RR|R1", "R1|1 / RR|CB", "CN|1PV/ AK|R1", "CN|1PV/ AK|R2", "CN|1PV/ AK|R3", "CN|2PV/ GUARD|SC",
     "R1|1PV/ AK|CB", "R2|1PV/ AK|CB", "R3|1PV/ AK|CB", "SC|2PV/ GUARD|CB",
-    "R1|Balance|R2", "R1|Balance|R3", "R2|Balance|R1", "R2|Balance|R3", "R3|Balance|R1", "R3|Balance|R2",
+    "R1|Balance|R2", "R1|Balance|R1", "R2|Balance|R1", "R2|Balance|R3", "R3|Balance|R1", "R3|Balance|R2",
     "CN|3PV|SC", "SC|3PV|CB", "SC|4PV|R2", "R1 R2|1PV/ SET|R3", "/|1PV/ BAL|SC"]; // cœur noir toujours à gauche, cœur blanc à droite ; chaque type d'icône aussi souvent à gauche qu'à droite
   const tok = s => (s.match(/R[123]|CN|CB|SC|AK/g) || []);
   function parseCenter(s) {
