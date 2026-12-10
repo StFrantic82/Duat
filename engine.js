@@ -2,32 +2,32 @@
 (function (root) {
   // Cartes Vie v2 (visuels du 03/12/2026). Icônes : R1 Agriculture, R2 Artisanat, R3 Connaissance, CN/CB cœurs, SC scarabée, AK Ankh
   const RAW_CARDS = [
-    "1|R1 R2 CN CN|Balance|R3 SC AK", "2|R2 R2 AK|Balance|R3 CB CB SC", "3|R3 CN SC|Balance|R1 R1 CB AK",
-    "4|R1 R1 CN CN|Balance|SC SC", "5|SC SC|Balance|R2 R2 CB CB", "6|R3 SC|1PV (Balance)|R1 R2 AK",
-    "7|R3|2PV (Balance)|R1 R1 R1", "8|R2 R2 R2|3PV (Balance)|R3", "9|R1 R1|4PV (Balance)|CB SC",
-    "10|AK|5PV (Balance)|R3 CB", "11|R2 CN|6PV (Balance)|AK", "12|R3|7PV (Balance)|SC",
-    "13|/|9PV (Balance)|R2", "14|AK|8PV (Balance)|/", "15|/|10PV (Balance)|/",
+    "1|R1 R2 CN CN|Balance|R3 SC", "2|R2|Balance|R3 CB CB SC R2", "3|R3 CN SC|Balance|R1 R1 CB",
+    "4|R1 R1 CN CN SC|Balance|SC SC", "5|SC SC|Balance|R2 R2 CB CB R1", "6|R3 SC|Balance|R1 R2 AK",
+    "7|R3|2PV (Balance)|R1 R1 R1", "8|R2 R2|3PV (Balance)|R3 R2", "9|R1 R1|6PV (Balance)|CB SC",
+    "10|AK|5PV (Balance)|R3 CB", "11|R2 CN|6PV (Balance)|AK", "12|R3|9PV (Balance)|SC",
+    "13|/|9PV (Balance)|R2", "14|AK|6PV (Balance)|/", "15|/|10PV (Balance)|/",
     "16|SC SC|4PV/ R1R1 (Balance)|R1 CB", "17|R2 CN|5PV/ R2R2 (Balance)|SC SC",
     "18|SC SC|6PV/ R3R3 (Balance)|R3 CB", "19|CN SC|7PV/ AKAK (Balance)|CB SC",
     "20|R1 AK|2 / RRR|/", "21|/|1 / R|R3 SC", "22|CN|2 / RR|CB",
-    "23|CN SC AK|1PV/ R1R1|R1 R1", "24|R1|1PV/ R1|CB AK", "25|R2 AK|1PV/ R1|R1", "26|SC|2PV/ R1|/",
-    "27|R2 SC|1PV/ R2|CB SC AK", "28|R3 CN AK|1PV/ R2|R1 R2", "29|R2|2PV/ R2|CB SC", "30|R1 CN|2PV/ R2|AK",
-    "31|R3 SC|1PV/ R3|R1 CB AK", "32|CN AK|2PV/ R3|R3", "33|R3|2PV/ R3|R2 CB", "34|/|5PV/ R3R3|SC",
-    "35|R2 CN SC|3PV / CNCN|/", "36|CN AK|3PV / CNCN|/", "37|CN|5PV/ CNCN|/",
-    "38|/|3PV / CBCB|R3 CB SC", "39|/|3PV / CBCB|CB AK", "40|/|5PV/ CBCB|CB",
-    "41|R1 AK|3PV / AKAK|R2 SC", "42|SC|2PV / AK|AK", "43|CN|5PV / AKAK|CB",
-    "44|CN CN|4PV/R1R1|AK", "45|R1|7PV/R1R1R1|SC SC", "46|R3|4PV/R2R2|CB CB", "47|R1 R2|7PV/R2R2R2|R3",
-    "48|CN CN|5PV/R3R3|AK", "49|R3|9PV/R3R3R3|CB CB", "50|R1 R1 R1|4PV/CNCN|/", "51|CN AK|7PV/CNCNCN|/",
-    "52|/|4PV/CBCB|R2 R2", "53|/|7PV/CBCBCB|R1 R1"
+    "23|CN SC AK|1PV/ R1R1|R1 R1", "24|R1|1PV/ R1|CB AK", "25|CN AK|1PV/ R1|R1", "26|SC CN|2PV/ R1|/",
+    "27|R2 SC|1PV/ R2|CB AK", "28|R3 CN AK|1PV/ R2|R1", "29|R2|3PV/ R2|CB SC", "30|R1 CN|2PV/ R2|AK",
+    "31|R3 SC|1PV/ R3|CB AK", "32|CN AK|2PV/ R3|R3", "33|R3|3PV/ R3|R2 CB", "34|/|7PV/ R3R3|SC",
+    "35|R2 CN SC|4PV / CNCN|/", "36|CN AK|3PV / CNCN|/", "37|CN|6PV/ CNCN|/",
+    "38|/|4PV / CBCB|R3 CB SC", "39|/|3PV / CBCB|CB AK", "40|/|6PV/ CBCB|CB",
+    "41|R1 AK|3PV / AKAK|R2 SC", "42|SC|2PV / AK|AK", "43|CN|6PV / AKAK|CB",
+    "44|CN CN|4PV/R1R1|AK", "45|R1|8PV/R1R1R1|SC SC", "46|R3|4PV/R2R2|CB CB", "47|R1 R2|7PV/R2R2R2|R3",
+    "48|CN CN|5PV/R3R3|AK", "49|R3|9PV/R3R3R3|CB CB", "50|R1 R1 R1|5PV/CNCN|/", "51|CN AK|7PV/CNCNCN|/",
+    "52|/|5PV/CBCB|R2 R2", "53|/|7PV/CBCBCB|R1 R1"
   ];
   // 24 cartes Dévotion (101–124) : une seule icône, pas de scoring. Ordre des visuels envoyés par l'auteur.
   // 29 cartes Dévotion (07/12/2026) : "gauche|droite" ; un SC hors cartouche donne 1 Scarabée quand il est visible
   // 28 cartes Dévotion (10/12/2026) : "gauche|centre|droite" ; le centre est un scoring (comme une carte Vie) ou "/"
   const RAW_DEV = ["CN|/|R1", "CN|/|R2", "CN|/|R3", "R1|/|CB", "R2|/|CB", "R3|/|CB", "CN|Balance|CB",
-    "CN|1 / RR|CN", "CB|1 / RR|CB", "R1|1PV/ AK|CN", "R2|1PV/ AK|CN", "R3|1PV/ AK|CN", "SC|1PV/ GUARD|CN",
-    "CB|1PV/ AK|R1", "CB|1PV/ AK|R2", "CB|1PV/ AK|R3", "CB|1PV/ GUARD|SC",
+    "CN|1 / RR|R1", "R3|1 / RR|CB", "CN|1PV/ AK|R1", "CN|1PV/ AK|R2", "CN|1PV/ AK|R3", "CN|2PV/ GUARD|SC",
+    "R1|1PV/ AK|CB", "R2|1PV/ AK|CB", "R3|1PV/ AK|CB", "SC|2PV/ GUARD|CB",
     "R1|Balance|R2", "R1|Balance|R3", "R2|Balance|R1", "R2|Balance|R3", "R3|Balance|R1", "R3|Balance|R2",
-    "SC|2PV|CN", "CB|2PV|SC", "SC|4PV|R2", "R1 R2|2PV/ SET|R3", "AK|1PV/ BAL|/"];
+    "CN|3PV|SC", "SC|3PV|CB", "SC|4PV|R2", "R1 R2|1PV/ SET|R3", "/|1PV/ BAL|SC"]; // cœur noir toujours à gauche, cœur blanc à droite ; chaque type d'icône aussi souvent à gauche qu'à droite
   const tok = s => (s.match(/R[123]|CN|CB|SC|AK/g) || []);
   function parseCenter(s) {
     s = s.trim();
@@ -51,13 +51,13 @@
   // C : scoring du Personnage, toujours actif, compté sur tout le jeu (comme une carte posée en bas) ; { t: "bal" } = une Balance ⚖.
   const CHARS = [
     { id: 1, img: "p01", name: "Sennedjem", L: ["CN", "CN"], R: ["R1"], C: { t: "per", v: 3, icon: "R2", n: 2 } },
-    { id: 2, img: "p02", name: "Méryt", L: ["R2"], R: ["CB", "CB"], C: { t: "per", v: 1, icon: "R1", n: 1 } },
-    { id: 3, img: "p03", name: "Ouserhat", L: ["CN"], R: ["R3"], C: { t: "per", v: 3, icon: "AK", n: 2 } },
+    { id: 2, img: "p02", name: "Méryt", L: ["SC"], R: ["CB", "CB"], C: { t: "per", v: 1, icon: "R1", n: 1 } },
+    { id: 3, img: "p03", name: "Ouserhat", L: ["CN"], R: ["R3"], C: { t: "per", v: 4, icon: "AK", n: 2 } },
     { id: 4, img: "p04", name: "Khéty", L: ["R1"], R: ["CB"], C: { t: "per", v: 2, icon: "R3", n: 1 } },
-    { id: 5, img: "p05", name: "Nébet", L: ["R3"], R: ["R2"], C: { t: "bal" } },
-    { id: 6, img: "p06", name: "Isetnofret", L: ["CN"], R: ["SC"], C: { t: "per", v: 6, icon: "CB", n: 2 } },
-    { id: 7, img: "p07", name: "Amenemhat", L: ["SC", "SC"], R: [], C: { t: "per", v: 3, icon: "R", n: 4 } },
-    { id: 8, img: "p08", name: "Nakht", L: ["SC"], R: ["CB"], C: { t: "per", v: 6, icon: "CN", n: 2 } },
+    { id: 5, img: "p05", name: "Nébet", L: ["R3"], R: ["R2", "SC"], C: { t: "bal" } },
+    { id: 6, img: "p06", name: "Isetnofret", L: ["CN"], R: ["SC"], C: { t: "per", v: 5, icon: "CB", n: 2 } },
+    { id: 7, img: "p07", name: "Amenemhat", L: ["SC"], R: [], C: { t: "per", v: 1, icon: "R", n: 1 } },
+    { id: 8, img: "p08", name: "Nakht", L: ["SC"], R: ["CB"], C: { t: "per", v: 5, icon: "CN", n: 2 } },
     { id: 9, img: "p09", name: "Henouttaouy", L: ["R1"], R: ["R2"], C: { t: "per", v: 2, icon: "SET", n: 1 } },
     { id: 10, img: "p10", name: "Rekhmirê", L: ["CN"], R: ["R2"], C: { t: "per", v: 3, icon: "GUARD", n: 1 } },
     { id: 11, img: "p11", name: "Néferet", L: ["R3"], R: ["R1", "CB"], C: { t: "per", v: 1, icon: "BAL", n: 1 } },

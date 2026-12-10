@@ -16,7 +16,7 @@ local AREAS = {
   [4] = {{-11,-12,180},{11,-12,180},{-19,14,0},{19,14,0}},
   [5] = {{-21,-12,180},{0,-12,180},{21,-12,180},{-19,14,0},{19,14,0}},
 }
-EXTRA_SC = {Isetnofret = 1, Amenemhat = 2, Nakht = 1, Tiy = 2}
+EXTRA_SC = {Meryt = 1, Nebet = 1, Isetnofret = 1, Amenemhat = 1, Nakht = 1, Tiy = 2}
 done = false
 STATE = {}   -- n, big, board, gates (GUID des Gardiens, porte 1 à 7), round
 

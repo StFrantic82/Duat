@@ -1,7 +1,7 @@
 // Duat — statistiques de parties (stockées dans ce navigateur) + simulations entre IA
 {
 const D = window.DUAT, U = window.DuatUI;
-const KEY = "duat_stats_v8", MAX = 5000;
+const KEY = "duat_stats_v9", MAX = 5000;
 const IT = {
 "Effets des cartes":"Effetti delle carte","Balance":"Bilancia","Gardiens":"Guardiani","Scarabées restants":"Scarabei rimasti","Jeton Râ « 2 PV »":"Gettone Ra «2 PV»","Total":"Totale",
 "Ramassés sur la rivière":"Raccolti sul fiume","Symboles Scarabée des cartes":"Simboli Scarabeo delle carte","Anubis":"Anubi","Jeton Râ « 1 Scarabée »":"Gettone Ra «1 Scarabeo»",

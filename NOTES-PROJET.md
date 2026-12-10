@@ -146,6 +146,14 @@ Source : texte de règles + visuels envoyés par l'auteur le 03/12 (relevé comp
 - Moteur : icône GUARD (Gardiens revendiqués) utilisable dans les scorings ; halfCounts compte GUARD.
 - Google Sheet des données du jeu (Vie, Dévotion, Personnages, Gardiens, Balance) : https://docs.google.com/spreadsheets/d/1eOYpk2vKfcOk8CMg1I21EQ8ZiTEGzQifGEVsCq5wpus (dossier Drive 1Ajw25NNrRBy1_u7v2ztNNypZV9-bPn5C), écrit à partir du moteur le 10/12, avec colonnes de puissance (taux de victoire relatif, niveau, PV moyens, poses) issues de 20 000 parties simulées.
 
+## Passe d'équilibrage du 10/12 après-midi — appliquée
+- Règles de construction (auteur) : cœur noir toujours à gauche, cœur blanc toujours à droite ; autant de cœurs noirs que blancs ; pour chaque autre icône (Agriculture, Artisanat, Connaissance, Scarabée, Ankh) autant à gauche qu'à droite — vérifié pour les cartes Vie (R1 14/14, R2 10/10, R3 9/9, SC 16/16, AK 10/10, CN 24 / CB 24) et Dévotion (5/5/5, SC 3/3, CN 10 / CB 10).
+- Tableur de l'auteur « DUAT V7 / Cartes Vie - V3 » (Google Sheet 1bwZZ4DopQmu6mNKt2AA6a0jRMo6avaCnBKlung0XBv0) : carte 25 corrigée (cœur noir + Ankh à gauche) ; carte 6 gardée comme le visuel (1 seule Connaissance).
+- Personnages : Amenemhat 1 PV / ressource et 1 Scarabée ; Ouserhat 4 PV / paire d'Ankh ; Isetnofret et Nakht 5 PV / paire ; Nébet +1 Scarabée ; Méryt un Scarabée au lieu de l'Artisanat.
+- Cartes Vie modifiées : 1, 2, 3 (sans Ankh), 4, 5, 6 (⚖ seule), 8, 9 (6 PV), 12 (9 PV), 14 (6 PV), 25, 26, 27, 28, 29 et 33 (3 PV), 31, 34, 35/38, 37/40, 43, 45, 50/52 (5 PV).
+- Dévotion : 8–17 et 24–25 respectent cœur noir à gauche / blanc à droite ; 13/17 2 PV par Gardien ; 24/25 3 PV ; 27 1 PV / série ; 28 « / | 1 PV / ⚖ | Scarabée ».
+- Simulation (20 000 parties, IA Facile) : sd persos 0,04 (0,95–1,08), sd cartes Vie 0,13 (0,78–1,40), stats duat_stats_v9.
+
 ## Tests (scripts recréables)
 
 Tests Playwright sur `http://localhost:8765/index.html` :
