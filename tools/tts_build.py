@@ -58,6 +58,7 @@ note["Description"] = ("1. Click “2 / 3 / 4 / 5 players” (Scarab token at th
     "2. The script picks the board, places 7 face-down Guardians and the Life card offer, deals the Characters, "
     "draws the turn order (Ba markers on the left pillar, first player on top) and gives Scarabs: 1, 2, 2, 3, 3 by turn order "
     "(+1 for Isetnofret and Amenemhat).\n3. Each player gets 4 Guardian markers. A marker may be spent as a Scarab (it is lost).\n"
+    "4. At the end of each round, click “End of round”: the Guardian of that round is revealed, the remaining card slides to the left with +1 Scarab and the offer is refilled. Then place the Ba markers for the new turn order.\n"
     "To restart: reload the save. To keep a game in progress, use “Save As” with another name (do not overwrite Duat).")
 O.append(note)
 lua = open(sys.argv[2] if len(sys.argv) > 2 else "/home/claude/duat/tools/tts_global.lua", encoding="utf8").read()
