@@ -58,7 +58,7 @@ note["Description"] = ("1. Cliquez sur « 2 / 3 / 4 / 5 joueurs » (jeton Scarab
     "2. Le script choisit le plateau, place 7 Gardiens face cachée, l'offre de cartes Vie, distribue les Personnages, "
     "tire l'ordre du tour (marqueurs Âme sur le pilier S, 1er joueur en haut) et donne les Scarabées : 1, 2, 2, 3, 3 selon la place "
     "(+1 pour Isetnofret et Amenemhat).\n3. Chaque joueur reçoit 4 marqueurs Gardien. Un marqueur peut être dépensé comme un Scarabée (perdu).\n"
-    "Pour recommencer : rechargez la sauvegarde.")
+    "Pour recommencer : rechargez la sauvegarde. Pour garder une partie en cours, utilisez « Enregistrer sous » avec un autre nom (ne pas écraser Duat).")
 O.append(note)
 lua = open(sys.argv[2] if len(sys.argv) > 2 else "/home/claude/duat/tools/tts_global.lua", encoding="utf8").read()
 save = {"SaveName": "Duat", "EpochTime": 0, "Date": "", "VersionNumber": "v13.2.2", "GameMode": "Duat", "GameType": "", "GameComplexity": "",

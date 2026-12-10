@@ -18,9 +18,22 @@ local AREAS = {
 }
 done = false
 
-function onLoad()
+function onSave() return JSON.encode({done = done}) end
+
+function onLoad(saved)
+  if saved and saved ~= '' then
+    local st = JSON.decode(saved); if st and st.done then done = true end
+  end
   local s = getObjectFromGUID(SETUP)
-  if not s then return end
+  if not s or done then return end
+  -- une partie déjà mise en place (sauvegarde écrasée) : pas de boutons
+  if not (getObjectFromGUID(BOARD45) and getObjectFromGUID(BOARD23)) then
+    done = true
+    broadcastToAll('Duat : cette sauvegarde contient une partie déjà mise en place. Rechargez le fichier Duat.json d\'origine pour recommencer.', {1, 0.6, 0.4})
+    return
+  end
+  for _, g in ipairs(GUARDS) do if not getObjectFromGUID(g) then done = true end end
+  if done then broadcastToAll('Duat : il manque des Gardiens dans cette sauvegarde. Rechargez le fichier Duat.json d\'origine.', {1, 0.6, 0.4}) return end
   for n = 2, 5 do
     s.createButton({click_function = 'setup' .. n, function_owner = Global, label = n .. ' joueurs',
       position = {(n - 3.5) * 4.4, 0.3, 2.6}, rotation = {0, 180, 0}, width = 1800, height = 700, font_size = 360,
