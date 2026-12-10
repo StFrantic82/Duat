@@ -20,7 +20,7 @@ Méthode suivie :
 3. Copier les mêmes fichiers dans le clone du dépôt, faire un commit (auteur `StFrantic82 <StFrantic82@users.noreply.github.com>`) et un push sur `main`.
 4. Vérifier que les fichiers sont identiques des deux côtés.
 5. Augmenter le paramètre anti-cache `?v=N` dans `index.html` (et sur les images remplacées sans changer de nom) à chaque version (actuellement **v=51**, style.css v=54 : titres des cartes en Papyrus si installée, fond de carte texturé papyrus).
-6. **Google Sheet « Duat – données du jeu »** (https://docs.google.com/spreadsheets/d/1eOYpk2vKfcOk8CMg1I21EQ8ZiTEGzQifGEVsCq5wpus) : demande permanente de l'auteur (10/12/2026), il doit **toujours refléter l'état actuel du jeu dans l'app**. À chaque changement de données (cartes, Personnages, Gardiens, Balance) ou de rapport, lancer `python3 tools/sheet_rows.py` et réécrire les plages : 'Cartes Vie'!C2:I54, 'Personnages'!C2:I11, 'Cartes Dévotion'!B2:D30, 'Gardiens'!C2:G10, 'Balance'!A1:B5 (titres et noms en colonne B inchangés ; colonnes de puissance issues du dernier rapport report-v8.js).
+6. **Google Sheet « Duat – données du jeu »** (https://docs.google.com/spreadsheets/d/1eOYpk2vKfcOk8CMg1I21EQ8ZiTEGzQifGEVsCq5wpus) : demande permanente de l'auteur (10/12/2026), il doit **toujours refléter l'état actuel du jeu dans l'app**. À chaque changement de données (cartes, Personnages, Gardiens, Balance) ou de rapport, lancer `python3 tools/sheet_rows.py` et réécrire les plages : 'Cartes Vie'!C2:I54, 'Personnages'!C2:I11, 'Cartes Dévotion'!A2:J31 (30 cartes), 'Gardiens'!C2:G10, 'Balance'!A1:B5 (titres et noms en colonne B inchangés ; colonnes de puissance issues du dernier rapport report-v8.js).
 
 ## Structure de l'app (site statique)
 
@@ -139,7 +139,15 @@ Source : texte de règles + visuels envoyés par l'auteur le 03/12 (relevé comp
 - Simulation de référence V8 (20 000 parties, IA Facile) : moyenne 88,7, gagnant 106,3 ; sd persos 0,164 (Khéty 1,40 fort, Nébet 0,77 faible) ; sd cartes Vie 0,244 (fortes 1, 2, 3, 6, 22, 36, 39 ; faibles 12, 13, 15, 16) ; Dévotion posée en haut 91 %. Équilibrage à faire plus tard.
 - Google Sheet « Duat – données du jeu » réécrit avec la V8 + colonnes de puissance. Stats : duat_stats_v10. TTS v23. Print & Play et feuilles de score régénérés.
 
-## V8-2EQ (10/12/2026) — RÉFÉRENCE ACTUELLE
+## V8-3EQ (10/12/2026) — RÉFÉRENCE ACTUELLE
+- Tableur de l'auteur « DUAT-V8-3EQ » (Google Sheet 1s-WAHHndK72O9FBSprpzz0VB-_10DQWkpE51NwFeTIg).
+- Balance : 6 PV par ⚖ à écart 0 (onglet Plateau, MODIF ; le texte MECA dit encore 5), 3 PV à écart 1, 1 PV à écart 2.
+- 30 cartes Dévotion avec scoring en bas (⚖, 1 PV par icône, 2 ou 4 PV), posées comme une carte Vie ; visuels générés par /home/claude/ana/dev/gen2.py sur l'illustration d'origine (base_d101.jpg).
+- Cartes Vie : 1, 2, 3 sans Scarabée ; 5 = deux ⚖ ; 6 gauche Connaissance ×2 ; 9 = 4 PV + 2 ⚖ ; 21 = 1 PV par ressource + ⚖ ; 22 = cœur noir | 1 PV par ressource | cœur blanc ; 45 droite Ankh. « Balance Balance » = { t: "bal", n: 2 }.
+- Personnages : Ouserhat Artisanat | cœur blanc ; Khéty cœur noir | 1 PV par Agriculture | Connaissance ; Nébet Agriculture | Artisanat ; Nakht Agriculture + Connaissance ; Tiy Connaissance + Scarabée (cartouches repeints par /home/claude/ana/chars/v8b.py et v8.py).
+- Rapport relancé (version « V8-3EQ ») avec les cartes Dévotion (posées, victoires, PV, côtés). Stats : duat_stats_v12. TTS v31.
+
+## V8-2EQ (10/12/2026)
 - Tableur de l'auteur « DUAT-V8-2EQ » (Google Sheet 1FCsTxPqg9V7Kqz8IzgVjB7mElBqsLzDffqshE8F27lg).
 - Balance : chaque ⚖ visible vaut 5 PV (écart 0), 3 PV (écart 1), 1 PV (écart 2), sans limite ; écart 3+ = dévoré (engine.js BAL_RATE).
 - Cartes Vie modifiées : 1, 2, 3 sans scoring ; 6 droite Ankh + Agriculture ; 12 = 7 PV + 2 ⚖ (parseCenter compte les « (Balance) ») ; 16 gauche Scarabée + cœur noir ; 17 droite Scarabée + cœur blanc ; 19 = 7 PV / 2 Ankh ; 22 sans icônes ; 28 gauche cœur noir + Ankh ; 31 droite cœur blanc + Ankh ; 36 gauche Ankh ; 39 droite Ankh ; 45 = 8 PV / 3 Agriculture + ⚖.

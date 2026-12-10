@@ -122,7 +122,7 @@ def back():
     colw = 760; y = t + 170
     for l in wrap(pitch, F, colw): d.text((t + 40, y), l, font=F, fill=INK); y += 40
     y += 34; d.text((t + 40, y), 'Contenu', font=FT('MarcellusSC.ttf', 38), fill=(120, 70, 12)); y += 52
-    items = ['1 plateau Duat recto verso', '9 tuiles Gardien', '10 cartes Personnage', '53 cartes Vie', '29 cartes Dévotion',
+    items = ['1 plateau Duat recto verso', '9 tuiles Gardien', '10 cartes Personnage', '53 cartes Vie', '30 cartes Dévotion',
              '25 jetons Scarabée', '5 marqueurs Âme et 20 marqueurs Gardien', '1 carnet de scoring']
     half = (len(items) + 1) // 2
     for k, it in enumerate(items):

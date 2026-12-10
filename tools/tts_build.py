@@ -39,7 +39,7 @@ for i in range(9):
     O.append(tile("cc00%02x" % (i + 1), "Guardian", U("guardian%d.jpg" % (i + 1)), U("guardian_back%d.jpg" % (i // 3 + 1)),
                   T(18 + i * 1.2, 3.9, 19, 180, 180, 0.8), 0.06, locked=True))
 O.append(deck("aaa001", "Life cards", 1, U("life.jpg"), U("life_back.jpg"), 10, 6, ["Life %d" % (i + 1) for i in range(53)], TC(17.5, 4.5, -0.5)))
-O.append(deck("aaa002", "Devotion cards", 2, U("devotion.jpg"), U("devotion_back.jpg"), 6, 5, ["Devotion %d" % (i + 1) for i in range(29)], TC(21, 4.5, -0.5)))
+O.append(deck("aaa002", "Devotion cards", 2, U("devotion.jpg"), U("devotion_back.jpg"), 6, 5, ["Devotion %d" % (i + 1) for i in range(30)], TC(21, 4.5, -0.5)))
 O.append(deck("aaa003", "Characters", 3, U("characters.jpg"), U("characters_back.jpg"), 4, 3, CHAR_NAMES, TC(26, 4.5, -0.5, 1.25)))
 bag = base("aaa004", "Infinite_Bag", T(-18, 4.5, -0.5, 180, 0, 1.5), "Scarabs", "Scarab supply")
 bag["ColorDiffuse"] = {"r": 0.1, "g": 0.55, "b": 0.5}

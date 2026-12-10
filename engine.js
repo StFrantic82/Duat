@@ -3,15 +3,15 @@
   // Cartes Vie v2 (visuels du 03/12/2026). Icônes : R1 Agriculture, R2 Artisanat, R3 Connaissance, CN/CB cœurs, SC scarabée, AK Ankh
   // Cartes Vie : tableur de l'auteur DUAT V8 (« Cartes Vie - V3 »), référence du 10/12/2026
   const RAW_CARDS = [
-    "1|CN CN R2 R1|/|AK SC R3",
-    "2|AK R2 R2|/|CB CB SC R3",
-    "3|CN SC R3|/|CB AK R1 R1",
+    "1|CN CN R2 R1|/|AK R3",
+    "2|AK R2 R2|/|CB CB R3",
+    "3|CN R3|/|CB AK R1 R1",
     "4|CN CN R1 R1|Balance|SC SC",
-    "5|SC SC|Balance|CB CB R2 R2",
-    "6|R3 R3 SC|1PV (Balance)|AK R1",
+    "5|SC SC|Balance Balance|CB CB R2 R2",
+    "6|R3 R3|1PV (Balance)|AK R1",
     "7|R3|2PV (Balance)|R1 R1 R1",
     "8|R2 R2 R2|3PV (Balance)|R3",
-    "9|R1 R1|4PV (Balance)|CB SC",
+    "9|R1 R1|4PV (Balance) (Balance)|CB SC",
     "10|AK|5PV (Balance)|R3 CB",
     "11|CN R2|6PV (Balance)|AK",
     "12|R3|7PV (Balance) (Balance)|SC",
@@ -23,8 +23,8 @@
     "18|SC SC|5PV/ R3R3 (Balance)|R3 CB",
     "19|CN SC|7PV / AKAK (Balance)|CB SC",
     "20|R1 AK|1 / R|/",
-    "21|/|1 / R|R3 SC",
-    "22|/|2 / R|/",
+    "21|/|1 / R (Balance)|R3 SC",
+    "22|CN|1 / R|CB",
     "23|CN AK SC|1PV/ R1|R1 R1",
     "24|R1|2PV/ R1|CB AK",
     "25|CN AK|2PV/ R1|R1",
@@ -47,7 +47,7 @@
     "42|SC|3PV / AK|AK",
     "43|CN|4PV / AK|CB",
     "44|CN CN|4PV/R1R1|AK",
-    "45|R1|8PV/R1R1R1 (Balance)|SC SC",
+    "45|R1|8PV/R1R1R1 (Balance)|AK",
     "46|R3|5PV/R2R2|CB CB",
     "47|R2 R1|10PV/R2R2R2|R3",
     "48|CN CN|6PV/R3R3|AK",
@@ -60,14 +60,16 @@
   // 24 cartes Dévotion (101–124) : une seule icône, pas de scoring. Ordre des visuels envoyés par l'auteur.
   // 29 cartes Dévotion (07/12/2026) : "gauche|droite" ; un SC hors cartouche donne 1 Scarabée quand il est visible
   // 28 cartes Dévotion (10/12/2026) : "gauche|centre|droite" ; le centre est un scoring (comme une carte Vie) ou "/"
+  // 30 cartes Dévotion (V8-3EQ, 10/12/2026) : "gauche|centre|droite" ; le centre (bas de la carte) est un scoring ou une ⚖, comme une carte Vie
   const RAW_DEV = ["CN|/|R1", "CN|/|R2", "CN|/|R3", "CN|/|SC", "R1|/|CB", "R2|/|CB", "R3|/|CB", "SC|/|CB",
-    "R1 CN|/|", "R2 CN|/|", "R3 CN|/|", "CN SC|/|", "|/|R1 CB", "|/|R2 CB", "|/|R3 CB", "|/|CB SC",
-    "R1|/|R2", "R1|/|R3", "R1|/|SC", "R2|/|R1", "R2|/|R3", "R2|/|SC", "R3|/|R1", "R3|/|R2", "R3|/|SC", "SC|/|R1", "SC|/|R2", "SC|/|R3", "CN|/|CB"]; // 29 cartes Dévotion (V8), sans scoring // cœur noir toujours à gauche, cœur blanc à droite ; chaque type d'icône aussi souvent à gauche qu'à droite
+    "R1|Balance|", "R2|Balance|", "R3|Balance|", "|Balance|R1", "|Balance|R2", "|Balance|R3", "CN|Balance|", "|Balance|CB",
+    "CN|1PV/ CN|", "|1PV/ CB|CB", "R1|1PV/ R1|", "R2|1PV/ R2|", "R3|1PV/ R3|", "CN|1PV/ AK|", "|1PV/ AK|CB", "|1PV/ R1|R1", "|1PV/ R2|R2", "|1PV/ R3|R3",
+    "CN|4PV|", "CN SC|2PV|", "|4PV|CB", "|2PV|CB SC"];
   const tok = s => (s.match(/R[123]|CN|CB|SC|AK/g) || []);
   function parseCenter(s) {
     s = s.trim();
     if (s === "/") return null;
-    if (s === "Balance") return { t: "bal" };
+    if (/^(Balance\s*)+$/i.test(s)) return { t: "bal", n: s.match(/Balance/gi).length }; // « Balance Balance » = 2 ⚖
     const bal = (s.match(/\(Balance\)/gi) || []).length; // nombre d'icônes ⚖ (carte 12 : deux)
     s = s.replace(/\(Balance\)/gi, "").trim();
     const m = s.match(/^(\d+)\s*(?:PV)?\s*(?:\/\s*(.*))?$/);
@@ -88,14 +90,14 @@
   const CHARS = [
     { id: 1, img: "p01", name: "Sennedjem", L: ["CN", "CN"], R: ["R1"], C: { t: "per", v: 1, icon: "R2", n: 1 } },
     { id: 2, img: "p02", name: "Méryt", L: ["R2"], R: ["CB", "CB"], C: { t: "per", v: 1, icon: "R3", n: 1 } },
-    { id: 3, img: "p03", name: "Ouserhat", L: ["CN"], R: ["R3"], C: { t: "per", v: 2, icon: "AK", n: 1 } },
-    { id: 4, img: "p04", name: "Khéty", L: ["R3"], R: ["CB"], C: { t: "per", v: 2, icon: "R1", n: 1 } },
-    { id: 5, img: "p05", name: "Nébet", L: ["R3"], R: ["R2"], C: { t: "bal" } },
+    { id: 3, img: "p03", name: "Ouserhat", L: ["R2"], R: ["CB"], C: { t: "per", v: 2, icon: "AK", n: 1 } },
+    { id: 4, img: "p04", name: "Khéty", L: ["CN"], R: ["R3"], C: { t: "per", v: 1, icon: "R1", n: 1 } },
+    { id: 5, img: "p05", name: "Nébet", L: ["R1"], R: ["R2"], C: { t: "bal" } },
     { id: 6, img: "p06", name: "Isetnofret", L: ["CN"], R: ["SC"], C: { t: "per", v: 2, icon: "CB", n: 1 } },
     { id: 7, img: "p07", name: "Amenemhat", L: ["SC"], R: ["CB"], C: { t: "per", v: 2, icon: "CN", n: 1 } },
-    { id: 8, img: "p08", name: "Nakht", L: ["R1", "R2"], R: ["CB", "SC"], C: null },
+    { id: 8, img: "p08", name: "Nakht", L: ["R1", "R3"], R: ["CB", "SC"], C: null },
     { id: 9, img: "p09", name: "Henouttaouy", L: ["CN", "SC"], R: ["R1", "R3"], C: null },
-    { id: 10, img: "p10", name: "Tiy", L: ["R1", "SC"], R: ["SC", "R2"], C: null }
+    { id: 10, img: "p10", name: "Tiy", L: ["R3", "SC"], R: ["SC", "R2"], C: null }
   ];
   const CHARS_NEW = []; // ancien set « recommandés » retiré
   // Ordre du 1re manche tiré au hasard ; scarabées de départ selon la place : 1, 2, 2, 3, 3
@@ -162,7 +164,7 @@
     add(charOf(p)[h]); p.t[h].forEach(id => add(card(id)[h])); p.t.U.forEach(id => add(card(id)[h])); add(p.tokens.filter(t => t.h === h).map(t => t.k));
     c.R = c.R1 + c.R2 + c.R3; c.SET = Math.min(c.R1, c.R2, c.R3);
     c.GUARD = p.guardians.length;
-    c.BAL = p.t[h].reduce((a, id) => { const K = card(id).C; return a + (K ? (K.t === "bal" ? 1 : K.bal || 0) : 0); }, 0) + p.tokens.filter(t => t.k === "BAL" && t.h === h).length;
+    c.BAL = p.t[h].reduce((a, id) => { const K = card(id).C; return a + (K ? (K.t === "bal" ? K.n || 1 : K.bal || 0) : 0); }, 0) + p.tokens.filter(t => t.k === "BAL" && t.h === h).length;
     return c;
   }
   // Un scoring à gauche compte la moitié gauche, à droite la moitié droite ; en bas, tout le jeu.
@@ -179,7 +181,7 @@
     const add = arr => arr.forEach(k => c[k]++);
     const ch = charOf(p); add(ch.L); add(ch.R); if (ch.C && ch.C.t === "bal") c.BAL++;
     SIDES.forEach(s => p.t[s].forEach(id => add(visIcons(id, s))));
-    scoringCards(p).forEach(id => { const C = card(id).C; if (C) c.BAL += C.t === "bal" ? 1 : C.bal || 0; }); // icône Balance visible (pas en haut)
+    scoringCards(p).forEach(id => { const C = card(id).C; if (C) c.BAL += C.t === "bal" ? C.n || 1 : C.bal || 0; }); // icône Balance visible (pas en haut)
     p.tokens.forEach(t => { if (c[t.k] !== undefined) c[t.k]++; });
     c.R = c.R1 + c.R2 + c.R3; c.SET = Math.min(c.R1, c.R2, c.R3); c.SIDE = Math.max(...SIDES.map(s => p.t[s].length));
     c.diff = Math.abs(c.CN - c.CB); c.GUARD = p.guardians.length;
@@ -287,7 +289,7 @@
 
   // Balance : PV selon l'écart de cœurs (0, 1 ou 2) et le nombre de ⚖ visibles (1 à 5+) ; écart 3+ = dévoré
   // V8-2EQ : chaque ⚖ visible vaut 5 PV (écart 0), 3 PV (écart 1) ou 1 PV (écart 2), sans limite
-  const BAL_RATE = { 0: 5, 1: 3, 2: 1 };
+  const BAL_RATE = { 0: 6, 1: 3, 2: 1 }; // V8-3EQ : 6 PV par ⚖ à écart 0
   const BAL_MAX = 12; // affichage des tables seulement (pas de plafond dans le calcul)
   const BAL_TABLE = Object.fromEntries(Object.entries(BAL_RATE).map(([d, r]) => [d, Array.from({ length: BAL_MAX + 1 }, (_, n) => n * r)]));
   const balPV = (diff, n) => BAL_RATE[diff] !== undefined ? BAL_RATE[diff] * n : 0;
@@ -356,7 +358,7 @@
     const pb = n.diff === 0 ? 0.75 : n.diff === 1 ? 0.55 : n.diff === 2 ? 0.25 : 0;
     const C = cd.C;
     if (C && side !== "U") {
-      if (C.t === "bal") v += BALW * balGain(c, n, left);
+      if (C.t === "bal") v += BALW * (C.n || 1) * balGain(c, n, left);
       else if (C.t === "pv") v += C.v * w.flatPV;
       else { let now;
         if (C.icon === "SET" || C.icon === "BAL") { p.t[side].push(id); now = side === "D" ? counts(p)[C.icon] : halfCounts(p, side)[C.icon]; p.t[side].pop(); }
