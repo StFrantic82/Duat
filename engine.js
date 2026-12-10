@@ -18,7 +18,7 @@
     "41|R1 AK|3PV / AKAK|R2 SC", "42|SC|2PV / AK|AK", "43|CN|5PV / AKAK|CB",
     "44|CN CN|4PV/R1R1|AK", "45|R1|7PV/R1R1R1|SC SC", "46|R3|4PV/R2R2|CB CB", "47|R1 R2|7PV/R2R2R2|R3",
     "48|CN CN|5PV/R3R3|AK", "49|R3|9PV/R3R3R3|CB CB", "50|R1 R1 R1|4PV/CNCN|/", "51|CN AK|7PV/CNCNCN|/",
-    "52|/|5PV/CBCB|R2 R2", "53|/|8PV/CBCBCB|R1 R1"
+    "52|/|4PV/CBCB|R2 R2", "53|/|7PV/CBCBCB|R1 R1"
   ];
   // 24 cartes Dévotion (101–124) : une seule icône, pas de scoring. Ordre des visuels envoyés par l'auteur.
   // 29 cartes Dévotion (07/12/2026) : "gauche|droite" ; un SC hors cartouche donne 1 Scarabée quand il est visible
@@ -55,9 +55,9 @@
     { id: 3, img: "p03", name: "Ouserhat", L: ["CN"], R: ["R3"], C: { t: "per", v: 3, icon: "AK", n: 2 } },
     { id: 4, img: "p04", name: "Khéty", L: ["R1"], R: ["CB"], C: { t: "per", v: 2, icon: "R3", n: 1 } },
     { id: 5, img: "p05", name: "Nébet", L: ["R3"], R: ["R2"], C: { t: "bal" } },
-    { id: 6, img: "p06", name: "Isetnofret", L: ["CN"], R: ["SC"], C: { t: "per", v: 5, icon: "CB", n: 2 } },
+    { id: 6, img: "p06", name: "Isetnofret", L: ["CN"], R: ["SC"], C: { t: "per", v: 6, icon: "CB", n: 2 } },
     { id: 7, img: "p07", name: "Amenemhat", L: ["SC", "SC"], R: [], C: { t: "per", v: 3, icon: "R", n: 4 } },
-    { id: 8, img: "p08", name: "Nakht", L: ["R1", "CN"], R: ["R2", "SC"], C: { t: "pv", v: 5 } },
+    { id: 8, img: "p08", name: "Nakht", L: ["SC"], R: ["CB"], C: { t: "per", v: 6, icon: "CN", n: 2 } },
     { id: 9, img: "p09", name: "Henouttaouy", L: ["R1"], R: ["R2"], C: { t: "per", v: 2, icon: "SET", n: 1 } },
     { id: 10, img: "p10", name: "Rekhmirê", L: ["CN"], R: ["R2"], C: { t: "per", v: 3, icon: "GUARD", n: 1 } },
     { id: 11, img: "p11", name: "Néferet", L: ["R3"], R: ["R1", "CB"], C: { t: "per", v: 1, icon: "BAL", n: 1 } },

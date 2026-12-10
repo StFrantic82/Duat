@@ -140,11 +140,11 @@ Source : texte de règles + visuels envoyés par l'auteur le 03/12 (relevé comp
 
 ## 12 Personnages, 28 cartes Dévotion, Gardiens remontés (10/12/2026)
 - Gardiens : 8/4, 6/3, 4/2 (l'auteur veut qu'on se batte pour eux).
-- 12 Personnages (remplacent les 7) : Sennedjem 3 PV/paire d'Artisanat · Méryt 1 PV/Agriculture · Ouserhat 3 PV/paire d'Ankh · Khéty 2 PV/Connaissance · Nébet ⚖ · Isetnofret 5 PV/paire de cœurs blancs · Amenemhat 3 PV/4 ressources (+2 Scarabées) · Nakht 5 PV · Henouttaouy 2 PV/série · Rekhmirê 3 PV/Gardien · Néferet 1 PV/⚖ · Tiy 1 PV/Ankh (+2 Scarabées). Visuels provisoires (anciennes illustrations retouchées, tools : /home/claude/ana/chars/gen.py).
+- 12 Personnages (remplacent les 7) : Sennedjem 3 PV/paire d'Artisanat · Méryt 1 PV/Agriculture · Ouserhat 3 PV/paire d'Ankh · Khéty 2 PV/Connaissance · Nébet ⚖ · Isetnofret 6 PV/paire de cœurs blancs (cœur noir | Scarabée) · Amenemhat 3 PV/4 ressources (+2 Scarabées) · Nakht 6 PV/paire de cœurs noirs (Scarabée | cœur blanc), miroir d'Isetnofret : pas de PV fixes, et tout scoring en cœur blanc a son équivalent en cœur noir (cartes 52/53 alignées sur 50/51 : 4 et 7 PV) · Henouttaouy 2 PV/série · Rekhmirê 3 PV/Gardien · Néferet 1 PV/⚖ · Tiy 1 PV/Ankh (+2 Scarabées). Visuels provisoires (anciennes illustrations retouchées, tools : /home/claude/ana/chars/gen.py).
 - 28 cartes Dévotion "gauche|centre|droite" : le centre est un scoring (ou une ⚖) qui compte à gauche/droite/en bas, comme une carte Vie. Visuels provisoires générés (/home/claude/ana/dev/gen.py). « ? » gris = n'importe quelle ressource.
 - Simulation (IA Facile, 12 000 parties) : sd persos 0,05 (0,92–1,09) ; poses Dévotion L 31 % / R 24 % / haut 38 % / bas 7 %, chaque carte a au moins 2 poses fréquentes (sauf 1–6 : côté ou haut).
 - Moteur : icône GUARD (Gardiens revendiqués) utilisable dans les scorings ; halfCounts compte GUARD.
-- Google Sheet des données du jeu (Vie, Dévotion, Personnages, Gardiens, Balance) : https://docs.google.com/spreadsheets/d/1eOYpk2vKfcOk8CMg1I21EQ8ZiTEGzQifGEVsCq5wpus (dossier Drive 1Ajw25NNrRBy1_u7v2ztNNypZV9-bPn5C), écrit à partir du moteur le 10/12.
+- Google Sheet des données du jeu (Vie, Dévotion, Personnages, Gardiens, Balance) : https://docs.google.com/spreadsheets/d/1eOYpk2vKfcOk8CMg1I21EQ8ZiTEGzQifGEVsCq5wpus (dossier Drive 1Ajw25NNrRBy1_u7v2ztNNypZV9-bPn5C), écrit à partir du moteur le 10/12, avec colonnes de puissance (taux de victoire relatif, niveau, PV moyens, poses) issues de 20 000 parties simulées.
 
 ## Tests (scripts recréables)
 
