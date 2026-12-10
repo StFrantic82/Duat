@@ -18,7 +18,7 @@ const T = {
   fr: {
     tagline: "Guidez votre âme à travers les portes du Duat, gagnez la faveur des Gardiens… et présentez à Osiris un cœur en équilibre.",
     meta: "2 à 5 joueurs · 30 minutes · 8 manches", yourName: "Votre nom", players: "Joueurs", start: "Entrer dans le Duat",
-    rules: "Règles", rulesPdf: "📄 Règles (PDF)", cards: "Le matériel", stats: "Statistiques", tuto: "🎓 Tutoriel", train: "🧠 Entraîner l'IA", home: "Accueil", offer: "Cartes Vie disponibles", journal: "Journal de la partie",
+    rules: "Règles", pnp: "Print & Play", rulesPdf: "📄 Règles (PDF)", cards: "Le matériel", stats: "Statistiques", tuto: "🎓 Tutoriel", train: "🧠 Entraîner l'IA", home: "Accueil", offer: "Cartes Vie disponibles", journal: "Journal de la partie",
     nhint: n => `Vous contre ${n - 1} adversaire${n > 2 ? "s" : ""} · plateau face ${n <= 3 ? "B" : "A"} · ${n <= 3 ? 4 : n === 4 ? 5 : 6} cartes Vie visibles`,
     round: (r) => r <= 7 ? `Manche ${r}/8` : "Manche 8/8 · Jugement", sideFree: "Direction libre", orient: { L: "Les Fautes", R: "Les Vertus", U: "Les Accomplissements", D: "La Spiritualité" }, impBy: n => `Direction imposée par ${n}`, youChoose: "Vous êtes le 1er joueur : choisissez la direction, elle sera imposée aux autres.", waitFirst: n => `${n} va choisir la direction de la manche…`, imposedTag: "imposée", sideImp: s => `Direction imposée : ${T.fr[s]}`,
     L: "◀ Gauche", R: "Droite ▶", U: "▲ Haut", D: "▼ Bas", subU: "sans scoring", subD: "scoring seul, sur tout le jeu", halfL: "Moitié gauche", halfR: "Moitié droite", adj: "changement de direction", opp: "direction opposée", free: "gratuit", impose: "vous imposez ce côté", change: "changer de côté",
@@ -52,7 +52,7 @@ const T = {
   en: {
     tagline: "Guide your soul through the gates of the Duat, win the Guardians' favour… and bring Osiris a heart in perfect balance.",
     meta: "2–5 players · 30 minutes · 8 rounds", yourName: "Your name", players: "Players", start: "Enter the Duat",
-    rules: "Rules", rulesPdf: "📄 Rules (PDF)", cards: "Components", stats: "Statistics", tuto: "🎓 Tutorial", train: "🧠 Train the AI", home: "Home", offer: "Available Life cards", journal: "Game log",
+    rules: "Rules", pnp: "Print & Play", rulesPdf: "📄 Rules (PDF)", cards: "Components", stats: "Statistics", tuto: "🎓 Tutorial", train: "🧠 Train the AI", home: "Home", offer: "Available Life cards", journal: "Game log",
     nhint: n => `You vs ${n - 1} opponent${n > 2 ? "s" : ""} · board side ${n <= 3 ? "B" : "A"} (${n <= 3 ? 4 : n === 4 ? 5 : 6} cards on display)`,
     round: r => r <= 7 ? `Round ${r}/8` : "Round 8/8 · Judgment", sideFree: "Free direction", orient: { L: "Faults", R: "Virtues", U: "Achievements", D: "Spirituality" }, impBy: n => `Direction imposed by ${n}`, youChoose: "You are the first player: choose the direction, it will be imposed on the others.", waitFirst: n => `${n} will choose this round's direction…`, imposedTag: "imposed", sideImp: s => `Imposed direction: ${T.en[s]}`,
     L: "◀ Left", R: "Right ▶", U: "▲ Top", D: "▼ Bottom", subU: "no scoring", subD: "scoring only, on your whole display", halfL: "Left half", halfR: "Right half", adj: "change of direction", opp: "opposite direction", free: "free", impose: "you impose this side", change: "change side",
@@ -86,7 +86,7 @@ const T = {
   it: {
     tagline: "Guida la tua anima attraverso le porte del Duat, conquista il favore dei Guardiani… e presenta a Osiride un cuore in perfetto equilibrio.",
     meta: "Da 2 a 5 giocatori · 30 minuti · 8 round", yourName: "Il tuo nome", players: "Giocatori", start: "Entra nel Duat",
-    rules: "Regole", rulesPdf: "📄 Regole (PDF)", cards: "I materiali", stats: "Statistiche", tuto: "🎓 Tutorial", train: "🧠 Allena l'IA", home: "Home", offer: "Carte Vita disponibili", journal: "Diario della partita",
+    rules: "Regole", pnp: "Print & Play", rulesPdf: "📄 Regole (PDF)", cards: "I materiali", stats: "Statistiche", tuto: "🎓 Tutorial", train: "🧠 Allena l'IA", home: "Home", offer: "Carte Vita disponibili", journal: "Diario della partita",
     nhint: n => `Tu contro ${n - 1} avversari${n > 2 ? "" : "o"} · plancia lato ${n <= 3 ? "B" : "A"} · ${n <= 3 ? 4 : n === 4 ? 5 : 6} carte Vita visibili`,
     round: r => r <= 7 ? `Round ${r}/8` : "Round 8/8 · Giudizio", sideFree: "Direzione libera", orient: { L: "Le Colpe", R: "Le Virtù", U: "Le Realizzazioni", D: "La Spiritualità" }, impBy: n => `Direzione imposta da ${n}`, youChoose: "Sei il primo giocatore: scegli la direzione, sarà imposta agli altri.", waitFirst: n => `${n} sceglierà la direzione del round…`, imposedTag: "imposta", sideImp: s => `Direzione imposta: ${T.it[s]}`,
     L: "◀ Sinistra", R: "Destra ▶", U: "▲ Sopra", D: "▼ Sotto", subU: "senza punteggio", subD: "solo punteggio, su tutto il gioco", halfL: "Metà sinistra", halfR: "Metà destra", adj: "cambio di direzione", opp: "direzione opposta", free: "gratis", impose: "imponi questa direzione", change: "cambiare lato",
@@ -146,7 +146,7 @@ function cardHTML(id, o = {}) {
   const scs = o.sc ? `<div class="scs">${Array(o.sc).fill('<img src="assets/scarab.png" alt="">').join("")}</div>` : "";
   // Cartes Vie : visuels complets de l'auteur ; les parties qui ne comptent pas (cartouche caché, scoring caché) sont voilées
   const full = id <= 53 ? "c" + id : id <= 128 ? "d" + id : null; // visuels de l'auteur (Vie 1–53, Dévotion 101–128)
-  if (full) return `<div class="lc full ${dim} ${id > 100 ? "devc" : ""}" data-card="${id}" title="${esc((ttl || t("cardN", id)) + (o.tip ? "\n" + o.tip : ""))}"><img class="full" src="assets/cards/${full}.jpg?v=88" alt="${esc(ttl)}" loading="lazy"><i class="dz l"></i><i class="dz r"></i><i class="dz b"></i>${scs}</div>`;
+  if (full) return `<div class="lc full ${dim} ${id > 100 ? "devc" : ""}" data-card="${id}" title="${esc((ttl || t("cardN", id)) + (o.tip ? "\n" + o.tip : ""))}"><img class="full" src="assets/cards/${full}.jpg?v=89" alt="${esc(ttl)}" loading="lazy"><i class="dz l"></i><i class="dz r"></i><i class="dz b"></i>${scs}</div>`;
   return `<div class="lc ${dim} ${id > 100 ? "devc" : ""}" title="${esc((ttl || t("cardN", id)) + (o.tip ? "\n" + o.tip : ""))}">${art}<div class="ttl">${esc(ttl)}</div>
     <div class="ban l">${c.L.map(k => ic(k)).join("")}</div><div class="ban r">${c.R.map(k => ic(k)).join("")}</div>
     <div class="eff">${effHTML(c.C)}</div><div class="num">${id > 100 ? "✦" : id}</div>${scs}</div>`;
@@ -229,8 +229,8 @@ function applyLang() {
   if (G && !$("#game").hidden) render();
 }
 document.addEventListener("click", e => { const b = e.target.closest(".lang button"); if (b) { lang = b.dataset.l; store.set("lang", lang); applyLang(); } });
-$("#friezeL").innerHTML = [1, 2, 3, 4].map(i => `<img src="assets/g${i}a.jpg?v=47" alt="">`).join("");
-$("#friezeR").innerHTML = [5, 6, 7, 8].map(i => `<img src="assets/g${i}a.jpg?v=47" alt="">`).join("");
+$("#friezeL").innerHTML = [1, 2, 3, 4].map(i => `<img src="assets/g${i}a.jpg?v=89" alt="">`).join("");
+$("#friezeR").innerHTML = [5, 6, 7, 8].map(i => `<img src="assets/g${i}a.jpg?v=89" alt="">`).join("");
 $("#nseg").innerHTML = [2, 3, 4, 5].map(n => `<button type="button" data-n="${n}" aria-pressed="${n === nPlayers}">${n}</button>`).join("");
 $("#nseg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; nPlayers = +b.dataset.n; window.__nPlayers = nPlayers; store.set("n", nPlayers); $("#nseg").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); $("#nhint").textContent = t("nhint", nPlayers); });
 $("#pname").value = store.get("name", "");
@@ -295,7 +295,7 @@ const humanHooks = {
     const h = await openChoice(`<h2>${t("raHalf")}</h2><p>${t("raHalfSub")}</p><div class="choices">${["L", "R"].map(h => { const c = D.halfCounts(p, h); return `<button type="button" data-v="${h}"><img src="assets/${raImg(k)}.png?v=47" alt="">${t(h)}<small>${t(h === "L" ? "halfL" : "halfR")} : ${ic(k)}${c[k]} → ${c[k] + 1}</small></button>`; }).join("")}</div>`);
     return { k, h };
   },
-  claim: (G, p, list) => openChoice(`<h2>${t("claimTitle")}</h2><p>${t("claimSub")}</p><div class="choices">${list.map((c, i) => `<button type="button" class="gch" data-v="${i}"><img src="assets/g${c.gid}a.jpg?v=56" alt="">${t("claimBtn2", c.cost, c.pv)}</button>`).join("")}</div><div class="choices"><button type="button" data-v="pass">${t("pass")}</button></div>`)
+  claim: (G, p, list) => openChoice(`<h2>${t("claimTitle")}</h2><p>${t("claimSub")}</p><div class="choices">${list.map((c, i) => `<button type="button" class="gch" data-v="${i}"><img src="assets/g${c.gid}a.jpg?v=89" alt="">${t("claimBtn2", c.cost, c.pv)}</button>`).join("")}</div><div class="choices"><button type="button" data-v="pass">${t("pass")}</button></div>`)
     .then(async v => { if (v === "pass") return null; const c = list[+v], mk = await askPay(c.cost, p.sc, D.freeMk(p) - 1, false); return { ...c, mkUse: mk }; })
 };
 const raImg = k => ({ R1: "tR1", R2: "tR2", R3: "tR3", CN: "tCN", CB: "tCB", BAL: "tBAL", SC2: "tSC2" }[k]);
@@ -339,7 +339,7 @@ function renderBoard() {
       }
     }
     h += `<div class="gslot ${cur ? "cur" : ""} ${full ? "taken" : ""} ${can ? "can" : ""}" title="${esc(tip)}" style="left:${PX(85 + 320 * i)};top:${PY(45)};width:${PX(165)};height:${PY(415)}">
-      <img src="assets/${rev ? "g" + gid + "a" : "gb" + Math.ceil(gid / 3)}.jpg?v=79" alt="">${rev ? `<button type="button" data-g="${gid}" aria-label="Gardien"></button>` : ""}${cl.map((pi, k) => ba(G.players[pi], "gown k" + Math.min(k, 1) + (k > 1 ? " kx" + Math.min(k - 1, 3) : ""))).join("")}</div>`;
+      <img src="assets/${rev ? "g" + gid + "a" : "gb" + Math.ceil(gid / 3)}.jpg?v=89" alt="">${rev ? `<button type="button" data-g="${gid}" aria-label="Gardien"></button>` : ""}${cl.map((pi, k) => ba(G.players[pi], "gown k" + Math.min(k, 1) + (k > 1 ? " kx" + Math.min(k - 1, 3) : ""))).join("")}</div>`;
   });
   // âmes : dernière position de chaque joueur
   const pos = {};
@@ -369,7 +369,7 @@ function chipsHTML(p, big) {
 function render() {
   if (!G) return;
   const me = G.players[0], cur = D.curPlayer(G), myTurn = !G.over && !cur.bot && ui.resolve;
-  const bimg = (G.n <= 3 ? "assets/board23.jpg" : "assets/board45.jpg") + "?v=79"; if (!$("#board>img").src.endsWith(bimg)) $("#board>img").src = bimg;
+  const bimg = (G.n <= 3 ? "assets/board23.jpg" : "assets/board45.jpg") + "?v=89"; if (!$("#board>img").src.endsWith(bimg)) $("#board>img").src = bimg;
   $("#roundTxt").textContent = t("round", Math.min(G.round, 8));
   $("#sideTxt").textContent = G.side ? t("sideImp", G.side) : t("sideFree");
   renderBoard();
@@ -406,7 +406,7 @@ function render() {
   // moi
   $("#me").innerHTML = `<div class="me-head"><h2>${ba(me)} ${esc(me.name)}</h2>${chipsHTML(me, true)}</div>
     ${halvesHTML(me)}<div class="tableau">${tableauHTML(me)}</div>
-    <div class="mine-extra">${me.guardians.length ? `<div class="trophies">${me.guardians.map(g => `<img src="assets/g${g.gid}a.jpg?v=56" alt="" title="${esc(D.GUARDIANS[g.gid - 1].name)} · ${g.pv} PV">`).join("")}</div>` : ""}
+    <div class="mine-extra">${me.guardians.length ? `<div class="trophies">${me.guardians.map(g => `<img src="assets/g${g.gid}a.jpg?v=89" alt="" title="${esc(D.GUARDIANS[g.gid - 1].name)} · ${g.pv} PV">`).join("")}</div>` : ""}
     ${me.tokens.length ? `<div class="toks">${me.tokens.map(o => `<span class="tok"><img src="assets/${raImg(o.k)}.png?v=47" alt="${esc(T[lang].g[o.k])}" title="${esc(T[lang].g[o.k])}">${D.HALF_TOKENS.includes(o.k) ? (o.h === "L" ? "◀" : "▶") : ""}</span>`).join("")}</div>` : ""}</div>`;
   // adversaires
   $("#opps").innerHTML = G.players.slice(1).map(p => `<div class="opp"><h3>${ba(p)}${esc(p.name)} <small style="font-family:inherit;font-size:13px;color:var(--mute)">${charLabel(D.charOf(p))} · ${p.guardians.length} ${t("guardians").toLowerCase()}</small></h3>
@@ -463,7 +463,7 @@ function showEnd() {
 function showGuardian(gid) {
   const g = D.GUARDIANS[gid - 1], cl = G ? D.claimersOf(G, gid) : [];
   openSheet(`<div class="sheet-head"><h2>${esc(g.name)}</h2><button data-close>${t("close")}</button></div>
-    <div class="gpair" style="justify-content:center"><img src="assets/g${gid}a.jpg?v=56" alt=""><img src="assets/gb${Math.ceil(gid / 3)}.jpg?v=57" alt=""></div>
+    <div class="gpair" style="justify-content:center"><img src="assets/g${gid}a.jpg?v=89" alt=""><img src="assets/gb${Math.ceil(gid / 3)}.jpg?v=57" alt=""></div>
     <p><b>${t("gReq")}</b> : ${g.req.map(([k, n]) => `${n} ${ic(k)}`).join(" + ")}</p><p>${t("gPvs", g.pv[0], g.pv[1])}</p>
     <p class="note">${t("gBack")} : ${ic(g.key)} ${esc(T[lang].g[g.key])}${cl.length ? " · " + cl.map(pi => esc(G.players[pi].name)).join(", ") : ""}</p>`);
 }
@@ -497,7 +497,7 @@ function showCatalog(tab) {
   let body = "";
   if (tab === "life") body = `<div class="grid">${D.CARDS.map(c => cardHTML(c.id)).join("")}</div>`;
   if (tab === "dev") body = `<p>${ic("AK")} ${esc(t("ankhInfo"))}</p><div class="grid">${D.DEVOTION.map(c => cardHTML(c.id)).join("")}<div class="lc devback"><img src="assets/devback.jpg?v=64" alt=""></div></div>`;
-  if (tab === "guard") body = `<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">${D.GUARDIANS.map(g => `<div style="display:grid;gap:6px;justify-items:center"><div class="gpair"><img src="assets/g${g.id}a.jpg?v=56" alt=""><img src="assets/gb${Math.ceil(g.id / 3)}.jpg?v=57" alt=""></div><b>${esc(g.name)}</b><span>${g.req.map(([k, n]) => `${n} ${ic(k)}`).join(" + ")}</span><span>${t("gPvs", g.pv[0], g.pv[1])}</span></div>`).join("")}</div>`;
+  if (tab === "guard") body = `<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">${D.GUARDIANS.map(g => `<div style="display:grid;gap:6px;justify-items:center"><div class="gpair"><img src="assets/g${g.id}a.jpg?v=89" alt=""><img src="assets/gb${Math.ceil(g.id / 3)}.jpg?v=57" alt=""></div><b>${esc(g.name)}</b><span>${g.req.map(([k, n]) => `${n} ${ic(k)}`).join(" + ")}</span><span>${t("gPvs", g.pv[0], g.pv[1])}</span></div>`).join("")}</div>`;
   if (tab === "char") body = `<div class="grid">${D.CHARS.map(c => `<div class="cwrap">${charHTML({ char: c.id, t: { L: [], R: [], U: [], D: [] }, tokens: [], guardians: [] })}<p class="cbonus">${esc(charBonus(c)) || "—"}</p></div>`).join("")}</div>`;
   openSheet(`<div class="sheet-head"><h2>${t("cards")}</h2><button data-close>${t("close")}</button></div><div class="tabs">${tabs.map(([k, l]) => `<button type="button" data-tab="${k}" aria-pressed="${k === tab}">${t(l)}</button>`).join("")}</div>${body}`);
   $("#sheet").querySelectorAll("[data-tab]").forEach(b => b.onclick = () => showCatalog(b.dataset.tab));

@@ -154,6 +154,11 @@ Source : texte de règles + visuels envoyés par l'auteur le 03/12 (relevé comp
 - Dévotion : 8–17 et 24–25 respectent cœur noir à gauche / blanc à droite ; 13/17 2 PV par Gardien ; 24/25 3 PV ; 27 1 PV / série ; 28 « / | 1 PV / ⚖ | Scarabée ».
 - Simulation (20 000 parties, IA Facile) : sd persos 0,04 (0,95–1,08), sd cartes Vie 0,13 (0,78–1,40), stats duat_stats_v9.
 
+## Print & Play et visuels mis à jour (10/12/2026)
+- PDF Print & Play sans dos de cartes : print/duat-print-and-play.pdf (tools/pnp_build.py) — couverture, 2 plateaux en 2 moitiés, Gardiens recto + dos, 12 Personnages, 53 Vie, 28 Dévotion (63 × 63 mm, traits de coupe), marqueurs et Scarabées, feuilles de score (print/feuilles-de-score.pdf, barème à 6 ⚖), règles FR. Bouton « Print & Play » dans l'app.
+- Cartes Vie : visuels provisoires régénérés depuis les originaux de l'auteur (cartouches et scoring redessinés d'après le moteur ; générateur /home/claude/ana/life/gen.py ; originaux dans l'historique git).
+- Plateaux et Gardiens : tools/patch_values.py réécrit le barème Balance et les PV des Gardiens sur les images d'origine (tts/*_orig.jpg), puis met à jour assets/ (board45, board23, g1a…g9a).
+
 ## Tests (scripts recréables)
 
 Tests Playwright sur `http://localhost:8765/index.html` :
