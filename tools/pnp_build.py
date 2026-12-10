@@ -55,11 +55,11 @@ c.setFont('Helvetica-Bold', 30); c.drawCentredString(W / 2, H - 50 * mm, 'DUAT')
 c.setFont('Helvetica', 13); c.drawCentredString(W / 2, H - 60 * mm, 'Print & Play – prototype (sans dos de cartes)')
 c.setFont('Helvetica', 9.5); c.drawCentredString(W / 2, H - 67 * mm, 'Un jeu de Johannes Goupy & Matthieu Verdier – Cranio Creations')
 lines = [
-    'Impression : A4, échelle 100 % (« taille réelle »), recto seul.',
+    'Impression : A4, échelle 100 % (« taille réelle », sans « ajuster à la page »), recto seul.',
     'Découpez le long des traits de coupe. Les cartes font 63 × 63 mm.',
     '',
     'Contenu :',
-    '  • 2 plateaux Duat (4-5 joueurs et 2-3 joueurs), chacun en 2 moitiés à assembler',
+    '  • 2 plateaux Duat (4-5 et 2-3 joueurs) de 60 × 12 cm, chacun en 3 parties de 20 cm',
     '  • 9 tuiles Gardien (recto) et leurs 9 dos, à coller au verso',
     '  • %d cartes Personnage de départ' % len(D['p']),
     '  • %d cartes Vie' % D['c'],
@@ -75,26 +75,26 @@ for l in lines:
     c.setFont('Helvetica-Bold' if l.endswith(':') else 'Helvetica', 10.5); c.drawString(30 * mm, y, l); y -= 6.5 * mm
 c.showPage()
 
-# Plateaux : chaque plateau coupé en deux moitiés (A4 paysage), recouvrement de 8 mm
+# Plateaux : 60 cm × 12 cm, coupés en 3 parties de 20 cm ; 2 parties par page A4
+BW_MM, PART_MM = 600, 200
+parts = []
 for name, f in (('Plateau 4-5 joueurs', 'board45.jpg'), ('Plateau 2-3 joueurs', 'board23.jpg')):
     src = Image.open(P('tts', f)).convert('RGB'); bw, bh = src.size
-    LW, LH = landscape(A4)
-    full_w = 2 * (LW - 24 * mm) - 8 * mm  # longueur totale imprimée
-    full_h = full_w * bh / bw
-    for half in (0, 1):
-        c.setPageSize((LW, LH)); header(c, '%s – moitié %s / 2' % (name, 'gauche' if half == 0 else 'droite'), LW, LH)
-        x0 = 0 if half == 0 else int(bw / 2 - bw * 8 * mm / full_w / 2)
-        x1 = int(bw / 2 + bw * 8 * mm / full_w / 2) if half == 0 else bw
-        part = src.crop((x0, 0, x1, bh)); pw = (x1 - x0) / bw * full_w
+    for k in range(3):
+        part = src.crop((round(bw * k / 3), 0, round(bw * (k + 1) / 3), bh))
+        parts.append(('%s – partie %d / 3' % (name, k + 1), part))
+ph = PART_MM * mm * parts[0][1].height / parts[0][1].width  # 12 cm
+for p0 in range(0, len(parts), 2):
+    header(c, 'Plateaux (60 × 12 cm, 3 parties de 20 cm à assembler bord à bord)', W, H)
+    for r, (label, part) in enumerate(parts[p0:p0 + 2]):
         b = io.BytesIO(); part.save(b, 'JPEG', quality=92); b.seek(0)
-        px = (LW - pw) / 2; py = (LH - full_h) / 2
-        c.drawImage(ImageReader(b), px, py, pw, full_h); crop_marks(c, px, py, pw, full_h)
-        c.setFont('Helvetica-Oblique', 8); c.drawCentredString(LW / 2, py - 9 * mm, 'Superposez les 8 mm de la bande centrale pour assembler les deux moitiés.')
-        c.showPage()
-c.setPageSize(A4)
+        x = (W - PART_MM * mm) / 2; yy = H - 30 * mm - (r + 1) * ph - r * 16 * mm
+        c.drawImage(ImageReader(b), x, yy, PART_MM * mm, ph); crop_marks(c, x, yy, PART_MM * mm, ph, 3 * mm)
+        c.setFont('Helvetica', 8.5); c.setFillColorRGB(*INK); c.drawString(x, yy + ph + 3 * mm, label)
+    c.showPage()
 
-# Gardiens : 9 recto, puis 9 dos aux mêmes places (33 × 82,5 mm)
-gw, gh = 33 * mm, 82.5 * mm
+# Gardiens : 9 recto, puis 9 dos aux mêmes places (36,6 × 91,5 mm, à l'échelle du plateau)
+gw = 165 / 2600 * 600 * 0.96 * mm; gh = gw * 1181 / 472  # à l'échelle du plateau de 60 cm
 for title, files in (('Tuiles Gardien (recto)', [P('tts', 'guardian%d.jpg' % i) for i in range(1, 10)]),
                      ('Dos des tuiles Gardien (à coller au verso, même position)', [P('tts', 'guardian_back%d.jpg' % ((i - 1) // 3 + 1)) for i in range(1, 10)])):
     header(c, title, W, H)

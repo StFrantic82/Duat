@@ -156,7 +156,7 @@ Source : texte de règles + visuels envoyés par l'auteur le 03/12 (relevé comp
 - Volumes de ressources des cartes Vie : Agriculture > Artisanat > Connaissance, comme le veut l'auteur (cible du tableur 29/24/19) → 28 (14/14), 24 (12/12), 20 (10/10) ; Ankh 20 (10/10). Ajouts sur 26, 34, 43, 45, 46, 53. sd cartes Vie 0,115.
 
 ## Print & Play et visuels mis à jour (10/12/2026)
-- PDF Print & Play sans dos de cartes : print/duat-print-and-play.pdf (tools/pnp_build.py) — couverture, 2 plateaux en 2 moitiés, Gardiens recto + dos, 12 Personnages, 53 Vie, 28 Dévotion (63 × 63 mm, traits de coupe), marqueurs et Scarabées, feuilles de score (print/feuilles-de-score.pdf, barème à 6 ⚖), règles FR. Bouton « Print & Play » dans l'app.
+- PDF Print & Play sans dos de cartes : print/duat-print-and-play.pdf (tools/pnp_build.py) — couverture, 2 plateaux de 60 × 12 cm en 3 parties de 20 cm (2 par page), Gardiens à l’échelle (36,6 × 91,5 mm), Gardiens recto + dos, 12 Personnages, 53 Vie, 28 Dévotion (63 × 63 mm, traits de coupe), marqueurs et Scarabées, feuilles de score (print/feuilles-de-score.pdf, barème à 6 ⚖), règles FR. Bouton « Print & Play » dans l'app.
 - Cartes Vie : visuels provisoires régénérés depuis les originaux de l'auteur (cartouches et scoring redessinés d'après le moteur ; générateur /home/claude/ana/life/gen.py ; originaux dans l'historique git).
 - Plateaux et Gardiens : tools/patch_values.py réécrit le barème Balance et les PV des Gardiens sur les images d'origine (tts/*_orig.jpg), puis met à jour assets/ (board45, board23, g1a…g9a).
 
