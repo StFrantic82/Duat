@@ -456,3 +456,7 @@ th.sortable[data-sdir="desc"]::after{content:"▼";opacity:.9}
 #statsBody.pdfmode{width:1100px;background:#fbf6ea}
 #statsBody.pdfmode .rcols{grid-template-columns:1fr 1fr}
 @media print{body.printstats *{visibility:hidden}body.printstats #statsBody,body.printstats #statsBody *{visibility:visible}body.printstats #statsBody{position:absolute;left:0;top:0;width:100%}body.printstats #statsBody button{display:none}}
+
+.home-cards{width:100%;max-width:1240px;margin:26px auto 10px;padding:18px;border-radius:18px;background:#fbf3dfcc;border:2px solid #b8862f;box-shadow:inset 0 0 0 3px #fbf3df,inset 0 0 0 4px #b8862f55}
+.home-cards .hc-title{font-family:"Marcellus SC",serif;text-align:center;margin:0 0 10px;color:#2c1b10}
+.home-cards .tabs{justify-content:center}

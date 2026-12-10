@@ -225,7 +225,7 @@ function applyLang() {
   document.querySelectorAll(".lang").forEach(box => box.innerHTML = ["fr", "en", "it"].map(l => `<button type="button" data-l="${l}" aria-pressed="${l === lang}" title="${({ fr: "Français", en: "English", it: "Italiano" })[l]}">${FLAGS[l]}<span>${l.toUpperCase()}</span></button>`).join(""));
   $("#nhint").textContent = t("nhint", nPlayers);
   $("#pdfBtn").href = "https://stfrantic82.github.io/Duat/rules/" + { fr: "regles-duat-fr.pdf", en: "duat-rules-en.pdf", it: "regole-duat-it.pdf" }[lang] + "?v=56";
-  renderSetSeg(); renderLvlSeg();
+  renderSetSeg(); renderLvlSeg(); renderHomeCards();
   if (G && !$("#game").hidden) render();
 }
 document.addEventListener("click", e => { const b = e.target.closest(".lang button"); if (b) { lang = b.dataset.l; store.set("lang", lang); applyLang(); } });
@@ -492,15 +492,26 @@ function showRules() {
   <h3>Assumptions in this version</h3><ul class="note"><li>A Devotion card is placed left, right or on top; its symbol counts like a Life card's (a scarab gives 1 scarab). It ignores the imposed direction.</li><li>The Devotion draw happens when the placed card shows a visible Ankh.</li><li>In round 8, the soul goes on the Judgment pillar according to the heart gap.</li></ul>
 `}</div>`);
 }
-function showCatalog(tab) {
-  const tabs = [["life", "tLife"], ["dev", "tDev"], ["guard", "tGuard"], ["char", "tChar"]];
+const CAT_TABS = [["life", "tLife"], ["dev", "tDev"], ["guard", "tGuard"], ["char", "tChar"]];
+function catalogBody(tab) {
   let body = "";
   if (tab === "life") body = `<div class="grid">${D.CARDS.map(c => cardHTML(c.id)).join("")}</div>`;
   if (tab === "dev") body = `<p>${ic("AK")} ${esc(t("ankhInfo"))}</p><div class="grid">${D.DEVOTION.map(c => cardHTML(c.id)).join("")}<div class="lc devback"><img src="assets/devback.jpg?v=64" alt=""></div></div>`;
   if (tab === "guard") body = `<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">${D.GUARDIANS.map(g => `<div style="display:grid;gap:6px;justify-items:center"><div class="gpair"><img src="assets/g${g.id}a.jpg?v=93" alt=""><img src="assets/gb${Math.ceil(g.id / 3)}.jpg?v=57" alt=""></div><b>${esc(g.name)}</b><span>${g.req.map(([k, n]) => `${n} ${ic(k)}`).join(" + ")}</span><span>${t("gPvs", g.pv[0], g.pv[1])}</span></div>`).join("")}</div>`;
   if (tab === "char") body = `<div class="grid">${D.CHARS.map(c => `<div class="cwrap">${charHTML({ char: c.id, t: { L: [], R: [], U: [], D: [] }, tokens: [], guardians: [] })}<p class="cbonus">${esc(charBonus(c)) || "—"}</p></div>`).join("")}</div>`;
+  return body;
+}
+function showCatalog(tab) {
+  const tabs = CAT_TABS, body = catalogBody(tab);
   openSheet(`<div class="sheet-head"><h2>${t("cards")}</h2><button data-close>${t("close")}</button></div><div class="tabs">${tabs.map(([k, l]) => `<button type="button" data-tab="${k}" aria-pressed="${k === tab}">${t(l)}</button>`).join("")}</div>${body}`);
   $("#sheet").querySelectorAll("[data-tab]").forEach(b => b.onclick = () => showCatalog(b.dataset.tab));
+}
+// Liste des cartes affichée directement sur l'accueil
+let homeTab = "life";
+function renderHomeCards() {
+  const el = $("#homeCards"); if (!el) return;
+  el.innerHTML = `<h2 class="hc-title">${t("cards")}</h2><div class="tabs">${CAT_TABS.map(([k, l]) => `<button type="button" data-htab="${k}" aria-pressed="${k === homeTab}">${t(l)}</button>`).join("")}</div>${catalogBody(homeTab)}`;
+  el.querySelectorAll("[data-htab]").forEach(b => b.onclick = () => { homeTab = b.dataset.htab; renderHomeCards(); });
 }
 function showStats() {
   const s = store.get("stats", { played: 0, wins: 0, best: 0, total: 0, dev: 0 });
