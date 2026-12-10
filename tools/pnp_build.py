@@ -117,10 +117,22 @@ for p0 in (0, 7):
     c.showPage()
 c.setPageSize(A4)
 
-# Cartes
-card_pages(c, [P('assets', '%s.jpg' % p) for p in D['p']], 'Personnages de départ', upscale=1)
-card_pages(c, [P('assets', 'cards', 'c%d.jpg' % i) for i in range(1, D['c'] + 1)], 'Cartes Vie', upscale=1)
-card_pages(c, [P('assets', 'cards', 'd%d.jpg' % (101 + i)) for i in range(D['d'])], 'Cartes Dévotion', upscale=1)
+# Cartes : Personnages, Vie et Dévotion à la suite (12 par page, sans page à moitié vide)
+cards = [(P('assets', '%s.jpg' % p), 'Personnages') for p in D['p']] + \
+        [(P('assets', 'cards', 'c%d.jpg' % i), 'Vie') for i in range(1, D['c'] + 1)] + \
+        [(P('assets', 'cards', 'd%d.jpg' % (101 + i)), 'Dévotion') for i in range(D['d'])]
+size, cols, rows = 63 * mm, 3, 4
+ox = (W - cols * size) / 2; oy = (H - rows * size) / 2 - 4 * mm
+for p0 in range(0, len(cards), cols * rows):
+    page = cards[p0:p0 + cols * rows]
+    kinds = []
+    for _, k in page:
+        if k not in kinds: kinds.append(k)
+    header(c, 'Cartes ' + ' + '.join(kinds), W, H)
+    for i, (f, _) in enumerate(page):
+        cx = ox + (i % cols) * size; cy = oy + (rows - 1 - i // cols) * size
+        c.drawImage(img(f), cx, cy, size, size); crop_marks(c, cx, cy, size, size)
+    c.showPage()
 
 # Marqueurs et jetons
 header(c, 'Marqueurs et jetons Scarabée', W, H)
