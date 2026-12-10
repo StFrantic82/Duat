@@ -61,8 +61,10 @@ function doSetup(n)
   local board = getObjectFromGUID(big and BOARD45 or BOARD23)
   local other = getObjectFromGUID(big and BOARD23 or BOARD45)
   if other then other.destruct() end
-  board.setPosition({0, 4, 4}); board.setRotation({0, 180, 0}); board.setLock(true)
-  Wait.time(function() place(n, board, big) end, 0.4)
+  -- le plateau tombe sur la table, puis on le verrouille (sinon il flotte)
+  board.setLock(false); board.setRotation({0, 180, 0}); board.setPosition({0, 3, 4})
+  local function go() board.setLock(true); place(n, board, big) end
+  Wait.time(function() Wait.condition(go, function() return board.resting end, 6, go) end, 0.6)
 end
 
 function place(n, board, big)
@@ -77,14 +79,14 @@ function place(n, board, big)
       local s = g.getScale(); local bx = g.getBoundsNormalized().size.x
       local target = 165 / 2600 * W * 0.96
       if bx > 0 then g.setScale({s.x * target / bx, s.y, s.z * target / bx}) end
-      g.setRotation({0, 180, 180}); g.setPosition(P((167.5 + 320 * (i - 1)) / 2600, 252.5 / 520, 0.3)); g.setLock(true)
+      g.setRotation({0, 180, 180}); g.setPosition(P((167.5 + 320 * (i - 1)) / 2600, 252.5 / 520, 0.07)); g.setLock(true)
     else g.destruct() end
   end
   -- Offre de cartes Vie
   local life = getObjectFromGUID(LIFE); life.shuffle()
   local slots = big and OFFER45 or OFFER23
   local ns = (n == 4) and 5 or #slots
-  local oz = cz - H / 2 - 2.1
+  local oz = cz - H / 2 - 1.62  -- cartes juste sous les emplacements du plateau
   for k = 1, ns do
     life.takeObject({position = {cx + (slots[k] / BW - 0.5) * W, top + 0.5, oz}, rotation = {0, 180, 0}, smooth = false})
   end
