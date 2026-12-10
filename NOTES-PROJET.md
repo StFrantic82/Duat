@@ -146,6 +146,7 @@ Source : texte de règles + visuels envoyés par l'auteur le 03/12 (relevé comp
 - Cartes Vie : 1, 2, 3 sans Scarabée ; 5 = deux ⚖ ; 6 gauche Connaissance ×2 ; 9 = 4 PV + 2 ⚖ ; 21 = 1 PV par ressource + ⚖ ; 22 = cœur noir | 1 PV par ressource | cœur blanc ; 45 droite Ankh. « Balance Balance » = { t: "bal", n: 2 }.
 - Personnages : Ouserhat Artisanat | cœur blanc ; Khéty cœur noir | 1 PV par Agriculture | Connaissance ; Nébet Agriculture | Artisanat ; Nakht Agriculture + Connaissance ; Tiy Connaissance + Scarabée (cartouches repeints par /home/claude/ana/chars/v8b.py et v8.py).
 - Rapport relancé (version « V8-3EQ ») avec les cartes Dévotion (posées, victoires, PV, côtés). Stats : duat_stats_v12. TTS v31.
+- Rapport complet en PDF vectoriel : `python3 tools/report_pdf.py` → print/duat-rapport-<version>.pdf, déposé dans le dossier Drive partagé 1Ajw25NNrRBy1_u7v2ztNNypZV9-bPn5C.
 
 ## V8-2EQ (10/12/2026)
 - Tableur de l'auteur « DUAT-V8-2EQ » (Google Sheet 1FCsTxPqg9V7Kqz8IzgVjB7mElBqsLzDffqshE8F27lg).
