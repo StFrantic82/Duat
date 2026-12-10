@@ -35,7 +35,7 @@ for name in ('board45.jpg', 'board23.jpg'):
     d = ImageDraw.Draw(im)
     for diff, (y0, y1) in ((2, (340, 420)), (1, (555, 635)), (0, (750, 828))):
         fill(im, (X + 2, y0, X + 372, y1), (X + 40, 440, X + 150, 470))
-        s = '/'.join(str(v) for v in E['b'][str(diff)][1:])
+        s = '%d par ⚖ :  %d' % (1, E['b'][str(diff)][1]) if False else '× %d' % E['b'][str(diff)][1]  # V8-2EQ : PV par Balance
         text_fit(d, X + 262, (y0 + y1) // 2, s, 255, 60)
         im.paste(feather, (X + 263, y0), mask=None)
     im.save(P('tts', name), quality=92)

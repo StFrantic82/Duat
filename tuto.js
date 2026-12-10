@@ -20,7 +20,7 @@ const TX = {
       dir: ["Où poser la carte ?", "◀ Gauche : vous gardez le cartouche gauche et le scoring. Droite ▶ : le cartouche droit et le scoring. ▲ Haut : les deux cartouches, mais plus de scoring. ▼ Bas : seulement le scoring, mais il compte sur tout votre jeu. Un scoring à gauche ne compte que votre moitié gauche, et inversement à droite."],
       pillar: ["Votre âme a passé la porte", "Votre marqueur Ba est monté sur le pilier selon votre nombre d'icônes de la ressource indiquée au dos du Gardien. Plus vous êtes haut, plus tôt vous jouerez à la manche suivante.", "#board"],
       round2: ["Nouvelle manche", "La carte restante la plus à gauche a reçu 1 Scarabée et la rivière a été complétée. Le Gardien de la porte franchie a été révélé. Les Gardiens des portes franchies peuvent être revendiqués dès que vous remplissez leurs deux exigences, en payant les icônes manquantes avec vos Scarabées.", "#offer"],
-      hearts: ["Attention à Ammout !", "Comparez vos cœurs noirs et blancs. À la fin, un écart de 3 ou plus et vous êtes dévoré et éliminé. Vos Balances ⚖ visibles rapportent selon l'écart : 0 = 3/7/12/18/25 PV, 1 = 2/5/8/11/15, 2 = 1/2/3/4/5 (pour 1 à 6 Balances ; au-delà de 6, rien de plus).", "#me"],
+      hearts: ["Attention à Ammout !", "Comparez vos cœurs noirs et blancs. À la fin, un écart de 3 ou plus et vous êtes dévoré et éliminé. Chaque Balance ⚖ visible rapporte selon l'écart : 0 = 5 PV, 1 = 3 PV, 2 = 1 PV.", "#me"],
       judge: ["Dernière manche : le Jugement", "Cette manche, votre âme se place selon l'écart entre vos cœurs noirs et blancs. Visez l'équilibre parfait !", "#board"],
       end: ["Fin du tutoriel", "Bravo, vous connaissez maintenant tout le Duat ! Les règles complètes restent disponibles à tout moment via le bouton Règles."]
     }
@@ -42,7 +42,7 @@ const TX = {
       dir: ["Where to place it?", "◀ Left: you keep the left cartouche and the scoring. Right ▶: the right cartouche and the scoring. ▲ Top: both cartouches, but no scoring. ▼ Bottom: only the scoring, but it counts your whole display. A scoring on the left only counts your left half, and the right one your right half."],
       pillar: ["Your soul passed the gate", "Your Ba marker climbed the pillar according to your number of icons of the resource shown on the Guardian's back. The higher you are, the earlier you play next round.", "#board"],
       round2: ["New round", "The leftmost leftover card received 1 scarab and the river was refilled. The Guardian of the gate just passed was revealed. Guardians of passed gates can be claimed as soon as you meet both their requirements, paying any missing icons with scarabs.", "#offer"],
-      hearts: ["Beware of Ammit!", "Compare your black and white hearts. At the end, a gap of 3 or more and you are devoured and eliminated. Your visible Balances ⚖ score by gap: 0 = 3/7/12/18/25 VP, 1 = 2/5/8/11/15, 2 = 1/2/3/4/5 (for 1 to 6 Balances; nothing more beyond 6).", "#me"],
+      hearts: ["Beware of Ammit!", "Compare your black and white hearts. At the end, a gap of 3 or more and you are devoured and eliminated. Each visible Balance ⚖ scores by gap: 0 = 5 VP, 1 = 3 VP, 2 = 1 VP.", "#me"],
       judge: ["Last round: the Judgment", "This round, your soul is placed according to the gap between your black and white hearts. Aim for perfect balance!", "#board"],
       end: ["End of the tutorial", "Well done, you now know the whole Duat! The full rules are always available with the Rules button."]
     }
@@ -64,7 +64,7 @@ const TX = {
       dir: ["Dove posarla?", "◀ Sinistra: tieni il cartiglio sinistro e il punteggio. Destra ▶: il cartiglio destro e il punteggio. ▲ Sopra: entrambi i cartigli, ma niente punteggio. ▼ Sotto: solo il punteggio, che però conta tutto il tuo gioco. Un punteggio a sinistra conta solo la tua metà sinistra, e quello a destra la metà destra."],
       pillar: ["La tua anima ha passato la porta", "Il tuo segnalino Ba è salito sul pilastro secondo il numero di icone della risorsa indicata sul retro del Guardiano. Più sei in alto, prima giocherai al round seguente.", "#board"],
       round2: ["Nuovo round", "La carta rimasta più a sinistra ha ricevuto 1 Scarabeo e il fiume è stato completato. Il Guardiano della porta superata è stato rivelato. I Guardiani delle porte attraversate si possono reclamare appena ne soddisfi i due requisiti, pagando con gli Scarabei le icone mancanti.", "#offer"],
-      hearts: ["Attenzione ad Ammit!", "Confronta i tuoi cuori neri e bianchi. Alla fine, con uno scarto di 3 o più vieni divorato ed eliminato. Le tue Bilance ⚖ visibili valgono secondo lo scarto: 0 = 3/7/12/18/25 PV, 1 = 2/5/8/11/15, 2 = 1/2/3/4/5 (da 1 a 6 Bilance; oltre 6, niente di più).", "#me"],
+      hearts: ["Attenzione ad Ammit!", "Confronta i tuoi cuori neri e bianchi. Alla fine, con uno scarto di 3 o più vieni divorato ed eliminato. Ogni Bilancia ⚖ visibile vale secondo lo scarto: 0 = 5 PV, 1 = 3 PV, 2 = 1 PV.", "#me"],
       judge: ["Ultimo round: il Giudizio", "In questo round la tua anima si posiziona secondo lo scarto tra cuori neri e bianchi. Punta al perfetto equilibrio!", "#board"],
       end: ["Fine del tutorial", "Bravo, ora conosci tutto il Duat! Le regole complete sono sempre disponibili con il pulsante Regole."]
     }

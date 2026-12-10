@@ -1,7 +1,7 @@
 // Duat — statistiques de parties (stockées dans ce navigateur) + simulations entre IA
 {
 const D = window.DUAT, U = window.DuatUI;
-const KEY = "duat_stats_v10", MAX = 5000;
+const KEY = "duat_stats_v11", MAX = 5000;
 const IT = {
 "Effets des cartes":"Effetti delle carte","Balance":"Bilancia","Gardiens":"Guardiani","Scarabées restants":"Scarabei rimasti","Jeton Râ « 2 PV »":"Gettone Ra «2 PV»","Total":"Totale",
 "Ramassés sur la rivière":"Raccolti sul fiume","Symboles Scarabée des cartes":"Simboli Scarabeo delle carte","Anubis":"Anubi","Jeton Râ « 1 Scarabée »":"Gettone Ra «1 Scarabeo»",
@@ -306,6 +306,8 @@ function reportHTML() {
     <h4>${L("Balance et équilibre du cœur", "Balance and heart balance")}</h4>
     <table class="stab"><tr><th>${L("Écart de cœurs en fin de partie", "Heart gap at game end")}</th><th>${L("Joueurs", "Players")}</th><th>${L("Gagnants", "Winners")}</th></tr>
       ${["0", "1", "2", L("3+ (dévoré)", "3+ (devoured)")].map((l, k) => `<tr><td>${l}</td><td>${P(r.bal.diff[k])}</td><td>${P(r.bal.diffW[k])}</td></tr>`).join("")}</table>
+    ${r.bal.nb ? `<table class="stab"><tr><th>${L("Balances ⚖ visibles en fin de partie", "Visible Balances ⚖ at game end")}</th><th>${L("Joueurs", "Players")}</th><th>${L("Gagnants", "Winners")}</th></tr>
+      ${r.bal.nb.map((v, k) => `<tr><td>${k === 5 ? "5+" : k}</td><td>${P(v)}</td><td>${P(r.bal.nbW[k])}</td></tr>`).join("")}</table>` : ""}
     <p class="snote">${L("PV de Balance", "Balance VP")} : <b>${f1(r.bal.pv)}</b> ${L("par joueur", "per player")} (${L("gagnants", "winners")} ${f1(r.bal.pvW)}) · ${L("icônes ⚖ visibles", "visible ⚖ icons")} : ${f1(r.bal.nbal)} ${L("par joueur", "per player")}.</p>
     <h4>${L("Gardiens", "Guardians")}</h4>
     <p class="snote">${L("Revendiqués par joueur", "Claimed per player")} : <b>${f1(r.gd.tot)}</b> — ${L("en 1re place", "1st place")} ${f1(r.gd.first)}, ${L("en 2e place", "2nd place")} ${f1(r.gd.second)} · ${L("gagnants", "winners")} ${f1(r.gd.totW)} · ${f1(r.gd.pv)} PV ${L("par joueur", "per player")}.</p>
@@ -313,10 +315,10 @@ function reportHTML() {
     <p class="snote">${L("Cartes Dévotion posées par joueur", "Devotion cards placed per player")} : <b>${f1(r.dev)}</b> — ${L("elles ne rapportent aucun PV directement : leurs icônes comptent pour les scorings des cartes Vie, des Personnages, des Gardiens et de la Balance.", "they score no VP themselves: their icons count for Life card, Character, Guardian and Balance scorings.")}</p>
     <h4>${L("Personnages", "Characters")}</h4>
     <table class="stab"><tr><th>${L("Personnage", "Character")}</th><th>${L("Parties", "Games")}</th><th>${L("Victoires", "Wins")}</th><th>${L("PV du personnage", "Character VP")}</th><th>${L("Score moyen", "Avg score")}</th></tr>
-      ${r.chr.slice().sort((x, y) => y.wr - x.wr).map(c => `<tr><td><img class="sthumb" src="assets/p${String(c.id).padStart(2, "0")}.jpg?v=97" alt=""> ${c.id}. ${esc(cname(c.id))}</td><td>${c.g}</td><td><b style="color:${wcol(c.wr, b)}">${P(c.wr)}</b></td><td>${f1(c.pv)}</td><td>${f1(c.score)}</td></tr>`).join("")}</table>
+      ${r.chr.slice().sort((x, y) => y.wr - x.wr).map(c => `<tr><td><img class="sthumb" src="assets/p${String(c.id).padStart(2, "0")}.jpg?v=98" alt=""> ${c.id}. ${esc(cname(c.id))}</td><td>${c.g}</td><td><b style="color:${wcol(c.wr, b)}">${P(c.wr)}</b></td><td>${f1(c.pv)}</td><td>${f1(c.score)}</td></tr>`).join("")}</table>
     <h4>${L("Cartes Vie", "Life cards")}</h4>
     <table class="stab cardsT"><tr><th>${L("Carte", "Card")}</th><th>${L("Jouée (parties)", "Played (games)")}</th><th>${L("Victoires quand jouée", "Wins when played")}</th><th>${L("PV produits", "VP produced")}</th><th>${L("Manche", "Round")}</th><th>◀ / ▶ / ▲ / ▼</th></tr>
-      ${life.map(c => `<tr><td><div class="cthumb"><img class="cimg" src="assets/cards/c${c.id}.jpg?v=97" alt="${c.id}" loading="lazy"><b>${c.id}</b></div></td><td>${P(c.take)}</td><td><b style="color:${wcol(c.wr, b)}">${P(c.wr)}</b></td><td>${f1(c.pv)}</td><td>${f1(c.round)}</td><td><small>${["L", "R", "U", "D"].map(d => Math.round(100 * c.sides[d])).join(" / ")} %</small></td></tr>`).join("")}</table></section>`; };
+      ${life.map(c => `<tr><td><div class="cthumb"><img class="cimg" src="assets/cards/c${c.id}.jpg?v=98" alt="${c.id}" loading="lazy"><b>${c.id}</b></div></td><td>${P(c.take)}</td><td><b style="color:${wcol(c.wr, b)}">${P(c.wr)}</b></td><td>${f1(c.pv)}</td><td>${f1(c.round)}</td><td><small>${["L", "R", "U", "D"].map(d => Math.round(100 * c.sides[d])).join(" / ")} %</small></td></tr>`).join("")}</table></section>`; };
   return `<div class="simbox"><b>${L("Rapport", "Report")} ${R.version} · ${R.date}</b> <span class="simhint">${L("Toutes les IA jouent au mieux (règles entraînées) et cherchent à bloquer leurs adversaires : elles prennent plus volontiers la carte qui servirait le plus à un adversaire, surtout au meneur.", "All AIs play their best (trained rules) and try to block opponents: they favour taking the card that would help an opponent most, especially the leader.")}</span>
     <button type="button" data-view="stats">${L("◀ Retour aux statistiques", "◀ Back to statistics")}</button><button type="button" class="primary" data-act="pdf">📄 ${L("Exporter en PDF", "Export as PDF")}</button> <span class="simprog" id="pdfMsg"></span></div>
     <p class="snote">${L("« Victoires » : part des parties gagnées (victoire partagée comptée en fraction). Référence équilibrée : 50 % à 2 joueurs, 25 % à 4. En vert : au moins 3 points au-dessus ; en rouge : 3 points en dessous. « Jouée » : part des parties où un joueur a posé la carte. Cliquez sur un en-tête pour trier.", "“Wins”: share of games won (shared wins count as a fraction). Balanced reference: 50% at 2 players, 25% at 4. Green: at least 3 points above; red: 3 points below. “Played”: share of games where a player placed the card. Click a header to sort.")}</p>
@@ -350,10 +352,10 @@ async function exportPDF() {
       const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(cv, 0, y, cv.width, c.height, 0, 0, cv.width, c.height);
       if (k) pdf.addPage();
       pdf.addImage(c.toDataURL("image/jpeg", 0.92), "JPEG", 10, 12, W, c.height / pxPerMm);
-      pdf.setFontSize(8); pdf.setTextColor(60); pdf.text("Duat · " + (view === "report" ? L("Rapport V8", "V8 report") : L("Statistiques", "Statistics")) + " · " + (k + 1), 105, 291, { align: "center" });
+      pdf.setFontSize(8); pdf.setTextColor(60); pdf.text("Duat · " + (view === "report" ? L("Rapport ", "Report ") + ((window.DUAT_REPORT && DUAT_REPORT.version) || "") : L("Statistiques", "Statistics")) + " · " + (k + 1), 105, 291, { align: "center" });
       y = end; k++;
     }
-    pdf.save(view === "report" ? "duat-rapport-v8.pdf" : "duat-statistiques.pdf"); say(L("PDF téléchargé", "PDF downloaded"));
+    pdf.save(view === "report" ? "duat-rapport-" + ((window.DUAT_REPORT && DUAT_REPORT.version) || "v8").toLowerCase() + ".pdf" : "duat-statistiques.pdf"); say(L("PDF téléchargé", "PDF downloaded"));
   } catch (e) { el.classList.remove("pdfmode"); console.warn(e); say(L("Export direct impossible ici : utilisez la fenêtre d'impression (« Enregistrer en PDF »).", "Direct export not possible here: use the print window (“Save as PDF”).")); try { document.body.classList.add("printstats"); window.print(); } finally { document.body.classList.remove("printstats"); } }
 }
 let view = "stats";
@@ -391,7 +393,7 @@ function render() {
      <span class="simset">${L("IA", "AI")} <span class="sseg">${[[1, L("Facile", "Easy")], [2, L("Avancé", "Advanced")], [3, L("Expert", "Expert")]].map(([v, l]) => `<button type="button" data-sl="${v}" aria-pressed="${simL === v}">${l}</button>`).join("")}</span> <span class="simhint">· ${simL === 1 ? L("instantané", "instant") : simL === 2 ? L("environ 1 s par partie", "about 1 s per game") : L("plusieurs secondes par partie", "several seconds per game")}</span></span>
      <button type="button" class="primary" id="simGo" ${running || training ? "disabled" : ""}>${L("Lancer", "Run")}</button><button type="button" id="simStop" ${running ? "" : "disabled"}>${L("Arrêter", "Stop")}</button>
      <span class="simprog" id="simProg">${msg}</span>
-     <button type="button" data-view="report" class="primary">📊 ${L("Rapport V8 (20 000 parties)", "V8 report (20,000 games)")}</button><button type="button" data-act="pdf">📄 ${L("Exporter en PDF", "Export as PDF")}</button><span class="simprog" id="pdfMsg"></span>
+     <button type="button" data-view="report" class="primary">📊 ${L("Rapport", "Report")} ${window.DUAT_REPORT ? DUAT_REPORT.version : ""} (20 000 ${L("parties", "games")})</button><button type="button" data-act="pdf">📄 ${L("Exporter en PDF", "Export as PDF")}</button><span class="simprog" id="pdfMsg"></span>
      <button type="button" data-act="clear" class="clearTop ${confirmClear ? "danger" : ""}">${confirmClear ? L("Confirmer l'effacement", "Confirm reset") : "🗑 " + L("Effacer les statistiques", "Reset statistics")}</button></div>
    ${me && me.n ? `<p class="snote">${L("Vos parties", "Your games")} : <b>${me.n}</b> · ${L("victoires", "wins")} <b>${me.w}</b> (${pct(me.w, me.n)}%) · ${L("meilleur score", "best score")} <b>${me.best}</b> · ${L("moyenne", "average")} <b>${f1(me.avg)}</b> · ${L("dévoré", "devoured")} ${me.dev}×</p>` : ""}
    <div class="sfilters"><span>${L("Parties", "Games")} :</span>${seg("src", [["all", L("Toutes", "All")], ["human", L("Avec vous", "With you")], ["sim", L("Simulations IA", "AI simulations")]])}

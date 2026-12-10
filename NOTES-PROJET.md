@@ -138,6 +138,14 @@ Source : texte de règles + visuels envoyés par l'auteur le 03/12 (relevé comp
 - Simulation de référence V8 (20 000 parties, IA Facile) : moyenne 88,7, gagnant 106,3 ; sd persos 0,164 (Khéty 1,40 fort, Nébet 0,77 faible) ; sd cartes Vie 0,244 (fortes 1, 2, 3, 6, 22, 36, 39 ; faibles 12, 13, 15, 16) ; Dévotion posée en haut 91 %. Équilibrage à faire plus tard.
 - Google Sheet « Duat – données du jeu » réécrit avec la V8 + colonnes de puissance. Stats : duat_stats_v10. TTS v23. Print & Play et feuilles de score régénérés.
 
+## V8-2EQ (10/12/2026) — RÉFÉRENCE ACTUELLE
+- Tableur de l'auteur « DUAT-V8-2EQ » (Google Sheet 1FCsTxPqg9V7Kqz8IzgVjB7mElBqsLzDffqshE8F27lg).
+- Balance : chaque ⚖ visible vaut 5 PV (écart 0), 3 PV (écart 1), 1 PV (écart 2), sans limite ; écart 3+ = dévoré (engine.js BAL_RATE).
+- Cartes Vie modifiées : 1, 2, 3 sans scoring ; 6 droite Ankh + Agriculture ; 12 = 7 PV + 2 ⚖ (parseCenter compte les « (Balance) ») ; 16 gauche Scarabée + cœur noir ; 17 droite Scarabée + cœur blanc ; 19 = 7 PV / 2 Ankh ; 22 sans icônes ; 28 gauche cœur noir + Ankh ; 31 droite cœur blanc + Ankh ; 36 gauche Ankh ; 39 droite Ankh ; 45 = 8 PV / 3 Agriculture + ⚖.
+- Personnages : Khéty gauche Connaissance ; Tiy gauche Agriculture + Scarabée, droite Scarabée + Artisanat (2 Scarabées de plus au départ). Noms des 3 derniers toujours « ??? » dans le tableur (provisoires : Nakht, Henouttaouy, Tiy).
+- Plateaux (× 5 / × 3 / × 1 PV par ⚖), feuille de score (ligne Balance ajoutée), règles, tutoriel, TTS v30, Print & Play et Google Sheet à jour. Stats : duat_stats_v11.
+- Rapport relancé (report-v8.js, version « V8-2EQ ») avec la répartition des joueurs selon le nombre de ⚖ visibles (0 à 5+).
+
 ## Rapport V8 dans l'onglet Stats (10/12/2026)
 - Bouton « Rapport V8 (20 000 parties) » : 10 000 parties à 2 et 10 000 à 4 joueurs, toutes les IA en mode blocage (engine.js : p.block = 0,6 → denyMap, valeur de la carte pour l'adversaire qui en profiterait le plus, meneur ×1,25). Données figées dans report-v8.js, produites par /home/claude/ana/rep/sim.js + merge.py.
 - Export PDF de l'onglet (Stats ou Rapport) : html2canvas + jsPDF embarqués dans vendor/ (pas de CDN), repli sur la fenêtre d'impression.
