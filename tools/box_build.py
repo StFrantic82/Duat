@@ -76,7 +76,7 @@ def shadowed(im, piece, xy, blur=10, off=(6, 8)):
     im.paste(piece, xy, piece if piece.mode == 'RGBA' else None)
 
 def guardian_panel(gid, w):
-    g = Image.open(P('tts', 'guardian%d_orig.jpg' % gid)).convert('RGB').crop((96, 285, 376, 935))
+    g = Image.open(P('tts', 'guardian%d_orig.jpg' % gid)).convert('RGB').crop((86, 262, 386, 862))
     return g.resize((w, round(g.height * w / g.width)), Image.LANCZOS)
 
 def cranio(h):

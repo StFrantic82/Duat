@@ -139,6 +139,11 @@ Source : texte de règles + visuels envoyés par l'auteur le 03/12 (relevé comp
 - Simulation de référence V8 (20 000 parties, IA Facile) : moyenne 88,7, gagnant 106,3 ; sd persos 0,164 (Khéty 1,40 fort, Nébet 0,77 faible) ; sd cartes Vie 0,244 (fortes 1, 2, 3, 6, 22, 36, 39 ; faibles 12, 13, 15, 16) ; Dévotion posée en haut 91 %. Équilibrage à faire plus tard.
 - Google Sheet « Duat – données du jeu » réécrit avec la V8 + colonnes de puissance. Stats : duat_stats_v10. TTS v23. Print & Play et feuilles de score régénérés.
 
+## Visuels finaux des Gardiens et du plateau (11/12/2026)
+- 9 Gardiens + 3 dos (dos 1-3 « + Agriculture », 4-6 « + Artisanat », 7-9 « + Connaissance ») et plateaux 2-3 / 4-5 joueurs fournis par l'auteur (7087 × 1417, Balance 1 / 3 / 6 PV déjà imprimée). Données identiques au moteur.
+- tts/guardian*_orig.jpg, guardian*.jpg, guardian_back*.jpg, board*_orig.jpg et board*.jpg = ces visuels ; assets/g*a.jpg, gb*.jpg (236 × 590) et board*.jpg (2600 × 520) en sont réduits.
+- tools/patch_values.py est obsolète (il s'arrête tout de suite) : ne plus réécrire les valeurs sur ces images.
+
 ## V8-3EQ (10/12/2026) — RÉFÉRENCE ACTUELLE
 - Tableur de l'auteur « DUAT-V8-3EQ » (Google Sheet 1s-WAHHndK72O9FBSprpzz0VB-_10DQWkpE51NwFeTIg).
 - Balance : 6 PV par ⚖ à écart 0 (onglet Plateau, MODIF ; le texte MECA dit encore 5), 3 PV à écart 1, 1 PV à écart 2.

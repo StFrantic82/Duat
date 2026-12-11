@@ -1,4 +1,5 @@
 # Met à jour les valeurs imprimées sur les visuels du plateau (barème Balance) et des Gardiens (PV)
+import sys; sys.exit("Obsolète depuis le 11/12/2026 : les plateaux et Gardiens sont les visuels finaux de l'auteur (valeurs déjà imprimées).")
 # à partir des images d'origine de l'auteur (tts/*_orig.jpg). python3 tools/patch_values.py
 import os, json, subprocess
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
