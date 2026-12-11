@@ -139,6 +139,12 @@ Source : texte de règles + visuels envoyés par l'auteur le 03/12 (relevé comp
 - Simulation de référence V8 (20 000 parties, IA Facile) : moyenne 88,7, gagnant 106,3 ; sd persos 0,164 (Khéty 1,40 fort, Nébet 0,77 faible) ; sd cartes Vie 0,244 (fortes 1, 2, 3, 6, 22, 36, 39 ; faibles 12, 13, 15, 16) ; Dévotion posée en haut 91 %. Équilibrage à faire plus tard.
 - Google Sheet « Duat – données du jeu » réécrit avec la V8 + colonnes de puissance. Stats : duat_stats_v10. TTS v23. Print & Play et feuilles de score régénérés.
 
+## V8-4EQ (11/12/2026) — RÉFÉRENCE ACTUELLE
+- Tableur de l'auteur « DUAT-V8-4EQ » (Google Sheet 1WiwteXRpRSF2oTEo3H2mzUXiIZc47C8ZDej8y-0tKPs).
+- Cartes Vie : 1 = 3 PV, 2 = 1 PV, 3 = 2 PV (Ankh passé à gauche) ; 4 droite Scarabée + Connaissance ; 23 gauche cœur noir + Ankh ; 27 droite cœur blanc + Ankh ; 29 droite cœur blanc + 2 Scarabées ; 34 droite 2 Scarabées.
+- Nébet : Artisanat + Scarabée à droite (1 Scarabée de plus au départ ; Scarabée ajouté sous le cartouche de p05).
+- Rapport V8-4EQ (report-v8.js, print/duat-rapport-v8-4eq.pdf) avec focus cartes 1-3 (variantes sans Ankh / sans les PV). Stats : duat_stats_v13. TTS v34.
+
 ## Visuels finaux des Gardiens et du plateau (11/12/2026)
 - 9 Gardiens + 3 dos (dos 1-3 « + Agriculture », 4-6 « + Artisanat », 7-9 « + Connaissance ») et plateaux 2-3 / 4-5 joueurs fournis par l'auteur (7087 × 1417, Balance 1 / 3 / 6 PV déjà imprimée). Données identiques au moteur.
 - tts/guardian*_orig.jpg, guardian*.jpg, guardian_back*.jpg, board*_orig.jpg et board*.jpg = ces visuels ; assets/g*a.jpg, gb*.jpg (236 × 590) et board*.jpg (2600 × 520) en sont réduits.
@@ -146,7 +152,7 @@ Source : texte de règles + visuels envoyés par l'auteur le 03/12 (relevé comp
 - Drive partagé (1Ajw25NNrRBy1_u7v2ztNNypZV9-bPn5C) : y déposer le Print & Play en version allégée (`PNP_LIGHT=1 python3 tools/pnp_build.py` → print/duat-print-and-play-leger.pdf, < 7 Mo, limite du connecteur Drive, sans les règles) et les règles FR à part.
 - tools/patch_values.py est obsolète (il s'arrête tout de suite) : ne plus réécrire les valeurs sur ces images.
 
-## V8-3EQ (10/12/2026) — RÉFÉRENCE ACTUELLE
+## V8-3EQ (10/12/2026)
 - Tableur de l'auteur « DUAT-V8-3EQ » (Google Sheet 1s-WAHHndK72O9FBSprpzz0VB-_10DQWkpE51NwFeTIg).
 - Balance : 6 PV par ⚖ à écart 0 (onglet Plateau, MODIF ; le texte MECA dit encore 5), 3 PV à écart 1, 1 PV à écart 2.
 - 30 cartes Dévotion avec scoring en bas (⚖, 1 PV par icône, 2 ou 4 PV), posées comme une carte Vie ; visuels générés par /home/claude/ana/dev/gen2.py sur l'illustration d'origine (base_d101.jpg).

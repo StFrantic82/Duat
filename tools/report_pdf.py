@@ -88,14 +88,15 @@ rows = [['', '2 joueurs', '4 joueurs'], ['Gardiens revendiqués par joueur'] + g
 S += [table(rows, [80 * mm, 35 * mm, 35 * mm])]
 
 if REP.get('focus'):
-    F = REP['focus']; S += [PageBreak(), Paragraph('Focus : cartes Vie 1, 2 et 3', H2),
-        Paragraph("Ce sont les seules cartes Vie qui gagnent nettement trop (à 2 joueurs : 62 à 68 % au lieu de 50 % ; à 4 joueurs : 38 à 43 % au lieu de 25 %). Elles sont prises au même rythme que les autres (même manche moyenne, même présence) : c’est leur effet une fois posées qui pèse.", TX),
-        Paragraph("<b>Ce qui les distingue.</b> Elles portent 6 icônes et aucun scoring, et l’IA les pose <b>en haut</b> 70 à 90 % du temps, ce qui garde leurs 6 icônes visibles (ressources, cœurs pour la Balance, exigences des Gardiens). Surtout, chacune porte un <b>Ankh</b>, donc une carte Dévotion de plus. Les cartes 4 et 5 ont aussi 6 icônes mais pas d’Ankh, et elles sont plutôt faibles (20 à 22 % à 4 joueurs).", TX),
+    F = REP['focus']; lab = F.get('labels', ['Actuelle', 'Variante A', 'Variante B'])
+    S += [PageBreak(), Paragraph('Focus : cartes Vie 1, 2 et 3', H2),
+        Paragraph("Ce sont les cartes Vie qui gagnent nettement trop : à 4 joueurs, le joueur qui en pose une gagne 36 à 43 % des parties au lieu de 25 %. Elles sont prises au même rythme que les autres (même manche moyenne, même présence) : c’est leur effet une fois posées qui pèse.", TX),
+        Paragraph("<b>Ce qui les distingue.</b> Elles portent 6 icônes, dont un <b>Ankh</b> (une carte Dévotion de plus), et l’IA les pose en haut 70 à 90 % du temps, ce qui garde ces 6 icônes visibles (ressources, cœurs pour la Balance, exigences des Gardiens). Les cartes 4 et 5 ont aussi 6 icônes mais pas d’Ankh, et elles sont proches de l’équilibre ou faibles.", TX),
         Paragraph("<b>Test complémentaire</b> (%d parties à 4 joueurs par variante, mêmes IA) : taux de victoire du joueur qui a posé la carte." % F['n'], TX)]
-    rows = [['Carte', 'Actuelle (V8-3EQ)', 'Sans l’Ankh', 'Avec une ressource de moins']] + [[str(i), wc(F['cur'][str(i)] if str(i) in F['cur'] else F['cur'][i], .25), wc(F['A'][str(i)] if str(i) in F['A'] else F['A'][i], .25), wc(F['B'][str(i)] if str(i) in F['B'] else F['B'][i], .25)] for i in (1, 2, 3)]
-    S += [table(rows, [25 * mm, 45 * mm, 45 * mm, 50 * mm]),
-        Paragraph("Variante « sans l’Ankh » : 1 = cœur noir ×2 + Artisanat + Agriculture | Connaissance ; 2 = Artisanat ×2 | cœur blanc ×2 + Connaissance ; 3 = cœur noir + Connaissance | cœur blanc + Agriculture ×2. Variante « une ressource de moins » : on retire l’Agriculture de la 1, un Artisanat de la 2 et une Agriculture de la 3 (l’Ankh reste).", SM),
-        Paragraph("<b>Lecture.</b> Retirer l’Ankh ramène les trois cartes près de l’équilibre (26 à 29 % pour 25 % attendus) ; retirer une ressource ne suffit pas (33 à 36 %). L’Ankh, et la carte Dévotion qu’il apporte, est donc la principale source de leur force.", TX)]
+    rows = [['Carte'] + lab] + [[str(i), wc(F['cur'][str(i)], .25), wc(F['A'][str(i)], .25), wc(F['B'][str(i)], .25)] for i in (1, 2, 3)]
+    S += [table(rows, [25 * mm, 45 * mm, 45 * mm, 55 * mm]),
+        Paragraph("« Sans l’Ankh » : on retire seulement l’Ankh de chaque carte (le reste est inchangé). « Sans les PV » : on retire les 3, 1 et 2 PV ajoutés en V8-4EQ.", SM),
+        Paragraph("<b>Lecture.</b> Les PV ajoutés changent peu de chose ; retirer l’Ankh ramène les trois cartes près de l’équilibre. L’Ankh, et la carte Dévotion qu’il apporte, reste la principale source de leur force.", TX)]
 
 S += [PageBreak(), Paragraph('6. Personnages', H2), Paragraph('Taux de victoire du joueur qui a le Personnage, PV rapportés par son scoring, score moyen. Trié par taux de victoire moyen (2 et 4 joueurs).', TX)]
 C2 = {c['id']: c for c in r2['chr']}; C4 = {c['id']: c for c in r4['chr']}
