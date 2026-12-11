@@ -64,7 +64,7 @@ lines = [
     'Contenu :',
     '  • 2 plateaux Duat (4-5 et 2-3 joueurs) de 60 × 12 cm, chacun en 3 parties de 20 cm',
     '  • 9 tuiles Gardien de 4 × 10 cm avec leur dos (7 par page, à plier et coller)',
-    '  • %d cartes Personnage de 9 × 9 cm avec leur dos (6 par page, A4 paysage)' % len(D['p']),
+    '  • %d cartes Personnage de 8 × 8 cm avec leur dos (6 par page, A4 paysage)' % len(D['p']),
     '  • %d cartes Vie' % D['c'],
     '  • %d cartes Dévotion' % D['d'],
     '  • Marqueurs : 1 marqueur Âme + 4 marqueurs Gardien par couleur (5 couleurs), 25 jetons Scarabée',
@@ -133,14 +133,14 @@ for p0 in (0, 7):
     c.showPage()
 c.setPageSize(A4)
 
-# Personnages : 9 × 9 cm, 6 par page A4 paysage (3 × 2), puis la page de leurs dos placée en miroir (recto-verso, bord long)
-CS = 90 * mm; c.setPageSize((LW, LH))
+# Personnages : 8 × 8 cm, 6 par page A4 paysage (3 × 2), puis la page de leurs dos placée en miroir (recto-verso, bord long)
+CS = 80 * mm; c.setPageSize((LW, LH))
 cox = (LW - 3 * CS) / 2; coy = (LH - 2 * CS) / 2 - 3 * mm
 chars = [P('assets', '%s.jpg' % p) for p in D['p']]
 for p0 in range(0, len(chars), 6):
     page = chars[p0:p0 + 6]
     for face in ('recto', 'verso'):
-        header(c, 'Personnages (9 × 9 cm) – %s' % ('recto' if face == 'recto' else 'verso : dos, imprimer en recto-verso bord long ou coller au dos'), LW, LH)
+        header(c, 'Personnages (8 × 8 cm) – %s' % ('recto' if face == 'recto' else 'verso : dos, imprimer en recto-verso bord long ou coller au dos'), LW, LH)
         for i, f in enumerate(page):
             col, row = i % 3, i // 3
             if face == 'verso': col = 2 - col
