@@ -142,6 +142,7 @@ Source : texte de règles + visuels envoyés par l'auteur le 03/12 (relevé comp
 ## Visuels finaux des Gardiens et du plateau (11/12/2026)
 - 9 Gardiens + 3 dos (dos 1-3 « + Agriculture », 4-6 « + Artisanat », 7-9 « + Connaissance ») et plateaux 2-3 / 4-5 joueurs fournis par l'auteur (7087 × 1417, Balance 1 / 3 / 6 PV déjà imprimée). Données identiques au moteur.
 - tts/guardian*_orig.jpg, guardian*.jpg, guardian_back*.jpg, board*_orig.jpg et board*.jpg = ces visuels ; assets/g*a.jpg, gb*.jpg (236 × 590) et board*.jpg (2600 × 520) en sont réduits.
+- Print & Play : Personnages en 9 × 9 cm, 6 par page A4 paysage, chaque page suivie de celle des dos en miroir (recto-verso bord long).
 - tools/patch_values.py est obsolète (il s'arrête tout de suite) : ne plus réécrire les valeurs sur ces images.
 
 ## V8-3EQ (10/12/2026) — RÉFÉRENCE ACTUELLE

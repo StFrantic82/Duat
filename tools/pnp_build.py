@@ -56,12 +56,12 @@ c.setFont('Helvetica', 13); c.drawCentredString(W / 2, H - 60 * mm, 'Print & Pla
 c.setFont('Helvetica', 9.5); c.drawCentredString(W / 2, H - 67 * mm, 'Un jeu de Johannes Goupy & Matthieu Verdier – Cranio Creations')
 lines = [
     'Impression : A4, échelle 100 % (« taille réelle », sans « ajuster à la page »), recto seul.',
-    'Découpez le long des traits de coupe. Les cartes font 63 × 63 mm.',
+    'Découpez le long des traits de coupe. Les cartes Vie et Dévotion font 63 × 63 mm.',
     '',
     'Contenu :',
     '  • 2 plateaux Duat (4-5 et 2-3 joueurs) de 60 × 12 cm, chacun en 3 parties de 20 cm',
     '  • 9 tuiles Gardien de 4 × 10 cm avec leur dos (7 par page, à plier et coller)',
-    '  • %d cartes Personnage de départ' % len(D['p']),
+    '  • %d cartes Personnage de 9 × 9 cm avec leur dos (6 par page, A4 paysage)' % len(D['p']),
     '  • %d cartes Vie' % D['c'],
     '  • %d cartes Dévotion' % D['d'],
     '  • Marqueurs : 1 marqueur Âme + 4 marqueurs Gardien par couleur (5 couleurs), 25 jetons Scarabée',
@@ -129,9 +129,24 @@ for p0 in (0, 7):
     c.showPage()
 c.setPageSize(A4)
 
-# Cartes : Personnages, Vie et Dévotion à la suite (12 par page, sans page à moitié vide)
-cards = [(P('assets', '%s.jpg' % p), 'Personnages') for p in D['p']] + \
-        [(P('assets', 'cards', 'c%d.jpg' % i), 'Vie') for i in range(1, D['c'] + 1)] + \
+# Personnages : 9 × 9 cm, 6 par page A4 paysage (3 × 2), puis la page de leurs dos placée en miroir (recto-verso, bord long)
+CS = 90 * mm; c.setPageSize((LW, LH))
+cox = (LW - 3 * CS) / 2; coy = (LH - 2 * CS) / 2 - 3 * mm
+chars = [P('assets', '%s.jpg' % p) for p in D['p']]
+for p0 in range(0, len(chars), 6):
+    page = chars[p0:p0 + 6]
+    for face in ('recto', 'verso'):
+        header(c, 'Personnages (9 × 9 cm) – %s' % ('recto' if face == 'recto' else 'verso : dos, imprimer en recto-verso bord long ou coller au dos'), LW, LH)
+        for i, f in enumerate(page):
+            col, row = i % 3, i // 3
+            if face == 'verso': col = 2 - col
+            cx = cox + col * CS; cy = coy + (1 - row) * CS
+            c.drawImage(img(f if face == 'recto' else P('tts', 'characters_back.jpg')), cx, cy, CS, CS); crop_marks(c, cx, cy, CS, CS)
+        c.showPage()
+c.setPageSize(A4)
+
+# Cartes : Vie et Dévotion à la suite (12 par page, sans page à moitié vide)
+cards = [(P('assets', 'cards', 'c%d.jpg' % i), 'Vie') for i in range(1, D['c'] + 1)] + \
         [(P('assets', 'cards', 'd%d.jpg' % (101 + i)), 'Dévotion') for i in range(D['d'])]
 size, cols, rows = 63 * mm, 3, 4
 ox = (W - cols * size) / 2; oy = (H - rows * size) / 2 - 4 * mm
