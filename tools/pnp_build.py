@@ -12,7 +12,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P = lambda *a: os.path.join(ROOT, *a)
 D = json.loads(subprocess.check_output(['node', '-e', "const D=require('%s');console.log(JSON.stringify({c:D.CARDS.length,d:D.DEVOTION.length,p:D.CHARS.map(c=>c.img)}))" % P('engine.js')]))
 INK = (0.24, 0.16, 0.08)
-OUT = P('print', 'duat-print-and-play.pdf')
+LIGHT = os.environ.get('PNP_LIGHT') == '1'  # version allégée (< 7 Mo) pour le Drive
+OUT = P('print', 'duat-print-and-play-leger.pdf' if LIGHT else 'duat-print-and-play.pdf')
 os.makedirs(P('print'), exist_ok=True)
 
 def img(path, upscale=1):
@@ -21,8 +22,10 @@ def img(path, upscale=1):
         bg = Image.new('RGB', im.size, (255, 255, 255)); bg.paste(im, mask=im.split()[3]); im = bg
     else:
         im = im.convert('RGB')
+    if LIGHT:
+        upscale = 1; im.thumbnail((1100, 1100), Image.LANCZOS)
     if upscale > 1: im = im.resize((im.width * upscale, im.height * upscale), Image.LANCZOS)
-    b = io.BytesIO(); im.save(b, 'JPEG', quality=92); b.seek(0); return ImageReader(b)
+    b = io.BytesIO(); im.save(b, 'JPEG', quality=62 if LIGHT else 92); b.seek(0); return ImageReader(b)
 
 def crop_marks(c, x, y, w, h, l=4 * mm):
     c.setStrokeColorRGB(0.55, 0.5, 0.45); c.setLineWidth(0.25)
@@ -99,7 +102,8 @@ ph = PART_MM * mm * parts[0][1].height / parts[0][1].width  # 12 cm
 for p0 in range(0, len(parts), 2):
     header(c, 'Plateaux (60 × 12 cm, 3 parties de 20 cm à assembler bord à bord)', W, H)
     for r, (label, part) in enumerate(parts[p0:p0 + 2]):
-        b = io.BytesIO(); part.save(b, 'JPEG', quality=92); b.seek(0)
+        if LIGHT: part = part.resize((1500, round(1500 * part.height / part.width)), Image.LANCZOS)
+        b = io.BytesIO(); part.save(b, 'JPEG', quality=70 if LIGHT else 92); b.seek(0)
         x = (W - PART_MM * mm) / 2; yy = H - 30 * mm - (r + 1) * ph - r * 16 * mm
         c.drawImage(ImageReader(b), x, yy, PART_MM * mm, ph); crop_marks(c, x, yy, PART_MM * mm, ph, 3 * mm)
         c.setFont('Helvetica', 8.5); c.setFillColorRGB(*INK); c.drawString(x, yy + ph + 3 * mm, label)
@@ -117,7 +121,7 @@ for p0 in (0, 7):
         x = ox + k * gw
         c.drawImage(img(P('tts', 'guardian%d.jpg' % gid)), x, oy + gh, gw, gh)
         back = Image.open(P('tts', 'guardian_back%d.jpg' % ((gid - 1) // 3 + 1))).convert('RGB').rotate(180)
-        b = io.BytesIO(); back.save(b, 'JPEG', quality=92); b.seek(0)
+        b = io.BytesIO(); back.save(b, 'JPEG', quality=72 if LIGHT else 92); b.seek(0)
         c.drawImage(ImageReader(b), x, oy, gw, gh)
     tw = len(ids) * gw
     c.setStrokeColorRGB(0.45, 0.4, 0.35); c.setLineWidth(0.3)
@@ -183,7 +187,7 @@ c.save()
 
 # Feuilles de score et règles en fin de document
 w = PdfWriter()
-for f in (OUT, P('print', 'feuilles-de-score.pdf'), P('rules', 'regles-duat-fr.pdf')):
+for f in (OUT, P('print', 'feuilles-de-score.pdf')) + (() if LIGHT else (P('rules', 'regles-duat-fr.pdf'),)):
     if os.path.exists(f):
         for pg in PdfReader(f).pages: w.add_page(pg)
 with open(OUT, 'wb') as fh: w.write(fh)
