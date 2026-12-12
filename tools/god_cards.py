@@ -28,33 +28,33 @@ GODS = {
 }
 TYPES = {'I': ('⚡', 'Immédiate', 'Appliquez l’effet, puis défaussez la carte.'),
          'P': ('∞', 'Permanente', 'Gardez-la devant vous jusqu’à la fin de la partie.'),
-         'R': ('⌛', 'Réserve', 'Gardez-la en main ; défaussez-la pour utiliser l’effet.')}
+         'R': ('⌛', 'Réserve', 'Gardez-la en main ; défaussez-la pendant votre tour pour utiliser l’effet (1 carte par tour).')}
 TOK = {'R3': 'iR3.png', 'R2': 'iR2.png', 'R1': 'iR1.png', 'BAL': 'balance_clean.png', 'CN': 'iCN.png', 'CB': 'iCB.png', 'PV': 'iPV.png', 'SC': 'scarab.png'}
 CARDS = [
     ('Thot', 'I', 'Gagnez un jeton Connaissance : posez-le à gauche ou à droite de votre jeu.', 'R3'),
-    ('Thot', 'P', 'Chaque fois que vous piochez une carte Dieu, piochez-en 2, gardez-en 1 et défaussez l’autre.', None),
     ('Thot', 'R', 'Regardez les 3 prochaines cartes Vie de la pioche et remettez-les dans l’ordre de votre choix.', None),
+    ('Thot', 'R', 'Piochez 2 cartes Dieu : gardez-en une et défaussez l’autre.', None),
     ('Ptah', 'I', 'Gagnez un jeton Artisanat : posez-le à gauche ou à droite de votre jeu.', 'R2'),
-    ('Ptah', 'P', 'Vos changements de direction coûtent 1 Scarabée de moins.', None),
-    ('Ptah', 'R', 'Posez votre carte Vie à n’importe quel emplacement autorisé, sans suivre la direction imposée.', None),
+    ('Ptah', 'R', 'Déplacez une de vos cartes Vie vers un autre emplacement autorisé de votre jeu.', None),
+    ('Ptah', 'R', 'Posez votre carte Vie sans suivre la direction imposée, et sans payer de Scarabée pour cela.', None),
     ('Osiris', 'I', 'Gagnez un jeton Agriculture : posez-le à gauche ou à droite de votre jeu.', 'R1'),
-    ('Osiris', 'P', 'En fin de partie, Ammout ne peut pas vous dévorer : un écart de 3 ou plus compte comme un écart de 2.', None),
+    ('Osiris', 'R', 'En fin de partie, vous ne pouvez pas être dévoré par Ammout.', None),
     ('Osiris', 'R', 'Glissez une carte de la rivière sous la pioche et révélez-en une nouvelle à sa place.', None),
     ('Maât', 'I', 'Gagnez un jeton Balance : posez-le à gauche ou à droite de votre jeu.', 'BAL'),
-    ('Maât', 'P', 'En fin de partie, gagnez 1 PV par Balance visible dans votre jeu.', None),
     ('Maât', 'R', 'En fin de partie : ignorez une icône cœur de votre choix pour calculer votre écart.', None),
+    ('Maât', 'R', 'En fin de partie : comptez une Balance ⚖ de plus dans votre jeu.', None),
     ('Anubis', 'I', 'Gagnez un jeton cœur noir : posez-le à gauche de votre jeu.', 'CN'),
-    ('Anubis', 'P', 'Vous pouvez revendiquer jusqu’à 5 Gardiens au lieu de 4.', None),
     ('Anubis', 'R', 'Récupérez vos marqueurs Gardien dépensés et retirés du jeu.', None),
+    ('Anubis', 'R', 'Revendiquez un Gardien avec une icône de moins que son prérequis.', None),
     ('Isis', 'I', 'Gagnez un jeton cœur blanc : posez-le à droite de votre jeu.', 'CB'),
-    ('Isis', 'P', 'Le prérequis de chaque Gardien est réduit de 1 pour vous.', None),
     ('Isis', 'R', 'Quand vous revendiquez un Gardien en 2e place, prenez quand même ses PV hauts.', None),
+    ('Isis', 'R', 'Ce tour-ci, la carte Vie que vous prenez ne vous coûte aucun Scarabée.', None),
     ('Horus', 'I', 'Gagnez 2 PV.', 'PV'),
-    ('Horus', 'P', 'En fin de partie, gagnez 2 PV par Gardien que vous avez revendiqué en 1re place.', None),
-    ('Horus', 'R', 'Choisissez votre carte Vie en premier ce tour-ci.', None),
+    ('Horus', 'R', 'À la prochaine manche, choisissez votre carte Vie en premier.', None),
+    ('Horus', 'R', 'Gagnez 1 PV par Gardien que vous avez déjà revendiqué.', None),
     ('Khépri', 'I', 'Gagnez 1 Scarabée.', 'SC'),
-    ('Khépri', 'P', 'À chaque manche, la première carte que vous prenez coûte 1 Scarabée de moins.', None),
     ('Khépri', 'R', 'Gagnez autant de Scarabées que d’Ankh visibles dans votre jeu (3 au plus).', None),
+    ('Khépri', 'R', 'Gagnez 2 Scarabées.', None),
 ]
 
 def icon(f, s):
