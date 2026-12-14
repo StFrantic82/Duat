@@ -3,9 +3,9 @@
   // Cartes Vie v2 (visuels du 03/12/2026). Icônes : R1 Agriculture, R2 Artisanat, R3 Connaissance, CN/CB cœurs, SC scarabée, AK Ankh
   // Cartes Vie : tableur de l'auteur DUAT V8 (« Cartes Vie - V3 »), référence du 10/12/2026
   const RAW_CARDS = [
-    "1|CN CN R2 R1|3PV|AK R3",
-    "2|AK R2 R2|1PV|CB CB R3",
-    "3|CN R3 AK|2PV|CB R1 R1",
+    "1|CN CN AK|2PV|R1 R1",
+    "2|R2 R2|1PV|CB CB AK",
+    "3|CN R3|1PV (Balance)|CB R3",
     "4|CN CN R1 R1|Balance|SC R3",
     "5|SC SC|Balance Balance|CB CB R2 R2",
     "6|R3 R3|1PV (Balance)|AK R1",
@@ -36,7 +36,7 @@
     "31|R3 SC|2PV/ R3|CB AK",
     "32|CN AK|3PV/ R3|R3",
     "33|R3|3PV/ R3|CB R2",
-    "34|/|4PV/ R3|SC SC",
+    "34|AK|4PV/ R3|SC",
     "35|CN SC R2|2PV / CN|/",
     "36|AK|3PV / CN|/",
     "37|CN|4PV / CN|/",
@@ -61,10 +61,12 @@
   // 29 cartes Dévotion (07/12/2026) : "gauche|droite" ; un SC hors cartouche donne 1 Scarabée quand il est visible
   // 28 cartes Dévotion (10/12/2026) : "gauche|centre|droite" ; le centre est un scoring (comme une carte Vie) ou "/"
   // 30 cartes Dévotion (V8-3EQ, 10/12/2026) : "gauche|centre|droite" ; le centre (bas de la carte) est un scoring ou une ⚖, comme une carte Vie
-  const RAW_DEV = ["CN|/|R1", "CN|/|R2", "CN|/|R3", "CN|/|SC", "R1|/|CB", "R2|/|CB", "R3|/|CB", "SC|/|CB",
-    "R1|Balance|", "R2|Balance|", "R3|Balance|", "|Balance|R1", "|Balance|R2", "|Balance|R3", "CN|Balance|", "|Balance|CB",
-    "CN|1PV/ CN|", "|1PV/ CB|CB", "R1|1PV/ R1|", "R2|1PV/ R2|", "R3|1PV/ R3|", "CN|1PV/ AK|", "|1PV/ AK|CB", "|1PV/ R1|R1", "|1PV/ R2|R2", "|1PV/ R3|R3",
-    "CN|4PV|", "CN SC|2PV|", "|4PV|CB", "|2PV|CB SC"];
+  const RAW_DEV = [ // V8-5EQ (14/12/2026)
+    "CN|3PV|R1", "CN|2PV|R2", "CN|1PV|R3", "CN|2PV|SC", "R1|3PV|CB", "R2|2PV|CB",
+    "R3|1PV|CB", "SC|2PV|CB", "R1|3PV|R2", "R2|1PV|R3", "R3|2PV|R1", "R1|2PV|R3",
+    "R2|3PV|R1", "R3|1PV|R2", "CN|Balance|", "|Balance|CB", "CN|1PV/ CN|", "|1PV/ CB|CB",
+    "|1PV/ R1|", "|1PV/ R2|SC", "SC|1PV/ R3|SC", "CN|1PV/ AK|SC", "SC|1PV/ AK|CB", "|Balance Balance|",
+    "R1|3PV|R1", "R2|2PV|R2", "R3|1PV|R3", "CN CN|3PV|", "|3PV|CB CB", "SC|Balance|SC"];
   const tok = s => (s.match(/R[123]|CN|CB|SC|AK/g) || []);
   function parseCenter(s) {
     s = s.trim();

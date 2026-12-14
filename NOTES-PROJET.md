@@ -139,7 +139,14 @@ Source : texte de règles + visuels envoyés par l'auteur le 03/12 (relevé comp
 - Simulation de référence V8 (20 000 parties, IA Facile) : moyenne 88,7, gagnant 106,3 ; sd persos 0,164 (Khéty 1,40 fort, Nébet 0,77 faible) ; sd cartes Vie 0,244 (fortes 1, 2, 3, 6, 22, 36, 39 ; faibles 12, 13, 15, 16) ; Dévotion posée en haut 91 %. Équilibrage à faire plus tard.
 - Google Sheet « Duat – données du jeu » réécrit avec la V8 + colonnes de puissance. Stats : duat_stats_v10. TTS v23. Print & Play et feuilles de score régénérés.
 
-## V8-4EQ (11/12/2026) — RÉFÉRENCE ACTUELLE
+## V8-5EQ (14/12/2026) — RÉFÉRENCE ACTUELLE
+Tableur : https://docs.google.com/spreadsheets/d/1dVEDh3sXu4764LxpINUjU-DJOJtjcaIKRTzzPbcXQ0I (export texte : uploads/b9fe3276-DUAT-V8-5EQ).
+- 30 cartes Dévotion refaites : de nouveau des PV au centre (1–14 et 25–29 : 1 à 3 PV fixes ; 15, 16, 24, 30 : Balance ; 17–23 : 1 PV par icône). Elles se posent toujours comme une carte Vie.
+- Cartes Vie : 1 = CN CN AK | 2 PV | R1 R1 ; 2 = R2 R2 | 1 PV | CB CB AK ; 3 = CN R3 | 1 PV + Balance | CB R3 ; 34 = AK | 4 PV / R3 | SC.
+- Visuels : life/gen.py (c1, c2, c3, c34) et dev/gen2.py (d101–d130) relancés ; Print & Play refait.
+- Cartes Dieu (tools/god_cards.py, 24 cartes : Immédiate / Réserve / Fin de partie par dieu) : proposition à part, PAS dans l'app.
+
+## V8-4EQ (11/12/2026)
 - Tableur de l'auteur « DUAT-V8-4EQ » (Google Sheet 1WiwteXRpRSF2oTEo3H2mzUXiIZc47C8ZDej8y-0tKPs).
 - Cartes Vie : 1 = 3 PV, 2 = 1 PV, 3 = 2 PV (Ankh passé à gauche) ; 4 droite Scarabée + Connaissance ; 23 gauche cœur noir + Ankh ; 27 droite cœur blanc + Ankh ; 29 droite cœur blanc + 2 Scarabées ; 34 droite 2 Scarabées.
 - Nébet : Artisanat + Scarabée à droite (1 Scarabée de plus au départ ; Scarabée ajouté sous le cartouche de p05).
