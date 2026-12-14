@@ -28,33 +28,34 @@ GODS = {
 }
 TYPES = {'I': ('⚡', 'Immédiate', 'Appliquez l’effet, puis défaussez la carte.'),
          'P': ('∞', 'Permanente', 'Gardez-la devant vous jusqu’à la fin de la partie.'),
-         'R': ('⌛', 'Réserve', 'Gardez-la en main ; défaussez-la pendant votre tour pour utiliser l’effet (1 carte par tour).')}
-TOK = {'R3': 'iR3.png', 'R2': 'iR2.png', 'R1': 'iR1.png', 'BAL': 'balance_clean.png', 'CN': 'iCN.png', 'CB': 'iCB.png', 'PV': 'iPV.png', 'SC': 'scarab.png'}
-CARDS = [
+         'R': ('⌛', 'Réserve', 'Gardez-la en main ; défaussez-la pendant votre tour pour utiliser l’effet (1 carte par tour).'),
+         'F': ('★', 'Fin de partie', 'Gardez-la cachée en main ; révélez-la au décompte final.')}
+TOK = {'R3': 'iR3.png', 'R2': 'iR2.png', 'R1': 'iR1.png', 'BAL': 'balance_clean.png', 'CN': 'iCN.png', 'CB': 'iCB.png', 'PV': 'iPV.png', 'SC': 'scarab.png', 'AK': 'iAK.png'}
+CARDS = [  # 3 cartes par dieu : Immédiate, Réserve, Fin de partie (1 PV par icône visible de son type)
     ('Thot', 'I', 'Gagnez un jeton Connaissance : posez-le à gauche ou à droite de votre jeu.', 'R3'),
-    ('Thot', 'R', 'Regardez les 3 prochaines cartes Vie de la pioche et remettez-les dans l’ordre de votre choix.', None),
-    ('Thot', 'R', 'Piochez 2 cartes Dieu : gardez-en une et défaussez l’autre.', None),
+    ('Thot', 'R', 'Copiez l’effet de la dernière carte Dieu Immédiate ou Réserve jouée par un adversaire.', None),
+    ('Thot', 'F', 'En fin de partie : 1 PV par icône Connaissance visible dans votre jeu.', 'F:R3'),
     ('Ptah', 'I', 'Gagnez un jeton Artisanat : posez-le à gauche ou à droite de votre jeu.', 'R2'),
     ('Ptah', 'R', 'Déplacez une de vos cartes Vie vers un autre emplacement autorisé de votre jeu.', None),
-    ('Ptah', 'R', 'Posez votre carte Vie sans suivre la direction imposée, et sans payer de Scarabée pour cela.', None),
+    ('Ptah', 'F', 'En fin de partie : 1 PV par icône Artisanat visible dans votre jeu.', 'F:R2'),
     ('Osiris', 'I', 'Gagnez un jeton Agriculture : posez-le à gauche ou à droite de votre jeu.', 'R1'),
     ('Osiris', 'R', 'En fin de partie, vous ne pouvez pas être dévoré par Ammout.', None),
-    ('Osiris', 'R', 'Glissez une carte de la rivière sous la pioche et révélez-en une nouvelle à sa place.', None),
+    ('Osiris', 'F', 'En fin de partie : 1 PV par icône Agriculture visible dans votre jeu.', 'F:R1'),
     ('Maât', 'I', 'Gagnez un jeton Balance : posez-le à gauche ou à droite de votre jeu.', 'BAL'),
     ('Maât', 'R', 'En fin de partie : ignorez une icône cœur de votre choix pour calculer votre écart.', None),
-    ('Maât', 'R', 'En fin de partie : comptez une Balance ⚖ de plus dans votre jeu.', None),
+    ('Maât', 'F', 'En fin de partie : 1 PV par Balance visible dans votre jeu.', 'F:BAL'),
     ('Anubis', 'I', 'Gagnez un jeton cœur noir : posez-le à gauche de votre jeu.', 'CN'),
     ('Anubis', 'R', 'Récupérez vos marqueurs Gardien dépensés et retirés du jeu.', None),
-    ('Anubis', 'R', 'Revendiquez un Gardien avec une icône de moins que son prérequis.', None),
+    ('Anubis', 'F', 'En fin de partie : 1 PV par cœur noir visible dans votre jeu.', 'F:CN'),
     ('Isis', 'I', 'Gagnez un jeton cœur blanc : posez-le à droite de votre jeu.', 'CB'),
     ('Isis', 'R', 'Quand vous revendiquez un Gardien en 2e place, prenez quand même ses PV hauts.', None),
-    ('Isis', 'R', 'Ce tour-ci, la carte Vie que vous prenez ne vous coûte aucun Scarabée.', None),
+    ('Isis', 'F', 'En fin de partie : 1 PV par cœur blanc visible dans votre jeu.', 'F:CB'),
     ('Horus', 'I', 'Gagnez 2 PV.', 'PV'),
     ('Horus', 'R', 'À la prochaine manche, choisissez votre carte Vie en premier.', None),
-    ('Horus', 'R', 'Gagnez 1 PV par Gardien que vous avez déjà revendiqué.', None),
+    ('Horus', 'F', 'En fin de partie : 1 PV par Ankh visible dans votre jeu.', 'F:AK'),
     ('Khépri', 'I', 'Gagnez 1 Scarabée.', 'SC'),
-    ('Khépri', 'R', 'Gagnez autant de Scarabées que d’Ankh visibles dans votre jeu (3 au plus).', None),
-    ('Khépri', 'R', 'Gagnez 2 Scarabées.', None),
+    ('Khépri', 'R', 'Reprenez en main une carte Dieu de votre choix dans la défausse.', None),
+    ('Khépri', 'F', 'En fin de partie : 1 PV par icône Scarabée visible dans votre jeu.', 'F:SC'),
 ]
 
 def icon(f, s):
@@ -98,7 +99,7 @@ def front(god, typ, text, tok, n):
     sym, lab, rule = TYPES[typ]
     sym_f = FT('AlegreyaSans-Bold.ttf', 30) if typ != 'P' else ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 30)
     if typ == 'R': sym_f = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 28)
-    if typ == 'I': sym_f = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 28)
+    if typ in 'IF': sym_f = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 28)
     badge = f'{sym}  {lab}'
     bw = d.textlength(lab, font=FT('AlegreyaSans-Bold.ttf', 30)) + 70
     d.rounded_rectangle(((W - bw) // 2, y, (W + bw) // 2, y + 44), 22, fill=(250, 240, 214), outline=color, width=3)
@@ -109,7 +110,16 @@ def front(god, typ, text, tok, n):
     else: d.text(((W - bw) // 2 + 22, y + 22), sym, font=sym_f, fill=color, anchor='lm')
     d.text(((W - bw) // 2 + 54, y + 23), lab, font=FT('AlegreyaSans-Bold.ttf', 30), fill=INK, anchor='lm')
     y += 60
-    if tok:
+    if tok and tok.startswith('F:'):  # « 1 [PV] / [icône] »
+        BF = ImageFont.truetype('/home/claude/ana/fonts/BerlinSansFBDemi.ttf', 72) if os.path.exists('/home/claude/ana/fonts/BerlinSansFBDemi.ttf') else FT('AlegreyaSans-Bold.ttf', 72)
+        pv = icon('iPV.png', 80); ic = icon(TOK[tok[2:]], 92)
+        tw = d.textlength('1', font=BF); total = tw + 6 + pv.width + 50 + ic.width; x = (W - total) // 2
+        d.text((x, y + 48), '1', font=BF, fill=INK, anchor='lm'); x += tw + 6
+        im.paste(pv, (int(x), y + 48 - pv.height // 2), pv); x += pv.width + 8
+        d.text((x + 17, y + 48), '/', font=BF, fill=INK, anchor='mm'); x += 42
+        im.paste(ic, (int(x), y + 48 - ic.height // 2), ic)
+        y += 112
+    elif tok:
         ti = icon(TOK[tok], 96)
         if tok == 'PV':
             d.text((W // 2 - 30, y + 48), '2', font=ImageFont.truetype('/home/claude/ana/fonts/BerlinSansFBDemi.ttf', 80) if os.path.exists('/home/claude/ana/fonts/BerlinSansFBDemi.ttf') else FT('AlegreyaSans-Bold.ttf', 80), fill=INK, anchor='rm')
