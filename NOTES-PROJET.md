@@ -144,6 +144,7 @@ Tableur : https://docs.google.com/spreadsheets/d/1dVEDh3sXu4764LxpINUjU-DJOJtjca
 - 30 cartes Dévotion refaites : de nouveau des PV au centre (1–14 et 25–29 : 1 à 3 PV fixes ; 15, 16, 24, 30 : Balance ; 17–23 : 1 PV par icône). Elles se posent toujours comme une carte Vie.
 - Cartes Vie : 1 = CN CN AK | 2 PV | R1 R1 ; 2 = R2 R2 | 1 PV | CB CB AK ; 3 = CN R3 | 1 PV + Balance | CB R3 ; 34 = AK | 4 PV / R3 | SC.
 - Visuels : life/gen.py (c1, c2, c3, c34) et dev/gen2.py (d101–d130) relancés ; Print & Play refait.
+- Modifs du 15/12 : Dévotion 28 et 29 → 2 PV ; Nébet = 2 Balances (C: {t:"bal", n:2}, visuel p05 avec deux « (⚖) ») ; carte Vie 22 = 1 PV par ressource + Balance ; carte Vie 26 = Scarabée à droite.
 - Cartes Dieu (petites cartes 41 × 63 mm) : idée abandonnée le 14/12, fichiers retirés (encore dans l'historique git, commit d39d2bc).
 
 ## V8-4EQ (11/12/2026)

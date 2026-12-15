@@ -134,7 +134,7 @@ function ic(k, cls = "ic") {
 function effHTML(C) {
   if (!C) return "";
   const bal = C.bal ? `<span class="par">(</span>${ic("BAL")}<span class="par">)</span>` : "";
-  if (C.t === "bal") return `<span class="par">(</span>${ic("BAL")}<span class="par">)</span>`;
+  if (C.t === "bal") return Array(C.n || 1).fill(`<span class="par">(</span>${ic("BAL")}<span class="par">)</span>`).join("");
   if (C.t === "pv") return `${C.v}${ic("PV")}${bal}`;
   const icons = C.icon === "R" ? ic("R") : C.icon === "SET" ? `<span class="setic">${ic("R1")}${ic("R2")}${ic("R3")}</span>` : Array(C.n).fill(ic(C.icon)).join("");
   return `${C.v}${ic("PV")}<span class="par">×</span>${icons}${bal}`;
@@ -146,7 +146,7 @@ function cardHTML(id, o = {}) {
   const scs = o.sc ? `<div class="scs">${Array(o.sc).fill('<img src="assets/scarab.png" alt="">').join("")}</div>` : "";
   // Cartes Vie : visuels complets de l'auteur ; les parties qui ne comptent pas (cartouche caché, scoring caché) sont voilées
   const full = id <= 53 ? "c" + id : id <= 130 ? "d" + id : null; // visuels de l'auteur (Vie 1–53, Dévotion 101–128)
-  if (full) return `<div class="lc full ${dim} ${id > 100 ? "devc" : ""}" data-card="${id}" title="${esc((ttl || t("cardN", id)) + (o.tip ? "\n" + o.tip : ""))}"><img class="full" src="assets/cards/${full}.jpg?v=106" alt="${esc(ttl)}" loading="lazy"><i class="dz l"></i><i class="dz r"></i><i class="dz b"></i>${scs}</div>`;
+  if (full) return `<div class="lc full ${dim} ${id > 100 ? "devc" : ""}" data-card="${id}" title="${esc((ttl || t("cardN", id)) + (o.tip ? "\n" + o.tip : ""))}"><img class="full" src="assets/cards/${full}.jpg?v=107" alt="${esc(ttl)}" loading="lazy"><i class="dz l"></i><i class="dz r"></i><i class="dz b"></i>${scs}</div>`;
   return `<div class="lc ${dim} ${id > 100 ? "devc" : ""}" title="${esc((ttl || t("cardN", id)) + (o.tip ? "\n" + o.tip : ""))}">${art}<div class="ttl">${esc(ttl)}</div>
     <div class="ban l">${c.L.map(k => ic(k)).join("")}</div><div class="ban r">${c.R.map(k => ic(k)).join("")}</div>
     <div class="eff">${effHTML(c.C)}</div><div class="num">${id > 100 ? "✦" : id}</div>${scs}</div>`;
@@ -172,7 +172,7 @@ function placedTip(p, id, side) {
 function charHTML(p) {
   const ch = D.charOf(p), bonus = charBonus(ch);
   const now = p.i !== undefined && ch.C && ch.C.t === "per" ? ` · ${D.charPV(p)} ${lang === "en" ? "VP" : "PV"}` : "";
-  return `<div class="charT" title="${esc(charLabel(ch) + (bonus ? "\n" + bonus : ""))}"><div class="face"><img class="fig" src="assets/${ch.img}.jpg?v=102" alt="${esc(charLabel(ch))}"></div><small>${esc(charLabel(ch))}${now}</small></div>`;
+  return `<div class="charT" title="${esc(charLabel(ch) + (bonus ? "\n" + bonus : ""))}"><div class="face"><img class="fig" src="assets/${ch.img}.jpg?v=107" alt="${esc(charLabel(ch))}"></div><small>${esc(charLabel(ch))}${now}</small></div>`;
 }
 
 function tableauHTML(p) {
@@ -208,7 +208,7 @@ function charBonus(ch) {
     en: { pair: "pair of", per: "per", pv: "VP", SET: "set of Agriculture + Craft + Knowledge", GUARD: "Guardian claimed", AK: "Ankh", CN: "black heart", CB: "white heart", R: "resource", BAL: "Balance ⚖", grp: n => `group of ${n}`, all: "(your whole display)", bal: "1 Balance ⚖", sc: n => `+${n} starting scarab${n > 1 ? "s" : ""}` },
     it: { pair: "coppia di", per: "per", pv: "PV", SET: "serie Agricoltura + Artigianato + Conoscenza", GUARD: "Guardiano reclamato", AK: "Ankh", CN: "cuore nero", CB: "cuore bianco", R: "risorsa", BAL: "Bilancia ⚖", grp: n => `gruppo di ${n}`, all: "(tutto il tuo gioco)", bal: "1 Bilancia ⚖", sc: n => `+${n} Scarabe${n > 1 ? "i" : "o"} alla partenza` } }[lang];
   const out = [], C = ch.C;
-  if (C && C.t === "bal") out.push(L.bal);
+  if (C && C.t === "bal") out.push(C.n > 1 ? L.bal.replace(/^1 /, C.n + " ").replace("Balance", "Balances").replace("Bilancia", "Bilance") : L.bal);
   else if (C && C.t === "per") { const what = /^R[123]$/.test(C.icon) ? T[lang].g[C.icon] : L[C.icon]; out.push(`${C.v} ${L.pv} ${L.per} ${C.n === 2 ? L.pair + " " : C.n > 2 ? L.grp(C.n) + " " : ""}${what}${C.icon === "GUARD" ? "" : " " + L.all}`); }
   else if (C && C.t === "pv") out.push(`${C.v} ${L.pv}`);
   const nsc = D.charSC(ch); if (nsc) out.push(L.sc(nsc));

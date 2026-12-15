@@ -10,7 +10,7 @@ N = {'R1': 'Agriculture', 'R2': 'Artisanat', 'R3': 'Connaissance', 'CN': 'Cœur 
 side = lambda l: ' + '.join(N[k] for k in l) or '—'
 def cen(C):
     if not C: return '—'
-    if C['t'] == 'bal': return 'Balance ⚖'
+    if C['t'] == 'bal': return ' + '.join(['Balance ⚖'] * int(C.get('n') or 1))
     b = ' + Balance ⚖' * int(C.get('bal') or 0)
     if C['t'] == 'pv': return f"{C['v']} PV{b}"
     n = C['n']; return f"{C['v']} PV par {(str(n) + ' × ') if n > 1 else ''}{N[C['icon']]}{b}"

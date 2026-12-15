@@ -24,11 +24,11 @@
     "19|CN SC|7PV / AKAK (Balance)|CB SC",
     "20|R1 AK|1 / R|/",
     "21|/|1 / R (Balance)|R3 SC",
-    "22|CN|1 / R|CB",
+    "22|CN|1 / R (Balance)|CB",
     "23|CN AK|1PV/ R1|R1 R1",
     "24|R1|2PV/ R1|CB AK",
     "25|CN AK|2PV/ R1|R1",
-    "26|SC|3PV/ R1|/",
+    "26|SC|3PV/ R1|SC",
     "27|R2 SC|2PV/ R2|CB AK",
     "28|CN AK|2PV/ R2|R2 R1",
     "29|R2|3PV/ R2|CB SC SC",
@@ -66,7 +66,7 @@
     "R3|1PV|CB", "SC|2PV|CB", "R1|3PV|R2", "R2|1PV|R3", "R3|2PV|R1", "R1|2PV|R3",
     "R2|3PV|R1", "R3|1PV|R2", "CN|Balance|", "|Balance|CB", "CN|1PV/ CN|", "|1PV/ CB|CB",
     "|1PV/ R1|", "|1PV/ R2|SC", "SC|1PV/ R3|SC", "CN|1PV/ AK|SC", "SC|1PV/ AK|CB", "|Balance Balance|",
-    "R1|3PV|R1", "R2|2PV|R2", "R3|1PV|R3", "CN CN|3PV|", "|3PV|CB CB", "SC|Balance|SC"];
+    "R1|3PV|R1", "R2|2PV|R2", "R3|1PV|R3", "CN CN|2PV|", "|2PV|CB CB", "SC|Balance|SC"];
   const tok = s => (s.match(/R[123]|CN|CB|SC|AK/g) || []);
   function parseCenter(s) {
     s = s.trim();
@@ -94,7 +94,7 @@
     { id: 2, img: "p02", name: "Méryt", L: ["R2"], R: ["CB", "CB"], C: { t: "per", v: 1, icon: "R3", n: 1 } },
     { id: 3, img: "p03", name: "Ouserhat", L: ["R2"], R: ["CB"], C: { t: "per", v: 2, icon: "AK", n: 1 } },
     { id: 4, img: "p04", name: "Khéty", L: ["CN"], R: ["R3"], C: { t: "per", v: 1, icon: "R1", n: 1 } },
-    { id: 5, img: "p05", name: "Nébet", L: ["R1"], R: ["R2", "SC"], C: { t: "bal" } },
+    { id: 5, img: "p05", name: "Nébet", L: ["R1"], R: ["R2", "SC"], C: { t: "bal", n: 2 } }, // V8-5EQ : 2 Balances
     { id: 6, img: "p06", name: "Isetnofret", L: ["CN"], R: ["SC"], C: { t: "per", v: 2, icon: "CB", n: 1 } },
     { id: 7, img: "p07", name: "Amenemhat", L: ["SC"], R: ["CB"], C: { t: "per", v: 2, icon: "CN", n: 1 } },
     { id: 8, img: "p08", name: "Nakht", L: ["R1", "R3"], R: ["CB", "SC"], C: null },
@@ -181,7 +181,7 @@
   function counts(p) {
     const c = { R1: 0, R2: 0, R3: 0, CN: 0, CB: 0, SC: 0, AK: 0, BAL: 0 };
     const add = arr => arr.forEach(k => c[k]++);
-    const ch = charOf(p); add(ch.L); add(ch.R); if (ch.C && ch.C.t === "bal") c.BAL++;
+    const ch = charOf(p); add(ch.L); add(ch.R); if (ch.C && ch.C.t === "bal") c.BAL += ch.C.n || 1;
     SIDES.forEach(s => p.t[s].forEach(id => add(visIcons(id, s))));
     scoringCards(p).forEach(id => { const C = card(id).C; if (C) c.BAL += C.t === "bal" ? C.n || 1 : C.bal || 0; }); // icône Balance visible (pas en haut)
     p.tokens.forEach(t => { if (c[t.k] !== undefined) c[t.k]++; });
