@@ -13,7 +13,8 @@ def cen(C):
     if C['t'] == 'bal': return ' + '.join(['Balance ⚖'] * int(C.get('n') or 1))
     b = ' + Balance ⚖' * int(C.get('bal') or 0)
     if C['t'] == 'pv': return f"{C['v']} PV{b}"
-    n = C['n']; return f"{C['v']} PV par {(str(n) + ' × ') if n > 1 else ''}{N[C['icon']]}{b}"
+    per = lambda K: f"{K['v']} PV par {(str(K['n']) + ' × ') if K['n'] > 1 else ''}{N[K['icon']]}"
+    return per(C) + (' + ' + per(C['also']) if C.get('also') else '') + b
 lvl = lambda x: 'Très fort' if x >= 1.25 else 'Fort' if x >= 1.1 else 'Équilibré' if x >= 0.9 else 'Faible' if x >= 0.8 else 'Très faible'
 rel = lambda a, b: round((a['wr'] / 0.5 + b['wr'] / 0.25) / 2, 2)
 L2 = {c['id']: c for c in r2['life']}; L4 = {c['id']: c for c in r4['life']}

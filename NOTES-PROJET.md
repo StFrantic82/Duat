@@ -139,7 +139,14 @@ Source : texte de règles + visuels envoyés par l'auteur le 03/12 (relevé comp
 - Simulation de référence V8 (20 000 parties, IA Facile) : moyenne 88,7, gagnant 106,3 ; sd persos 0,164 (Khéty 1,40 fort, Nébet 0,77 faible) ; sd cartes Vie 0,244 (fortes 1, 2, 3, 6, 22, 36, 39 ; faibles 12, 13, 15, 16) ; Dévotion posée en haut 91 %. Équilibrage à faire plus tard.
 - Google Sheet « Duat – données du jeu » réécrit avec la V8 + colonnes de puissance. Stats : duat_stats_v10. TTS v23. Print & Play et feuilles de score régénérés.
 
-## V8-5EQ (14/12/2026) — RÉFÉRENCE ACTUELLE
+## V8-6EQ (15/12/2026) — RÉFÉRENCE ACTUELLE
+Tableur : https://docs.google.com/spreadsheets/d/1G83LVKApkiqhQVoVb6-mHNXEkp5yHd8yrqfYm8MDudc (export : uploads/e2bd42ba-DUAT-V8-6EQ).
+- Nouveau type de scoring « double » : « 1PV/ R1 + 1PV/ R3 » → C.also (parseCenter, perPV, IA, effHTML, life/gen.py ; Balances sur une 2e ligne si double scoring + Balance).
+- Dévotion 19 = 1 PV/Agri + 1 PV/Arti ; 20 = Agri + Conn ; 21 = Arti + Conn.
+- Vie 20 = R1 AK | 1 PV/Agri + 1 PV/Conn | — ; 21 = — | 1 PV/Arti + 1 PV/Conn + 2 ⚖ | R3 SC ; 22 = CN R2 | 1 PV/Agri + 1 PV/Arti + ⚖ | CB ; 26 = SC CN | 3 PV/Agri | SC CB.
+- Mini PnP des modifs : tools/pnp_maj.py 20 21 22 26 d19 d20 d21 p- (OUT=…, TAG=…).
+
+## V8-5EQ (14/12/2026)
 Tableur : https://docs.google.com/spreadsheets/d/1dVEDh3sXu4764LxpINUjU-DJOJtjcaIKRTzzPbcXQ0I (export texte : uploads/b9fe3276-DUAT-V8-5EQ).
 - 30 cartes Dévotion refaites : de nouveau des PV au centre (1–14 et 25–29 : 1 à 3 PV fixes ; 15, 16, 24, 30 : Balance ; 17–23 : 1 PV par icône). Elles se posent toujours comme une carte Vie.
 - Cartes Vie : 1 = CN CN AK | 2 PV | R1 R1 ; 2 = R2 R2 | 1 PV | CB CB AK ; 3 = CN R3 | 1 PV + Balance | CB R3 ; 34 = AK | 4 PV / R3 | SC.

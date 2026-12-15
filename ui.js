@@ -135,9 +135,9 @@ function effHTML(C) {
   if (!C) return "";
   const bal = C.bal ? `<span class="par">(</span>${ic("BAL")}<span class="par">)</span>` : "";
   if (C.t === "bal") return Array(C.n || 1).fill(`<span class="par">(</span>${ic("BAL")}<span class="par">)</span>`).join("");
-  if (C.t === "pv") return `${C.v}${ic("PV")}${bal}`;
-  const icons = C.icon === "R" ? ic("R") : C.icon === "SET" ? `<span class="setic">${ic("R1")}${ic("R2")}${ic("R3")}</span>` : Array(C.n).fill(ic(C.icon)).join("");
-  return `${C.v}${ic("PV")}<span class="par">×</span>${icons}${bal}`;
+  if (C.t === "pv") return `${C.v}${ic("PV")}${C.bal > 1 ? bal.repeat(C.bal) : bal}`;
+  const per = K => { const icons = K.icon === "R" ? ic("R") : K.icon === "SET" ? `<span class="setic">${ic("R1")}${ic("R2")}${ic("R3")}</span>` : Array(K.n).fill(ic(K.icon)).join(""); return `${K.v}${ic("PV")}<span class="par">×</span>${icons}`; };
+  return per(C) + (C.also ? `<span class="par">+</span>${per(C.also)}` : "") + (C.bal > 1 ? bal.repeat(C.bal) : bal);
 }
 function cardHTML(id, o = {}) {
   const c = D.card(id), ttl = id > 100 ? DEV_TITLE : TITLES[id] || "";
@@ -146,7 +146,7 @@ function cardHTML(id, o = {}) {
   const scs = o.sc ? `<div class="scs">${Array(o.sc).fill('<img src="assets/scarab.png" alt="">').join("")}</div>` : "";
   // Cartes Vie : visuels complets de l'auteur ; les parties qui ne comptent pas (cartouche caché, scoring caché) sont voilées
   const full = id <= 53 ? "c" + id : id <= 130 ? "d" + id : null; // visuels de l'auteur (Vie 1–53, Dévotion 101–128)
-  if (full) return `<div class="lc full ${dim} ${id > 100 ? "devc" : ""}" data-card="${id}" title="${esc((ttl || t("cardN", id)) + (o.tip ? "\n" + o.tip : ""))}"><img class="full" src="assets/cards/${full}.jpg?v=107" alt="${esc(ttl)}" loading="lazy"><i class="dz l"></i><i class="dz r"></i><i class="dz b"></i>${scs}</div>`;
+  if (full) return `<div class="lc full ${dim} ${id > 100 ? "devc" : ""}" data-card="${id}" title="${esc((ttl || t("cardN", id)) + (o.tip ? "\n" + o.tip : ""))}"><img class="full" src="assets/cards/${full}.jpg?v=108" alt="${esc(ttl)}" loading="lazy"><i class="dz l"></i><i class="dz r"></i><i class="dz b"></i>${scs}</div>`;
   return `<div class="lc ${dim} ${id > 100 ? "devc" : ""}" title="${esc((ttl || t("cardN", id)) + (o.tip ? "\n" + o.tip : ""))}">${art}<div class="ttl">${esc(ttl)}</div>
     <div class="ban l">${c.L.map(k => ic(k)).join("")}</div><div class="ban r">${c.R.map(k => ic(k)).join("")}</div>
     <div class="eff">${effHTML(c.C)}</div><div class="num">${id > 100 ? "✦" : id}</div>${scs}</div>`;

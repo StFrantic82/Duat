@@ -14,7 +14,7 @@ img, crop_marks, header, INK = ns['img'], ns['crop_marks'], ns['header'], ns['IN
 args = sys.argv_saved[1:]
 vie = [int(x) for x in args if not x.startswith(('d', 'p'))] or [22, 26]
 dev = [int(x[1:]) for x in args if x.startswith('d')] or list(range(1, 31))
-perso = [x[1:] for x in args if x.startswith('p')] or ['05']
+perso = [] if 'p-' in args else ([x[1:] for x in args if x.startswith('p')] or ['05'])
 OUT = P('print', os.environ.get('OUT', 'duat-pnp-mise-a-jour.pdf'))
 W, H = A4; c = canvas.Canvas(OUT, pagesize=A4); c.setTitle('Duat – Print & Play : cartes mises à jour')
 cards = [(P('assets', 'cards', 'c%d.jpg' % i), 'Vie') for i in vie] + [(P('assets', 'cards', 'd%d.jpg' % i), 'Dévotion') for i in [100 + n for n in dev]]
@@ -24,14 +24,14 @@ for p0 in range(0, len(cards), 12):
     page = cards[p0:p0 + 12]; kinds = []
     for _, k in page:
         if k not in kinds: kinds.append(k)
-    header(c, 'Mise à jour V8-5EQ (15/12/2026) – cartes ' + ' + '.join(kinds), W, H)
+    header(c, 'Mise à jour ' + os.environ.get('TAG', 'V8-6EQ (15/12/2026)') + ' – cartes ' + ' + '.join(kinds), W, H)
     for i, (f, _) in enumerate(page):
         cx = ox + (i % cols) * size; cy = oy + (rows - 1 - i // cols) * size
         c.drawImage(img(f, 2), cx, cy, size, size); crop_marks(c, cx, cy, size, size)
     c.showPage()
 CS = 80 * mm
 for pp in perso:
-  header(c, 'Mise à jour V8-5EQ (15/12/2026) – Personnage (8 × 8 cm) et son dos', W, H)
+  header(c, 'Mise à jour ' + os.environ.get('TAG', 'V8-6EQ (15/12/2026)') + ' – Personnage (8 × 8 cm) et son dos', W, H)
   y = (H - CS) / 2
   for k, f in enumerate((P('assets', 'p%s.jpg' % pp), P('tts', 'characters_back.jpg'))):
       x = W / 2 - CS - 5 * mm + k * (CS + 10 * mm)
