@@ -91,9 +91,9 @@
   // Personnages de départ : tableur DUAT V8 (7 nommés + 3 sans scoring, noms provisoires)
   const CHARS = [
     { id: 1, img: "p01", name: "Sennedjem", L: ["CN", "CN"], R: ["R1"], C: { t: "per", v: 1, icon: "R2", n: 1 } },
-    { id: 2, img: "p02", name: "Méryt", L: ["R2"], R: ["CB", "CB"], C: { t: "per", v: 1, icon: "R3", n: 1 } },
+    { id: 2, img: "p02", name: "Khéty", L: ["R2"], R: ["CB", "CB"], C: { t: "per", v: 1, icon: "R3", n: 1 } },
     { id: 3, img: "p03", name: "Ouserhat", L: ["R2"], R: ["CB"], C: { t: "per", v: 2, icon: "AK", n: 1 } },
-    { id: 4, img: "p04", name: "Khéty", L: ["CN"], R: ["R3"], C: { t: "per", v: 1, icon: "R1", n: 1 } },
+    { id: 4, img: "p04", name: "Méryt", L: ["CN"], R: ["R3"], C: { t: "per", v: 1, icon: "R1", n: 1 } },
     { id: 5, img: "p05", name: "Nébet", L: ["R1"], R: ["R2", "SC"], C: { t: "bal", n: 2 } }, // V8-5EQ : 2 Balances
     { id: 6, img: "p06", name: "Isetnofret", L: ["CN"], R: ["SC"], C: { t: "per", v: 2, icon: "CB", n: 1 } },
     { id: 7, img: "p07", name: "Amenemhat", L: ["SC"], R: ["CB"], C: { t: "per", v: 2, icon: "CN", n: 1 } },

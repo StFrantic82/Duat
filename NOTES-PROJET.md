@@ -145,6 +145,7 @@ Tableur : https://docs.google.com/spreadsheets/d/1dVEDh3sXu4764LxpINUjU-DJOJtjca
 - Cartes Vie : 1 = CN CN AK | 2 PV | R1 R1 ; 2 = R2 R2 | 1 PV | CB CB AK ; 3 = CN R3 | 1 PV + Balance | CB R3 ; 34 = AK | 4 PV / R3 | SC.
 - Visuels : life/gen.py (c1, c2, c3, c34) et dev/gen2.py (d101–d130) relancés ; Print & Play refait.
 - Modifs du 15/12 : Dévotion 28 et 29 → 2 PV ; Nébet = 2 Balances (C: {t:"bal", n:2}, visuel p05 avec deux « (⚖) ») ; carte Vie 22 = 1 PV par ressource + Balance ; carte Vie 26 = Scarabée à droite.
+- Visuels « clean » des 10 Personnages fournis le 15/12 (assets/p01–p10, 744 px). Noms échangés pour suivre ces visuels : id 2 = Khéty (R2 | CB CB · 1 PV / Connaissance), id 4 = Méryt (CN | R3 · 1 PV / Agriculture).
 - Cartes Dieu (petites cartes 41 × 63 mm) : idée abandonnée le 14/12, fichiers retirés (encore dans l'historique git, commit d39d2bc).
 
 ## V8-4EQ (11/12/2026)

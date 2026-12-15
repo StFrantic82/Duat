@@ -3,7 +3,7 @@ import json, sys
 BASE = "https://stfrantic82.github.io/Duat/tts/"
 V = sys.argv[1] if len(sys.argv) > 1 else "1"
 U = lambda f: BASE + f + "?v=" + V
-CHAR_NAMES = ["Sennedjem, the Craftsman", "Meryt, the Peasant", "Ouserhat, the Priest", "Khety, the Scribe", "Nebet, the Judge", "Isetnofret, the Embalmer", "Amenemhat, the Steward", "Nakht, the Boatman", "Henouttaouy, the Merchant", "Tiy, the Amulet Maker"]
+CHAR_NAMES = ["Sennedjem, the Craftsman", "Khety, the Scribe", "Ouserhat, the Priest", "Meryt, the Peasant", "Nebet, the Judge", "Isetnofret, the Embalmer", "Amenemhat, the Steward", "Nakht, the Boatman", "Henouttaouy, the Merchant", "Tiy, the Amulet Maker"]
 GNAMES = ["Sobek", "Ouadjet", "Taouret", "Horus", "Sekhmet", "Khnoum", "Thot", "Anubis", "Heqet"]
 COLORS = [("Blue", "blue", [0.12, 0.34, 0.75]), ("Yellow", "gold", [0.9, 0.7, 0.1]), ("Purple", "purple", [0.5, 0.25, 0.7]), ("Red", "red", [0.8, 0.15, 0.15]), ("Teal", "teal", [0.1, 0.6, 0.6])]
 def T(x, y, z, ry=180, rz=0, s=1.0, sy=None):
